@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { Search } from "lucide-react";
 import { AllianceName } from "@/components/alliance-name";
 import { ElectionMap } from "@/components/map/election-map";
 import { PartyMark } from "@/components/party-mark";
@@ -20,7 +21,7 @@ import {
   type UnitContext,
 } from "@/engine/counting-engine";
 import type { ExitUnit } from "@/lib/exit-poll";
-import { allianceFull, partyColor } from "@/lib/party-style";
+import { allianceFull, blocColor, partyColor } from "@/lib/party-style";
 
 type Speed = "slow" | "normal" | "fast";
 const TICK_MS: Record<Speed, number> = { slow: 1800, normal: 1000, fast: 300 };
@@ -58,7 +59,12 @@ function UnitLabel({ unit, block = false }: { unit: CountUnit | Pick<ExitUnit, "
   return <AllianceName name={unit.name} block={block} />;
 }
 
-const colorOf = (unit: CountUnit, ctx: UnitContext) => partyColor(unit.isPlayer && unit.alliance ? ctx.playerPartyId : unit.members[0] ?? unit.name);
+/**
+ * Colour of an alliance on the map and bars: the same rule as the results pages (BJP lends N.D.A its saffron,
+ * INC lends I.N.D.I.A its colour). Only an alliance the player created takes the player's party colour.
+ */
+const colorOf = (unit: CountUnit, ctx: UnitContext) =>
+  unit.alliance ? blocColor(unit.name, unit.members, { isPlayer: unit.isPlayer, playerPartyId: ctx.playerPartyId }) : partyColor(unit.members[0] ?? unit.name);
 
 export function CountingBoard(props: CountingBoardProps) {
   const { kind, state, gameId, seats, ctx, majority, exitUnits, resultsHref, votingHref, saveKey } = props;
@@ -80,6 +86,7 @@ export function CountingBoard(props: CountingBoardProps) {
   const [groupName, setGroupName] = useState<string | null>(null);
   const [seatId, setSeatId] = useState<string | null>(null);
   const [filter, setFilter] = useState<SeatFilter>("all");
+  const [query, setQuery] = useState("");
   const finished = clock >= last;
   // When counting ends, Pause and Skip to end fade out first, then the results button takes their place.
   const [resultsShown, setResultsShown] = useState(clock >= last);
@@ -145,35 +152,57 @@ export function CountingBoard(props: CountingBoardProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- unitFor reads a cache keyed on ctx
   }, [counts, ctx]);
 
-  // Running tally by alliance or by party.
+  // Running tally by alliance and by party.
   type Row = { id: string; unit: CountUnit | null; party: string; won: number; leading: number };
-  const tally = useMemo<Row[]>(() => {
+  const buildTally = (by: "alliance" | "party"): Row[] => {
     const rows = new Map<string, Row>();
     counts.forEach((c, i) => {
       const v = views[i];
       if (!v) return;
       const unit = unitFor(c.state, v.leaderId);
-      const id = tallyBy === "alliance" ? unit.id : v.leaderId;
-      const row = rows.get(id) ?? { id, unit: tallyBy === "alliance" ? unit : null, party: v.leaderId, won: 0, leading: 0 };
+      const id = by === "alliance" ? unit.id : v.leaderId;
+      const row = rows.get(id) ?? { id, unit: by === "alliance" ? unit : null, party: v.leaderId, won: 0, leading: 0 };
       if (v.won) row.won++;
       else row.leading++;
       rows.set(id, row);
     });
     return [...rows.values()].sort((a, b) => b.won + b.leading - (a.won + a.leading) || a.id.localeCompare(b.id));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- views is rebuilt from clock every render
-  }, [counts, clock, tallyBy, ctx]);
+  };
+  /* eslint-disable react-hooks/exhaustive-deps -- views is rebuilt from clock every render */
+  const allianceTally = useMemo(() => buildTally("alliance"), [counts, clock, ctx]);
+  const partyTally = useMemo(() => buildTally("party"), [counts, clock, ctx]);
+  // Each alliance's member parties with the seats they lead or have won, for the map legend and the side panel.
+  const partiesOfUnit = useMemo(() => {
+    const byUnit = new Map<string, Map<string, number>>();
+    counts.forEach((c, i) => {
+      const v = views[i];
+      if (!v) return;
+      const id = unitFor(c.state, v.leaderId).id;
+      const parties = byUnit.get(id) ?? new Map<string, number>();
+      parties.set(v.leaderId, (parties.get(v.leaderId) ?? 0) + 1);
+      byUnit.set(id, parties);
+    });
+    return new Map([...byUnit].map(([id, m]) => [id, [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))] as const));
+  }, [counts, clock, ctx]);
+  /* eslint-enable react-hooks/exhaustive-deps */
+  const tally = tallyBy === "alliance" ? allianceTally : partyTally;
 
-  // Seats each alliance (or party contesting alone) is ahead in right now, for the exit poll comparison.
-  const aheadByUnit = new Map<string, number>();
+  // Seats each alliance (or party contesting alone) has won and is still leading in right now, for the exit poll comparison.
+  const seatsByUnit = new Map<string, { won: number; leading: number }>();
   counts.forEach((c, i) => {
     const v = views[i];
     if (!v) return;
     const id = unitFor(c.state, v.leaderId).id;
-    aheadByUnit.set(id, (aheadByUnit.get(id) ?? 0) + 1);
+    const row = seatsByUnit.get(id) ?? { won: 0, leading: 0 };
+    if (v.won) row.won++;
+    else row.leading++;
+    seatsByUnit.set(id, row);
   });
 
   const seatsOfGroup = activeGroup.list;
+  const needle = query.trim().toLowerCase();
   const shownSeats = seatsOfGroup.filter((c) => {
+    if (needle && !c.name.toLowerCase().includes(needle)) return false;
     const v = views[indexById.get(c.id) ?? 0];
     if (filter === "all") return true;
     if (!v) return false;
@@ -202,12 +231,13 @@ export function CountingBoard(props: CountingBoardProps) {
     const i = indexById.get(id);
     const v = i === undefined ? null : views[i];
     if (!v || i === undefined) return "var(--muted)";
-    const unit = unitFor(counts[i].state, v.leaderId);
-    const hex = colorOf(unit, ctx);
+    // In the Party view every seat takes the colour of the party leading or winning it; otherwise its alliance's colour.
+    const hex = tallyBy === "party" ? partyColor(v.leaderId) : colorOf(unitFor(counts[i].state, v.leaderId), ctx);
     return v.won ? hex : `${hex}66`;
   };
 
-  const scale = majority || 1;
+  const totalSeats = counts.length || 1;
+  const majorityAt = (majority / totalSeats) * 100;
   const closest = [...counts].filter((c) => c.finalMargin >= 0).sort((a, b) => a.finalMargin - b.finalMargin)[0];
   const biggest = [...counts].sort((a, b) => b.finalMargin - a.finalMargin)[0];
 
@@ -260,7 +290,7 @@ export function CountingBoard(props: CountingBoardProps) {
         </p>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[4fr_1fr]">
         <ElectionMap
           kind={kind}
           state={state}
@@ -279,63 +309,137 @@ export function CountingBoard(props: CountingBoardProps) {
             </div>
           ) : undefined}
           legend={[{ color: "var(--success)", label: "Solid colour: Won (even if rounds are still to count)" }, { color: "var(--muted)", label: "Faded colour: leading, still counting" }]}
+          footer={clock >= 1 ? (
+            tallyBy === "party" ? (
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+                {partyTally.slice(0, 14).map((r) => (
+                  <span key={r.id} className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="size-2.5 rounded-sm" style={{ background: partyColor(r.party) }} />{r.party} <b className="text-foreground">{r.won + r.leading}</b></span>
+                ))}
+                {partyTally.length > 14 ? <span className="text-muted-foreground">Others <b className="text-foreground">{partyTally.slice(14).reduce((a, r) => a + r.won + r.leading, 0)}</b></span> : null}
+              </div>
+            ) : (
+              <div className="mt-3 space-y-1.5 text-xs">
+                {allianceTally.slice(0, 4).map((r) => (
+                  <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <span className="min-w-[4.5rem] font-semibold text-muted-foreground">{r.unit ? <UnitLabel unit={r.unit} /> : r.party}</span>
+                    {(partiesOfUnit.get(r.id) ?? []).slice(0, 6).map(([party, n]) => (
+                      <span key={party} className="inline-flex items-center gap-1.5 text-muted-foreground"><span className="size-2.5 rounded-sm" style={{ background: r.unit ? colorOf(r.unit, ctx) : partyColor(party) }} />{party} <b className="text-foreground">{n}</b></span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )
+          ) : undefined}
         />
 
-        <div className="space-y-5">
-          <section className="rounded-xl border border-border bg-card p-4">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-heading text-base font-semibold">Running tally{clock >= 1 ? ` after round ${clock}` : ""}</h2>
-              <span className="text-xs text-muted-foreground">Majority mark {majority}</span>
-            </div>
-            <div className="mt-3 flex gap-1.5 text-sm">
-              {(["alliance", "party"] as const).map((k) => (
-                <button key={k} type="button" onClick={() => setTallyBy(k)} className={`rounded-lg px-3 py-1.5 font-semibold ${tallyBy === k ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:bg-muted"}`}>{k === "alliance" ? "Alliances" : "Parties"}</button>
-              ))}
-            </div>
-            {tally.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Seats appear here once round 1 closes.</p> : (
-              <ul className="mt-4 space-y-3.5">
-                {tally.slice(0, 8).map((r) => {
-                  const total = r.won + r.leading;
-                  const color = r.unit ? colorOf(r.unit, ctx) : partyColor(r.party);
-                  return (
-                    <li key={r.id}>
-                      <div className="flex items-start justify-between gap-2 text-sm">
-                        <span className="font-semibold">{r.unit ? <UnitLabel unit={r.unit} block /> : <span className="inline-flex items-center gap-1.5"><PartyMark id={r.party} size={16} />{r.party}</span>}{r.unit?.isPlayer || (!r.unit && r.party === ctx.playerPartyId) ? <span className="ml-2 text-xs font-normal text-brand">You</span> : null}</span>
-                        <span className="shrink-0 tabular-nums"><b>{total}</b> <span className="text-xs text-muted-foreground">({r.won} won · {r.leading} leading)</span></span>
-                      </div>
-                      <div className="relative mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted">
-                        <div className="absolute inset-y-0 left-0" style={{ width: `${Math.min(100, (r.won / scale) * 100)}%`, background: color }} />
-                        <div className="absolute inset-y-0" style={{ left: `${Math.min(100, (r.won / scale) * 100)}%`, width: `${Math.min(100 - Math.min(100, (r.won / scale) * 100), (r.leading / scale) * 100)}%`, background: `${color}66` }} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            <p className="mt-3 text-xs text-muted-foreground">Bars run to {majority}. Solid is seats won, faded is seats still leading. Round by round, seats can swing. A party contesting alone shows under its own name.</p>
-          </section>
-
-          <section className="rounded-xl border border-brand/40 bg-brand/5 p-4">
-            <h2 className="font-heading text-base font-semibold">Exit poll vs the count now</h2>
-            <ul className="mt-3 space-y-2 text-sm">
-              {exitUnits.slice(0, 5).map((u) => {
-                const ahead = aheadByUnit.get(u.id) ?? 0;
+        <section className="relative rounded-xl border border-border bg-card lg:min-h-[420px]">
+          <div className="flex h-full flex-col gap-4 p-4 lg:absolute lg:inset-0">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="font-heading text-base font-semibold">Seats</h2>
+            <span className="text-xs text-muted-foreground">Majority {majority}</span>
+          </div>
+          <div className="flex gap-1 rounded-lg bg-muted p-1 text-xs">
+            {(["alliance", "party"] as const).map((k) => (
+              <button key={k} type="button" aria-pressed={tallyBy === k} onClick={() => setTallyBy(k)} className={`flex-1 rounded-md px-2 py-1.5 font-semibold ${tallyBy === k ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:text-foreground"}`}>{k === "alliance" ? "Alliance" : "Party"}</button>
+            ))}
+          </div>
+          {tally.length === 0 ? <p className="text-sm text-muted-foreground">Seats appear here once round 1 closes.</p> : (
+            <ul className="min-h-0 max-h-[480px] flex-1 space-y-5 overflow-y-auto pr-1 lg:max-h-none">
+              {tally.slice(0, tallyBy === "party" ? 16 : 8).map((r) => {
+                const total = r.won + r.leading;
+                const color = r.unit ? colorOf(r.unit, ctx) : partyColor(r.party);
+                const parties = r.unit ? (partiesOfUnit.get(r.id) ?? []) : [];
                 return (
-                  <li key={u.id} className="flex justify-between gap-2">
-                    <UnitLabel unit={{ ...u, isPlayer: u.alliance && u.name === ctx.playerAllianceName.trim() }} />
-                    <span className="text-muted-foreground">exit poll {u.lo} – {u.hi} · {clock >= 1 ? `ahead in ${ahead}` : "count not begun"}</span>
+                  <li key={r.id} className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2 text-sm">
+                      <span className="font-semibold">{r.unit ? <UnitLabel unit={r.unit} block /> : <span className="inline-flex items-center gap-1.5"><PartyMark id={r.party} size={16} />{r.party}</span>}{r.unit?.isPlayer || (!r.unit && r.party === ctx.playerPartyId) ? <span className="ml-2 text-xs font-normal text-brand">You</span> : null}</span>
+                      <b className="tabular-nums text-base">{total}</b>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{r.won} won · {r.leading} leading</p>
+                    <div className="relative h-2.5 rounded-full bg-muted">
+                      <div className="absolute inset-y-0 left-0 rounded-l-full" style={{ width: `${Math.min(100, (r.won / totalSeats) * 100)}%`, background: color }} />
+                      <div className="absolute inset-y-0 rounded-r-full" style={{ left: `${Math.min(100, (r.won / totalSeats) * 100)}%`, width: `${Math.min(100 - Math.min(100, (r.won / totalSeats) * 100), (r.leading / totalSeats) * 100)}%`, background: `${color}66` }} />
+                      <div className="absolute -bottom-0.5 -top-0.5 w-0.5 bg-foreground/70" style={{ left: `${majorityAt}%` }} />
+                    </div>
+                    {parties.length > 0 ? (
+                      <div className="flex flex-wrap gap-1">
+                        {parties.slice(0, 6).map(([party, n]) => <span key={party} className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[11px]">{party} {n}</span>)}
+                        {parties.length > 6 ? <span className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 text-[11px]">Others {parties.slice(6).reduce((a, [, n]) => a + n, 0)}</span> : null}
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}
             </ul>
-          </section>
-        </div>
+          )}
+          <p className="mt-auto border-t border-border pt-3 text-[11px] leading-snug text-muted-foreground">Solid is won, faded is leading. The tick marks the majority. Choose Party to list every party on its own.</p>
+          </div>
+        </section>
+      </div>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <section className="rounded-xl border border-border bg-card p-4">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="font-heading text-base font-semibold">Running tally{clock >= 1 ? ` after round ${clock}` : ""}</h2>
+            <span className="text-xs text-muted-foreground">Majority mark {majority} of {totalSeats}</span>
+          </div>
+          {allianceTally.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Seats appear here once round 1 closes.</p> : (
+            <ul className="mt-4 max-h-[420px] space-y-4 overflow-y-auto pr-1">
+              {allianceTally.slice(0, 8).map((r) => {
+                const total = r.won + r.leading;
+                const color = r.unit ? colorOf(r.unit, ctx) : partyColor(r.party);
+                return (
+                  <li key={r.id} className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2 text-sm">
+                      <span className="flex items-start gap-2 font-semibold">{r.unit ? <UnitLabel unit={r.unit} block /> : r.party}{r.unit?.isPlayer ? <span className="rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-semibold text-brand">You</span> : null}</span>
+                      <span className="shrink-0 tabular-nums"><b className="text-base">{total}</b> <span className="text-xs text-muted-foreground">({r.won} won · {r.leading} leading)</span></span>
+                    </div>
+                    <div className="relative h-3 rounded-full bg-muted">
+                      <div className="absolute inset-y-0 left-0 rounded-l-full" style={{ width: `${Math.min(100, (r.won / totalSeats) * 100)}%`, background: color }} />
+                      <div className="absolute inset-y-0 rounded-r-full" style={{ left: `${Math.min(100, (r.won / totalSeats) * 100)}%`, width: `${Math.min(100 - Math.min(100, (r.won / totalSeats) * 100), (r.leading / totalSeats) * 100)}%`, background: `${color}66` }} />
+                      <div className="absolute -bottom-1 -top-1 w-0.5 rounded-full bg-foreground/75" style={{ left: `${majorityAt}%` }} />
+                    </div>
+                    <p className="text-xs">
+                      {r.won >= majority ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-success/15 px-2.5 py-0.5 font-bold text-success">✓ Majority reached · {r.won} won ({majority} needed)</span>
+                      ) : total >= majority ? (
+                        <span className="text-muted-foreground">{majority - r.won} more won seats needed</span>
+                      ) : (
+                        <span className="text-muted-foreground">{majority - total} short of the majority</span>
+                      )}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3.5 rounded-sm bg-foreground/80" />Solid: won</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3.5 rounded-sm bg-foreground/30" />Faded: leading</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-3.5 w-0.5 bg-foreground/75" />Majority mark ({majority})</span>
+          </div>
+        </section>
+
+          <section className="rounded-xl border border-brand/40 bg-brand/5 p-4">
+          <h2 className="font-heading text-base font-semibold">Exit poll vs the count now</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {exitUnits.slice(0, 5).map((u) => {
+              const { won: wonNow, leading: leadingNow } = seatsByUnit.get(u.id) ?? { won: 0, leading: 0 };
+              return (
+                <li key={u.id} className="flex justify-between gap-2">
+                  <UnitLabel unit={{ ...u, isPlayer: u.alliance && u.name === ctx.playerAllianceName.trim() }} />
+                  <span className="text-muted-foreground">exit poll {u.lo} – {u.hi} · {clock >= 1 ? `won ${wonNow} · leading ${leadingNow}` : "count not begun"}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
 
       <section className="rounded-xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-heading text-base font-semibold">{props.groupTitle}</h2>
-          <span className="text-xs text-muted-foreground">Seats won or leading for each group. Round shows the longest seat. Click a row to see its seats.</span>
+          <span className="text-xs text-muted-foreground">Seats won and still leading for each group. Round shows the longest seat. Click a row to see its seats.</span>
         </div>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
@@ -350,16 +454,20 @@ export function CountingBoard(props: CountingBoardProps) {
               {groups.map((g) => {
                 const mine = g.list.map((c) => ({ c, v: views[indexById.get(c.id) ?? 0] }));
                 const longest = Math.max(...g.list.map((c) => c.rounds));
-                const perColumn = columns.map((u) => mine.filter(({ c, v }) => v && unitFor(c.state, v.leaderId).id === u.id).length);
-                const others = mine.filter(({ v }) => v).length - perColumn.reduce((a, b) => a + b, 0);
+                const perColumn = columns.map((u) => {
+                  const inUnit = mine.filter(({ c, v }) => v && unitFor(c.state, v.leaderId).id === u.id);
+                  return { won: inUnit.filter(({ v }) => v?.won).length, leading: inUnit.filter(({ v }) => v && !v.won).length };
+                });
+                const othersWon = mine.filter(({ v }) => v?.won).length - perColumn.reduce((a, x) => a + x.won, 0);
+                const othersLeading = mine.filter(({ v }) => v && !v.won).length - perColumn.reduce((a, x) => a + x.leading, 0);
                 const decl = mine.filter(({ v }) => v?.won).length;
                 return (
                   <tr key={g.name} onClick={() => { setGroupName(g.name); setSeatId(null); setFilter("all"); }} className={`cursor-pointer border-b border-border/60 ${g.name === activeGroup.name ? "bg-brand/5" : "hover:bg-muted/50"}`}>
                     <td className="py-2.5 pr-2 font-semibold">{g.name}</td>
                     <td className="py-2.5 pr-2">{g.list.length}</td>
                     <td className="py-2.5 pr-2 tabular-nums">{clock >= longest ? `Done · ${longest}` : `${Math.min(clock, longest)} / ${longest}`}</td>
-                    {perColumn.map((n, i) => <td key={columns[i].id} className={`py-2.5 pr-2 tabular-nums ${columns[i].isPlayer ? "font-semibold text-brand" : ""}`}>{n}</td>)}
-                    <td className="py-2.5 pr-2 tabular-nums">{Math.max(0, others)}</td>
+                    {perColumn.map((n, i) => <td key={columns[i].id} className={`py-2.5 pr-2 tabular-nums ${columns[i].isPlayer ? "text-brand" : ""}`}><b>{n.won}</b> <span className="text-xs text-muted-foreground">won</span> · {n.leading} <span className="text-xs text-muted-foreground">leading</span></td>)}
+                    <td className="py-2.5 pr-2 tabular-nums"><b>{Math.max(0, othersWon)}</b> <span className="text-xs text-muted-foreground">won</span> · {Math.max(0, othersLeading)} <span className="text-xs text-muted-foreground">leading</span></td>
                     <td className="py-2.5 text-right tabular-nums">{decl} won</td>
                   </tr>
                 );
@@ -380,6 +488,18 @@ export function CountingBoard(props: CountingBoardProps) {
                 </button>
               ))}
             </div>
+          </div>
+          <div className="relative mt-3">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search a constituency"
+              aria-label="Search a constituency"
+              className="h-11 w-full rounded-xl border border-border bg-muted pl-10 pr-28 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+            />
+            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{shownSeats.length} of {seatsOfGroup.length} seats</span>
           </div>
           <div className="mt-3 max-h-[460px] overflow-auto">
             <table className="w-full min-w-[820px] text-left text-sm">

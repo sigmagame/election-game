@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { PartyMark } from "@/components/party-mark";
 import { AllianceName } from "@/components/alliance-name";
-import { allianceShort, partyColor } from "@/lib/party-style";
+import { allianceShort, blocColor, partyColor } from "@/lib/party-style";
 import { CLOSE_MARGIN, clubRanges, projectNational, projectPartyRanges, rangeText } from "@/lib/seat-projection";
 import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
 import type { FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
@@ -30,7 +30,7 @@ export function useSeatProjection(game: LokSabhaGameSave, campaign: LokSabhaCamp
   const ranked = useMemo(
     () =>
       [
-        ...blocs.map((b) => ({ id: b.id, name: b.name, seats: b.seats, lo: b.lo, hi: b.hi, color: partyColor(b.members[0] ?? b.name) })),
+        ...blocs.map((b) => ({ id: b.id, name: b.name, seats: b.seats, lo: b.lo, hi: b.hi, color: blocColor(b.name, b.members) })),
         ...loneParties.map((p) => ({ id: p.partyId, name: p.partyId, seats: p.seats, lo: p.lo, hi: p.hi, color: partyColor(p.partyId) })),
       ].sort((a, b) => b.seats - a.seats || b.hi - a.hi),
     [blocs, loneParties],

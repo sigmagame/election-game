@@ -4,11 +4,10 @@
  * The rule:
  *  1. A polling station holds at most 2,000 registered voters, so a seat has
  *     ceil(registered electors / 2000) polling stations.
- *  2. Each round counts 15 polling stations, so a seat needs ceil(polling stations / 15) rounds.
- *     The next whole number is always used: a seat that works out at 14.2 rounds takes 15, because
- *     some voter data is validated along the way.
- *  3. No seat takes more than 23 rounds. A seat over the limit still finishes in 23 rounds, and each
- *     of its rounds counts more polling stations.
+ *  2. Each round counts 15 polling stations (15 counting tables, one polling station each), so a seat
+ *     needs ceil(polling stations / 15) rounds. The next whole number is always used: a seat that works
+ *     out at 14.2 rounds takes 15.
+ *  3. There is no upper limit on rounds.
  *
  * Registered electors are what is counted, because the data is collected station by station: unvoted
  * people are never held in one station.
@@ -17,12 +16,11 @@ import seatData from "@/data/assembly-constituencies-2024.json";
 
 export const MAX_VOTERS_PER_STATION = 2000;
 export const STATIONS_PER_ROUND = 15;
-export const MAX_ROUNDS = 23;
 
 export interface CountingPlan {
   /** Polling stations in the assembly constituency. */
   stations: number;
-  /** Rounds the count takes (1 to MAX_ROUNDS). */
+  /** Rounds the count takes (at least 1). */
   rounds: number;
   /** Polling stations counted in each round, in order. Adds up to `stations`. */
   stationsInRound: number[];
@@ -33,9 +31,9 @@ export function pollingStationsFor(registeredElectors: number): number {
   return Math.max(1, Math.ceil(registeredElectors / MAX_VOTERS_PER_STATION));
 }
 
-/** Rounds a seat with this many polling stations needs, never more than MAX_ROUNDS. */
+/** Rounds a seat with this many polling stations needs. */
 export function roundsFor(stations: number): number {
-  return Math.min(MAX_ROUNDS, Math.max(1, Math.ceil(stations / STATIONS_PER_ROUND)));
+  return Math.max(1, Math.ceil(stations / STATIONS_PER_ROUND));
 }
 
 /** The full counting plan of one seat. */

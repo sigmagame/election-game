@@ -69,6 +69,17 @@ export function allianceColor(parties: Array<{ name: string; seats: number }>, c
   return lead ? partyColor(lead.name) : "#64748B";
 }
 
+/**
+ * Colour of an alliance or front shown in a poll, tally or map. N.D.A and I.N.D.I.A always use the national
+ * rule (BJP's saffron, INC's blue), whoever the player is. An alliance the player created takes the colour of
+ * the player's party; any other group takes the colour of its first member.
+ */
+export function blocColor(name: string, members: string[], opts: { isPlayer?: boolean; playerPartyId?: string } = {}) {
+  if (allianceFull(name)) return allianceColor(members.map((m) => ({ name: m, seats: 1 })));
+  if (opts.isPlayer && opts.playerPartyId) return partyColor(opts.playerPartyId);
+  return partyColor(members[0] ?? name);
+}
+
 /** "Independent – BRS" (older saves) shown as plain "BRS". */
 export function plainGroupName(name: string) {
   return name.replace(/^Independent\s*[–-]\s*/, "");

@@ -8,7 +8,7 @@ import type { CountingSeatInput, UnitContext } from "@/engine/counting-engine";
 import { loadLokSabhaGame } from "@/engine/lok-sabha-game-engine";
 import { LOK_SABHA_VOTING_SAVE_KEY } from "@/engine/lok-sabha-voting-engine";
 import { buildExitPoll } from "@/lib/exit-poll";
-import { countingPlanFor } from "@/lib/lok-sabha-counting-rounds";
+import { countingPlanFor, segmentStationsFor } from "@/lib/lok-sabha-counting-rounds";
 import { majorityMark } from "@/types/campaign-profile";
 import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
 import type { LokSabhaVotingSave } from "@/types/lok-sabha-voting";
@@ -44,7 +44,7 @@ export default function LokSabhaCountingPage() {
       totalVotes: r.totalVotes,
       partyVotes: r.partyVotes,
       winnerPartyId: r.winnerPartyId,
-      plan: countingPlanFor(r.registeredElectors),
+      plan: countingPlanFor(r.registeredElectors, segmentStationsFor(r.constituencyId)),
     }));
   }, [game, results]);
   const ctx = useMemo<UnitContext | null>(

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PollShareList, RangeBar } from "@/components/lok-sabha/campaign/poll-projection";
 import { toCampaignGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
 import type { getLastWeeklySummary } from "@/engine/assembly-campaign-engine";
-import { allianceFull, allianceShort, partyColor } from "@/lib/party-style";
+import { allianceFull, allianceShort, blocColor, partyColor } from "@/lib/party-style";
 import { clubRanges, projectPartyRanges, rangeText, type PartyRange } from "@/lib/seat-projection";
 import type { CampaignRegion } from "@/types/campaign-profile";
 import type { ConstituencyPartySupport, FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
@@ -67,7 +67,7 @@ function unitsFor(
         seats: members.reduce((n, id) => n + (ranges[id]?.seats ?? 0), 0),
         lo: club.lo,
         hi: club.hi,
-        color: partyColor(g.isPlayer ? playerPartyId : members[0] ?? g.name),
+        color: blocColor(g.name, members, { isPlayer: g.isPlayer, playerPartyId }),
         voteShare: members.reduce((n, id) => n + (shareOf[id] ?? 0), 0),
       };
     }),
