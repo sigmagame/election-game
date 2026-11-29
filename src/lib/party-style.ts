@@ -33,7 +33,7 @@ const COLORS: Record<string, string> = {
   "pmk": "#FFCC00",
   "rjd": "#008000",
   "rld": "#3D8D2F",
-  "sad": "#F79A33",
+  "sad": "#0F204A",
   "sdf": "#FFD500",
   "shs": "#D96A00",
   "skm": "#00A859",
