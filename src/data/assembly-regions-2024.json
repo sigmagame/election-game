@@ -208,9 +208,9 @@
       "stateId": "arunachal-pradesh",
       "regions": [
         {
-          "id": "western-himalayan-belt",
-          "name": "Western Himalayan belt",
-          "constituencyCount": 8,
+          "id": "western-belt",
+          "name": "Western Belt",
+          "constituencyCount": 26,
           "constituencyIds": [
             "ac-arunachal-pradesh-lumla-arunachal-west",
             "ac-arunachal-pradesh-tawang-arunachal-west",
@@ -219,28 +219,14 @@
             "ac-arunachal-pradesh-kalaktang-arunachal-west",
             "ac-arunachal-pradesh-thrizino-buragaon-arunachal-west",
             "ac-arunachal-pradesh-bomdila-arunachal-west",
-            "ac-arunachal-pradesh-bameng-arunachal-west"
-          ]
-        },
-        {
-          "id": "central-western-belt",
-          "name": "Central western belt",
-          "constituencyCount": 7,
-          "constituencyIds": [
+            "ac-arunachal-pradesh-bameng-arunachal-west",
             "ac-arunachal-pradesh-chyangtajo-arunachal-west",
             "ac-arunachal-pradesh-seppa-east-arunachal-west",
             "ac-arunachal-pradesh-seppa-west-arunachal-west",
             "ac-arunachal-pradesh-pakke-kessang-arunachal-west",
             "ac-arunachal-pradesh-itanagar-arunachal-west",
             "ac-arunachal-pradesh-doimukh-arunachal-west",
-            "ac-arunachal-pradesh-sagalee-arunachal-west"
-          ]
-        },
-        {
-          "id": "subansiri-and-central-hills",
-          "name": "Subansiri and central hills",
-          "constituencyCount": 11,
-          "constituencyIds": [
+            "ac-arunachal-pradesh-sagalee-arunachal-west",
             "ac-arunachal-pradesh-yachuli-arunachal-west",
             "ac-arunachal-pradesh-ziro-hapoli-arunachal-west",
             "ac-arunachal-pradesh-palin-arunachal-west",
@@ -255,22 +241,15 @@
           ]
         },
         {
-          "id": "west-siang-belt",
-          "name": "West Siang belt",
-          "constituencyCount": 5,
+          "id": "siang-valley-and-belt",
+          "name": "Siang Valley & belt",
+          "constituencyCount": 14,
           "constituencyIds": [
             "ac-arunachal-pradesh-liromoba-arunachal-west",
             "ac-arunachal-pradesh-along-west-arunachal-west",
             "ac-arunachal-pradesh-along-east-arunachal-west",
             "ac-arunachal-pradesh-basar-arunachal-west",
-            "ac-arunachal-pradesh-mechuka-arunachal-west"
-          ]
-        },
-        {
-          "id": "siang-and-eastern-valleys",
-          "name": "Siang and eastern valleys",
-          "constituencyCount": 9,
-          "constituencyIds": [
+            "ac-arunachal-pradesh-mechuka-arunachal-west",
             "ac-arunachal-pradesh-likabali-st-arunachal-west",
             "ac-arunachal-pradesh-nari-koyu-st-arunachal-east",
             "ac-arunachal-pradesh-rumgong-arunachal-west",
@@ -316,53 +295,117 @@
       "stateId": "assam",
       "regions": [
         {
-          "id": "lower-assam",
-          "name": "Lower Assam",
-          "constituencyCount": 30,
+          "id": "bodoland",
+          "name": "Bodoland",
+          "constituencyCount": 15,
           "constituencyIds": [
-            "ac-assam-bhowanipur-sorbhog-barpeta",
-            "ac-assam-bajali-barpeta",
-            "ac-assam-manas-kokrajhar",
-            "ac-assam-baksa-kokrajhar",
-            "ac-assam-mandia-dhubri",
-            "ac-assam-chenga-dhubri",
-            "ac-assam-barpeta-barpeta",
-            "ac-assam-pakabetbari-barpeta",
-            "ac-assam-abhayapuri-barpeta",
-            "ac-assam-srijangram-dhubri",
-            "ac-assam-bongaigaon-barpeta",
-            "ac-assam-sidli-chirang-kokrajhar",
-            "ac-assam-bijni-kokrajhar",
-            "ac-assam-golakganj-dhubri",
-            "ac-assam-gauripur-dhubri",
-            "ac-assam-dhubri-dhubri",
-            "ac-assam-birsing-jarua-dhubri",
-            "ac-assam-bilasipara-dhubri",
-            "ac-assam-jaleswar-dhubri",
-            "ac-assam-goalpara-west-guwahati",
-            "ac-assam-goalpara-east-dhubri",
-            "ac-assam-dudhnoi-guwahati",
             "ac-assam-gossaigaon-kokrajhar",
             "ac-assam-dotma-kokrajhar",
             "ac-assam-kokrajhar-kokrajhar",
             "ac-assam-baokhungri-kokrajhar",
             "ac-assam-parbatjhora-kokrajhar",
-            "ac-assam-mankachar-dhubri",
+            "ac-assam-sidli-chirang-kokrajhar",
+            "ac-assam-bijni-kokrajhar",
+            "ac-assam-manas-kokrajhar",
+            "ac-assam-baksa-kokrajhar",
             "ac-assam-tamulpur-darrang-udalguri",
-            "ac-assam-goreswar-darrang-udalguri"
+            "ac-assam-goreswar-darrang-udalguri",
+            "ac-assam-bhergaon-darrang-udalguri",
+            "ac-assam-udalguri-darrang-udalguri",
+            "ac-assam-mazbat-darrang-udalguri",
+            "ac-assam-tangla-darrang-udalguri"
           ]
         },
         {
-          "id": "central-assam",
-          "name": "Central Assam",
-          "constituencyCount": 30,
+          "id": "upper-assam",
+          "name": "Upper Assam",
+          "constituencyCount": 59,
           "constituencyIds": [
             "ac-assam-sipajhar-darrang-udalguri",
             "ac-assam-mangaldai-darrang-udalguri",
             "ac-assam-dalgaon-darrang-udalguri",
+            "ac-assam-jagiroad-nagaon",
+            "ac-assam-laharighat-nagaon",
+            "ac-assam-morigaon-nagaon",
+            "ac-assam-dhing-nagaon",
+            "ac-assam-rupahihat-nagaon",
+            "ac-assam-kaliabor-kaziranga",
+            "ac-assam-samaguri-nagaon",
+            "ac-assam-barhampur-kaziranga",
+            "ac-assam-nagaon-batadraba-nagaon",
+            "ac-assam-raha-nagaon",
             "ac-assam-binnakandi-kaziranga",
             "ac-assam-hojai-kaziranga",
             "ac-assam-lumding-kaziranga",
+            "ac-assam-dhekiajuli-sonitpur",
+            "ac-assam-barchalla-sonitpur",
+            "ac-assam-tezpur-sonitpur",
+            "ac-assam-rangapara-sonitpur",
+            "ac-assam-naduar-sonitpur",
+            "ac-assam-biswanath-sonitpur",
+            "ac-assam-behali-sonitpur",
+            "ac-assam-gohpur-sonitpur",
+            "ac-assam-bihpuria-lakhimpur",
+            "ac-assam-rongonadi-lakhimpur",
+            "ac-assam-nowboicha-lakhimpur",
+            "ac-assam-lakhimpur-lakhimpur",
+            "ac-assam-dhakuakhana-lakhimpur",
+            "ac-assam-dhemaji-lakhimpur",
+            "ac-assam-sissiborgaon-lakhimpur",
+            "ac-assam-jonai-lakhimpur",
+            "ac-assam-sadiya-lakhimpur",
+            "ac-assam-doomdooma-lakhimpur",
+            "ac-assam-margherita-dibrugarh",
+            "ac-assam-digboi-dibrugarh",
+            "ac-assam-makum-dibrugarh",
+            "ac-assam-tinsukia-dibrugarh",
+            "ac-assam-chabua-lahowal-dibrugarh",
+            "ac-assam-dibrugarh-dibrugarh",
+            "ac-assam-khowang-dibrugarh",
+            "ac-assam-duliajan-dibrugarh",
+            "ac-assam-tingkhong-dibrugarh",
+            "ac-assam-naharkatia-dibrugarh",
+            "ac-assam-sonari-jorhat",
+            "ac-assam-mahmora-jorhat",
+            "ac-assam-demow-jorhat",
+            "ac-assam-sibsagar-jorhat",
+            "ac-assam-nazira-jorhat",
+            "ac-assam-majuli-jorhat",
+            "ac-assam-teok-jorhat",
+            "ac-assam-jorhat-jorhat",
+            "ac-assam-mariani-jorhat",
+            "ac-assam-titabor-jorhat",
+            "ac-assam-golaghat-kaziranga",
+            "ac-assam-dergaon-kaziranga",
+            "ac-assam-bokakhat-kaziranga",
+            "ac-assam-khumtai-kaziranga",
+            "ac-assam-sarupathar-kaziranga"
+          ]
+        },
+        {
+          "id": "lower-assam",
+          "name": "Lower Assam",
+          "constituencyCount": 33,
+          "constituencyIds": [
+            "ac-assam-golakganj-dhubri",
+            "ac-assam-gauripur-dhubri",
+            "ac-assam-dhubri-dhubri",
+            "ac-assam-birsing-jarua-dhubri",
+            "ac-assam-bilasipara-dhubri",
+            "ac-assam-mankachar-dhubri",
+            "ac-assam-jaleswar-dhubri",
+            "ac-assam-goalpara-west-guwahati",
+            "ac-assam-goalpara-east-dhubri",
+            "ac-assam-dudhnoi-guwahati",
+            "ac-assam-abhayapuri-barpeta",
+            "ac-assam-srijangram-dhubri",
+            "ac-assam-bongaigaon-barpeta",
+            "ac-assam-bhowanipur-sorbhog-barpeta",
+            "ac-assam-bajali-barpeta",
+            "ac-assam-mandia-dhubri",
+            "ac-assam-chenga-dhubri",
+            "ac-assam-barpeta-barpeta",
+            "ac-assam-pakabetbari-barpeta",
             "ac-assam-chamaria-guwahati",
             "ac-assam-boko-chaygaon-guwahati",
             "ac-assam-palasbari-guwahati",
@@ -374,86 +417,28 @@
             "ac-assam-new-guwahati-guwahati",
             "ac-assam-guwahati-central-guwahati",
             "ac-assam-jalukbari-guwahati",
-            "ac-assam-jagiroad-nagaon",
-            "ac-assam-laharighat-nagaon",
-            "ac-assam-morigaon-nagaon",
-            "ac-assam-dhing-nagaon",
-            "ac-assam-rupahihat-nagaon",
-            "ac-assam-kaliabor-kaziranga",
-            "ac-assam-samaguri-nagaon",
-            "ac-assam-barhampur-kaziranga",
-            "ac-assam-nagaon-batadraba-nagaon",
-            "ac-assam-raha-nagaon",
             "ac-assam-barkhetri-barpeta",
             "ac-assam-nalbari-barpeta",
             "ac-assam-tihu-barpeta"
           ]
         },
         {
-          "id": "upper-assam",
-          "name": "Upper Assam",
-          "constituencyCount": 27,
+          "id": "hills-and-karbi-region",
+          "name": "Hills & Karbi Region",
+          "constituencyCount": 6,
           "constituencyIds": [
-            "ac-assam-sonari-jorhat",
-            "ac-assam-mahmora-jorhat",
-            "ac-assam-chabua-lahowal-dibrugarh",
-            "ac-assam-dibrugarh-dibrugarh",
-            "ac-assam-khowang-dibrugarh",
-            "ac-assam-duliajan-dibrugarh",
-            "ac-assam-tingkhong-dibrugarh",
-            "ac-assam-naharkatia-dibrugarh",
-            "ac-assam-golaghat-kaziranga",
-            "ac-assam-dergaon-kaziranga",
-            "ac-assam-bokakhat-kaziranga",
-            "ac-assam-khumtai-kaziranga",
-            "ac-assam-sarupathar-kaziranga",
-            "ac-assam-teok-jorhat",
-            "ac-assam-jorhat-jorhat",
-            "ac-assam-mariani-jorhat",
-            "ac-assam-titabor-jorhat",
-            "ac-assam-majuli-jorhat",
-            "ac-assam-demow-jorhat",
-            "ac-assam-sibsagar-jorhat",
-            "ac-assam-nazira-jorhat",
-            "ac-assam-sadiya-lakhimpur",
-            "ac-assam-doomdooma-lakhimpur",
-            "ac-assam-margherita-dibrugarh",
-            "ac-assam-digboi-dibrugarh",
-            "ac-assam-makum-dibrugarh",
-            "ac-assam-tinsukia-dibrugarh"
-          ]
-        },
-        {
-          "id": "north-assam",
-          "name": "North Assam",
-          "constituencyCount": 20,
-          "constituencyIds": [
-            "ac-assam-biswanath-sonitpur",
-            "ac-assam-behali-sonitpur",
-            "ac-assam-gohpur-sonitpur",
-            "ac-assam-dhemaji-lakhimpur",
-            "ac-assam-sissiborgaon-lakhimpur",
-            "ac-assam-jonai-lakhimpur",
-            "ac-assam-bihpuria-lakhimpur",
-            "ac-assam-rongonadi-lakhimpur",
-            "ac-assam-nowboicha-lakhimpur",
-            "ac-assam-lakhimpur-lakhimpur",
-            "ac-assam-dhakuakhana-lakhimpur",
-            "ac-assam-dhekiajuli-sonitpur",
-            "ac-assam-barchalla-sonitpur",
-            "ac-assam-tezpur-sonitpur",
-            "ac-assam-rangapara-sonitpur",
-            "ac-assam-naduar-sonitpur",
-            "ac-assam-bhergaon-darrang-udalguri",
-            "ac-assam-udalguri-darrang-udalguri",
-            "ac-assam-mazbat-darrang-udalguri",
-            "ac-assam-tangla-darrang-udalguri"
+            "ac-assam-bokajan-diphu",
+            "ac-assam-howraghat-diphu",
+            "ac-assam-diphu-diphu",
+            "ac-assam-rongkhang-diphu",
+            "ac-assam-amri-diphu",
+            "ac-assam-haflong-diphu"
           ]
         },
         {
           "id": "barak-valley-and-hill-districts",
-          "name": "Barak Valley And Hill Districts",
-          "constituencyCount": 19,
+          "name": "Barak Valley and Hill Districts",
+          "constituencyCount": 13,
           "constituencyIds": [
             "ac-assam-lakhipur-silchar",
             "ac-assam-udharbond-silchar",
@@ -462,18 +447,12 @@
             "ac-assam-silchar-silchar",
             "ac-assam-sonai-silchar",
             "ac-assam-dholai-silchar",
-            "ac-assam-haflong-diphu",
             "ac-assam-hailakandi-karimganj",
             "ac-assam-algapur-katlicherra-karimganj",
-            "ac-assam-bokajan-diphu",
-            "ac-assam-howraghat-diphu",
-            "ac-assam-diphu-diphu",
             "ac-assam-karimganj-north-karimganj",
             "ac-assam-karimganj-south-karimganj",
             "ac-assam-patharkandi-karimganj",
-            "ac-assam-ram-krishna-nagar-karimganj",
-            "ac-assam-rongkhang-diphu",
-            "ac-assam-amri-diphu"
+            "ac-assam-ram-krishna-nagar-karimganj"
           ]
         }
       ]
@@ -524,10 +503,91 @@
           ]
         },
         {
-          "id": "bhojpur",
-          "name": "Bhojpur",
-          "constituencyCount": 43,
+          "id": "bhojpur-tirhut",
+          "name": "Bhojpur - Tirhut",
+          "constituencyCount": 67,
           "constituencyIds": [
+            "ac-bihar-valmikinagar-valmiki-nagar",
+            "ac-bihar-ramnagar-valmiki-nagar",
+            "ac-bihar-narkatiaganj-valmiki-nagar",
+            "ac-bihar-bagaha-valmiki-nagar",
+            "ac-bihar-lauriya-valmiki-nagar",
+            "ac-bihar-nautan-paschim-champaran",
+            "ac-bihar-chanpatia-paschim-champaran",
+            "ac-bihar-bettiah-paschim-champaran",
+            "ac-bihar-sikta-valmiki-nagar",
+            "ac-bihar-raxaul-paschim-champaran",
+            "ac-bihar-sugauli-paschim-champaran",
+            "ac-bihar-narkatia-paschim-champaran",
+            "ac-bihar-harsidhi-purvi-champaran",
+            "ac-bihar-govindganj-purvi-champaran",
+            "ac-bihar-kesaria-purvi-champaran",
+            "ac-bihar-kalyanpur-purvi-champaran",
+            "ac-bihar-pipra-purvi-champaran",
+            "ac-bihar-madhuban-sheohar",
+            "ac-bihar-motihari-purvi-champaran",
+            "ac-bihar-chiraiya-sheohar",
+            "ac-bihar-dhaka-sheohar",
+            "ac-bihar-baikunthpur-gopalganj",
+            "ac-bihar-barauli-gopalganj",
+            "ac-bihar-gopalganj-gopalganj",
+            "ac-bihar-kuchaikote-gopalganj",
+            "ac-bihar-bhorey-gopalganj",
+            "ac-bihar-hathua-gopalganj",
+            "ac-bihar-siwan-siwan",
+            "ac-bihar-ziradei-siwan",
+            "ac-bihar-darauli-siwan",
+            "ac-bihar-raghunathpur-siwan",
+            "ac-bihar-daraundha-siwan",
+            "ac-bihar-barharia-siwan",
+            "ac-bihar-goriakothi-maharajganj",
+            "ac-bihar-maharajganj-maharajganj",
+            "ac-bihar-ekma-maharajganj",
+            "ac-bihar-manjhi-maharajganj",
+            "ac-bihar-baniapur-maharajganj",
+            "ac-bihar-taraiya-maharajganj",
+            "ac-bihar-marhaura-saran",
+            "ac-bihar-chapra-saran",
+            "ac-bihar-garkha-saran",
+            "ac-bihar-amnour-saran",
+            "ac-bihar-parsa-saran",
+            "ac-bihar-sonepur-saran",
+            "ac-bihar-sandesh-arrah",
+            "ac-bihar-barhara-arrah",
+            "ac-bihar-arrah-arrah",
+            "ac-bihar-agiaon-arrah",
+            "ac-bihar-tarari-arrah",
+            "ac-bihar-jagdishpur-arrah",
+            "ac-bihar-shahpur-arrah",
+            "ac-bihar-brahampur-buxar",
+            "ac-bihar-buxar-buxar",
+            "ac-bihar-dumraon-buxar",
+            "ac-bihar-rajpur-buxar",
+            "ac-bihar-ramgarh-buxar",
+            "ac-bihar-mohania-sasaram",
+            "ac-bihar-bhabua-sasaram",
+            "ac-bihar-chainpur-sasaram",
+            "ac-bihar-chenari-sasaram",
+            "ac-bihar-sasaram-sasaram",
+            "ac-bihar-kargahar-sasaram",
+            "ac-bihar-dinara-buxar",
+            "ac-bihar-nokha-karakat",
+            "ac-bihar-dehri-karakat",
+            "ac-bihar-karakat-karakat"
+          ]
+        },
+        {
+          "id": "magadh",
+          "name": "Magadh",
+          "constituencyCount": 47,
+          "constituencyIds": [
+            "ac-bihar-asthawan-nalanda",
+            "ac-bihar-biharsharif-nalanda",
+            "ac-bihar-rajgir-nalanda",
+            "ac-bihar-islampur-nalanda",
+            "ac-bihar-hilsa-nalanda",
+            "ac-bihar-nalanda-nalanda",
+            "ac-bihar-harnaut-nalanda",
             "ac-bihar-mokama-munger",
             "ac-bihar-barh-munger",
             "ac-bihar-bakhtiarpur-patna-sahib",
@@ -542,42 +602,6 @@
             "ac-bihar-masaurhi-patliputra",
             "ac-bihar-paliganj-patliputra",
             "ac-bihar-bikram-patliputra",
-            "ac-bihar-asthawan-nalanda",
-            "ac-bihar-biharsharif-nalanda",
-            "ac-bihar-rajgir-nalanda",
-            "ac-bihar-islampur-nalanda",
-            "ac-bihar-hilsa-nalanda",
-            "ac-bihar-nalanda-nalanda",
-            "ac-bihar-harnaut-nalanda",
-            "ac-bihar-sandesh-arrah",
-            "ac-bihar-barhara-arrah",
-            "ac-bihar-arrah-arrah",
-            "ac-bihar-agiaon-arrah",
-            "ac-bihar-tarari-arrah",
-            "ac-bihar-jagdishpur-arrah",
-            "ac-bihar-shahpur-arrah",
-            "ac-bihar-brahampur-buxar",
-            "ac-bihar-buxar-buxar",
-            "ac-bihar-dumraon-buxar",
-            "ac-bihar-rajpur-buxar",
-            "ac-bihar-chenari-sasaram",
-            "ac-bihar-sasaram-sasaram",
-            "ac-bihar-kargahar-sasaram",
-            "ac-bihar-dinara-buxar",
-            "ac-bihar-nokha-karakat",
-            "ac-bihar-dehri-karakat",
-            "ac-bihar-karakat-karakat",
-            "ac-bihar-ramgarh-buxar",
-            "ac-bihar-mohania-sasaram",
-            "ac-bihar-bhabua-sasaram",
-            "ac-bihar-chainpur-sasaram"
-          ]
-        },
-        {
-          "id": "magadh",
-          "name": "Magadh",
-          "constituencyCount": 26,
-          "constituencyIds": [
             "ac-bihar-gurua-aurangabad",
             "ac-bihar-sherghati-gaya",
             "ac-bihar-imamganj-aurangabad",
@@ -609,18 +633,17 @@
         {
           "id": "mithilanchal",
           "name": "Mithilanchal",
-          "constituencyCount": 30,
+          "constituencyCount": 71,
           "constituencyIds": [
-            "ac-bihar-kusheshwar-asthan-samastipur",
-            "ac-bihar-gaura-bauram-darbhanga",
-            "ac-bihar-benipur-darbhanga",
-            "ac-bihar-alinagar-darbhanga",
-            "ac-bihar-darbhanga-rural-darbhanga",
-            "ac-bihar-darbhanga-darbhanga",
-            "ac-bihar-hayaghat-samastipur",
-            "ac-bihar-bahadurpur-darbhanga",
-            "ac-bihar-keoti-madhubani",
-            "ac-bihar-jale-madhubani",
+            "ac-bihar-sheohar-sheohar",
+            "ac-bihar-riga-sheohar",
+            "ac-bihar-bathnaha-sitamarhi",
+            "ac-bihar-parihar-sitamarhi",
+            "ac-bihar-sursand-sitamarhi",
+            "ac-bihar-bajpatti-sitamarhi",
+            "ac-bihar-sitamarhi-sitamarhi",
+            "ac-bihar-runnisaidpur-sitamarhi",
+            "ac-bihar-belsand-sheohar",
             "ac-bihar-harlakhi-madhubani",
             "ac-bihar-benipatti-madhubani",
             "ac-bihar-khajauli-jhanjharpur",
@@ -631,6 +654,48 @@
             "ac-bihar-jhanjharpur-jhanjharpur",
             "ac-bihar-phulparas-jhanjharpur",
             "ac-bihar-laukaha-jhanjharpur",
+            "ac-bihar-nirmali-supaul",
+            "ac-bihar-pipra-supaul",
+            "ac-bihar-supaul-supaul",
+            "ac-bihar-triveniganj-supaul",
+            "ac-bihar-chhatapur-supaul",
+            "ac-bihar-alamnagar-madhepura",
+            "ac-bihar-bihariganj-madhepura",
+            "ac-bihar-singheshwar-supaul",
+            "ac-bihar-madhepura-madhepura",
+            "ac-bihar-sonbarsha-madhepura",
+            "ac-bihar-saharsa-madhepura",
+            "ac-bihar-simri-bakhtiarpur-khagaria",
+            "ac-bihar-mahishi-madhepura",
+            "ac-bihar-kusheshwar-asthan-samastipur",
+            "ac-bihar-gaura-bauram-darbhanga",
+            "ac-bihar-benipur-darbhanga",
+            "ac-bihar-alinagar-darbhanga",
+            "ac-bihar-darbhanga-rural-darbhanga",
+            "ac-bihar-darbhanga-darbhanga",
+            "ac-bihar-hayaghat-samastipur",
+            "ac-bihar-bahadurpur-darbhanga",
+            "ac-bihar-keoti-madhubani",
+            "ac-bihar-jale-madhubani",
+            "ac-bihar-gaighat-muzaffarpur",
+            "ac-bihar-aurai-muzaffarpur",
+            "ac-bihar-minapur-vaishali",
+            "ac-bihar-bochaha-muzaffarpur",
+            "ac-bihar-sakra-muzaffarpur",
+            "ac-bihar-kurhani-muzaffarpur",
+            "ac-bihar-muzaffarpur-muzaffarpur",
+            "ac-bihar-kanti-vaishali",
+            "ac-bihar-baruraj-vaishali",
+            "ac-bihar-paroo-vaishali",
+            "ac-bihar-sahebganj-vaishali",
+            "ac-bihar-hajipur-hajipur",
+            "ac-bihar-lalganj-hajipur",
+            "ac-bihar-vaishali-vaishali",
+            "ac-bihar-mahua-hajipur",
+            "ac-bihar-rajapakar-hajipur",
+            "ac-bihar-raghopur-hajipur",
+            "ac-bihar-mahnar-hajipur",
+            "ac-bihar-patepur-ujiarpur",
             "ac-bihar-kalyanpur-samastipur",
             "ac-bihar-warisnagar-samastipur",
             "ac-bihar-samastipur-samastipur",
@@ -648,6 +713,16 @@
           "name": "Seemanchal",
           "constituencyCount": 24,
           "constituencyIds": [
+            "ac-bihar-narpatganj-araria",
+            "ac-bihar-raniganj-araria",
+            "ac-bihar-forbesganj-araria",
+            "ac-bihar-araria-araria",
+            "ac-bihar-jokihat-araria",
+            "ac-bihar-sikti-araria",
+            "ac-bihar-bahadurganj-kishanganj",
+            "ac-bihar-thakurganj-kishanganj",
+            "ac-bihar-kishanganj-kishanganj",
+            "ac-bihar-kochadhaman-kishanganj",
             "ac-bihar-amour-kishanganj",
             "ac-bihar-baisi-kishanganj",
             "ac-bihar-kasba-purnia",
@@ -661,110 +736,7 @@
             "ac-bihar-pranpur-katihar",
             "ac-bihar-manihari-katihar",
             "ac-bihar-barari-katihar",
-            "ac-bihar-korha-purnia",
-            "ac-bihar-narpatganj-araria",
-            "ac-bihar-raniganj-araria",
-            "ac-bihar-forbesganj-araria",
-            "ac-bihar-araria-araria",
-            "ac-bihar-jokihat-araria",
-            "ac-bihar-sikti-araria",
-            "ac-bihar-bahadurganj-kishanganj",
-            "ac-bihar-thakurganj-kishanganj",
-            "ac-bihar-kishanganj-kishanganj",
-            "ac-bihar-kochadhaman-kishanganj"
-          ]
-        },
-        {
-          "id": "tirhut",
-          "name": "Tirhut",
-          "constituencyCount": 86,
-          "constituencyIds": [
-            "ac-bihar-gaighat-muzaffarpur",
-            "ac-bihar-aurai-muzaffarpur",
-            "ac-bihar-minapur-vaishali",
-            "ac-bihar-bochaha-muzaffarpur",
-            "ac-bihar-sakra-muzaffarpur",
-            "ac-bihar-kurhani-muzaffarpur",
-            "ac-bihar-muzaffarpur-muzaffarpur",
-            "ac-bihar-kanti-vaishali",
-            "ac-bihar-baruraj-vaishali",
-            "ac-bihar-paroo-vaishali",
-            "ac-bihar-sahebganj-vaishali",
-            "ac-bihar-raxaul-paschim-champaran",
-            "ac-bihar-sugauli-paschim-champaran",
-            "ac-bihar-narkatia-paschim-champaran",
-            "ac-bihar-harsidhi-purvi-champaran",
-            "ac-bihar-govindganj-purvi-champaran",
-            "ac-bihar-kesaria-purvi-champaran",
-            "ac-bihar-kalyanpur-purvi-champaran",
-            "ac-bihar-pipra-purvi-champaran",
-            "ac-bihar-madhuban-sheohar",
-            "ac-bihar-motihari-purvi-champaran",
-            "ac-bihar-chiraiya-sheohar",
-            "ac-bihar-dhaka-sheohar",
-            "ac-bihar-valmikinagar-valmiki-nagar",
-            "ac-bihar-ramnagar-valmiki-nagar",
-            "ac-bihar-narkatiaganj-valmiki-nagar",
-            "ac-bihar-bagaha-valmiki-nagar",
-            "ac-bihar-lauriya-valmiki-nagar",
-            "ac-bihar-nautan-paschim-champaran",
-            "ac-bihar-chanpatia-paschim-champaran",
-            "ac-bihar-bettiah-paschim-champaran",
-            "ac-bihar-sikta-valmiki-nagar",
-            "ac-bihar-riga-sheohar",
-            "ac-bihar-bathnaha-sitamarhi",
-            "ac-bihar-parihar-sitamarhi",
-            "ac-bihar-sursand-sitamarhi",
-            "ac-bihar-bajpatti-sitamarhi",
-            "ac-bihar-sitamarhi-sitamarhi",
-            "ac-bihar-runnisaidpur-sitamarhi",
-            "ac-bihar-belsand-sheohar",
-            "ac-bihar-sheohar-sheohar",
-            "ac-bihar-hajipur-hajipur",
-            "ac-bihar-lalganj-hajipur",
-            "ac-bihar-vaishali-vaishali",
-            "ac-bihar-mahua-hajipur",
-            "ac-bihar-rajapakar-hajipur",
-            "ac-bihar-raghopur-hajipur",
-            "ac-bihar-mahnar-hajipur",
-            "ac-bihar-patepur-ujiarpur",
-            "ac-bihar-ekma-maharajganj",
-            "ac-bihar-manjhi-maharajganj",
-            "ac-bihar-baniapur-maharajganj",
-            "ac-bihar-taraiya-maharajganj",
-            "ac-bihar-marhaura-saran",
-            "ac-bihar-chapra-saran",
-            "ac-bihar-garkha-saran",
-            "ac-bihar-amnour-saran",
-            "ac-bihar-parsa-saran",
-            "ac-bihar-sonepur-saran",
-            "ac-bihar-siwan-siwan",
-            "ac-bihar-ziradei-siwan",
-            "ac-bihar-darauli-siwan",
-            "ac-bihar-raghunathpur-siwan",
-            "ac-bihar-daraundha-siwan",
-            "ac-bihar-barharia-siwan",
-            "ac-bihar-goriakothi-maharajganj",
-            "ac-bihar-maharajganj-maharajganj",
-            "ac-bihar-baikunthpur-gopalganj",
-            "ac-bihar-barauli-gopalganj",
-            "ac-bihar-gopalganj-gopalganj",
-            "ac-bihar-kuchaikote-gopalganj",
-            "ac-bihar-bhorey-gopalganj",
-            "ac-bihar-hathua-gopalganj",
-            "ac-bihar-nirmali-supaul",
-            "ac-bihar-pipra-supaul",
-            "ac-bihar-supaul-supaul",
-            "ac-bihar-triveniganj-supaul",
-            "ac-bihar-chhatapur-supaul",
-            "ac-bihar-sonbarsha-madhepura",
-            "ac-bihar-saharsa-madhepura",
-            "ac-bihar-simri-bakhtiarpur-khagaria",
-            "ac-bihar-mahishi-madhepura",
-            "ac-bihar-alamnagar-madhepura",
-            "ac-bihar-bihariganj-madhepura",
-            "ac-bihar-singheshwar-supaul",
-            "ac-bihar-madhepura-madhepura"
+            "ac-bihar-korha-purnia"
           ]
         }
       ]
@@ -774,8 +746,8 @@
       "stateId": "chhattisgarh",
       "regions": [
         {
-          "id": "northern-chhattisgarh-surguja-region",
-          "name": "Northern Chhattisgarh (Surguja Region)",
+          "id": "surguja-northern-chhattisgarh",
+          "name": "Surguja (Northern Chhattisgarh)",
           "constituencyCount": 14,
           "constituencyIds": [
             "ac-chhattisgarh-bharatpur-sonhat-korba",
@@ -795,10 +767,42 @@
           ]
         },
         {
-          "id": "central-chhattisgarh-raipur-region",
-          "name": "Central Chhattisgarh (Raipur Region)",
-          "constituencyCount": 19,
+          "id": "raipur-bilaspur-central-chhattisgarh",
+          "name": "Raipur - Bilaspur (Central Chhattisgarh)",
+          "constituencyCount": 64,
           "constituencyIds": [
+            "ac-chhattisgarh-lailunga-raigarh",
+            "ac-chhattisgarh-raigarh-raigarh",
+            "ac-chhattisgarh-kharsia-raigarh",
+            "ac-chhattisgarh-dharamjaigarh-raigarh",
+            "ac-chhattisgarh-lormi-bilaspur",
+            "ac-chhattisgarh-mungeli-bilaspur",
+            "ac-chhattisgarh-rampur-korba",
+            "ac-chhattisgarh-korba-korba",
+            "ac-chhattisgarh-katghora-korba",
+            "ac-chhattisgarh-pali-tanakhar-korba",
+            "ac-chhattisgarh-marwahi-korba",
+            "ac-chhattisgarh-kota-bilaspur",
+            "ac-chhattisgarh-takhatpur-bilaspur",
+            "ac-chhattisgarh-bilha-bilaspur",
+            "ac-chhattisgarh-bilaspur-bilaspur",
+            "ac-chhattisgarh-beltara-bilaspur",
+            "ac-chhattisgarh-masturi-bilaspur",
+            "ac-chhattisgarh-akaltara-janjgir-champa",
+            "ac-chhattisgarh-janjgir-champa-janjgir-champa",
+            "ac-chhattisgarh-pamgarh-janjgir-champa",
+            "ac-chhattisgarh-sakti-janjgir-champa",
+            "ac-chhattisgarh-chandrapur-janjgir-champa",
+            "ac-chhattisgarh-jaijepur-janjgir-champa",
+            "ac-chhattisgarh-saraipali-mahasamund",
+            "ac-chhattisgarh-basna-mahasamund",
+            "ac-chhattisgarh-khallari-mahasamund",
+            "ac-chhattisgarh-mahasamund-mahasamund",
+            "ac-chhattisgarh-sarangarh-raigarh",
+            "ac-chhattisgarh-bilaigarh-janjgir-champa",
+            "ac-chhattisgarh-kasdol-janjgir-champa",
+            "ac-chhattisgarh-baloda-bazar-raipur",
+            "ac-chhattisgarh-bhatapara-raipur",
             "ac-chhattisgarh-dharsiwa-raipur",
             "ac-chhattisgarh-raipur-rural-raipur",
             "ac-chhattisgarh-raipur-city-west-raipur",
@@ -806,66 +810,20 @@
             "ac-chhattisgarh-raipur-city-south-raipur",
             "ac-chhattisgarh-arang-raipur",
             "ac-chhattisgarh-abhanpur-raipur",
+            "ac-chhattisgarh-rajim-mahasamund",
+            "ac-chhattisgarh-bindranavagarh-mahasamund",
             "ac-chhattisgarh-sihawa-kanker",
             "ac-chhattisgarh-kurud-mahasamund",
             "ac-chhattisgarh-dhamtari-mahasamund",
-            "ac-chhattisgarh-rajim-mahasamund",
-            "ac-chhattisgarh-bindranavagarh-mahasamund",
-            "ac-chhattisgarh-saraipali-mahasamund",
-            "ac-chhattisgarh-basna-mahasamund",
-            "ac-chhattisgarh-khallari-mahasamund",
-            "ac-chhattisgarh-mahasamund-mahasamund",
-            "ac-chhattisgarh-kasdol-janjgir-champa",
-            "ac-chhattisgarh-baloda-bazar-raipur",
-            "ac-chhattisgarh-bhatapara-raipur"
-          ]
-        },
-        {
-          "id": "north-central-chhattisgarh-bilaspur-region",
-          "name": "North-Central Chhattisgarh (Bilaspur Region)",
-          "constituencyCount": 25,
-          "constituencyIds": [
-            "ac-chhattisgarh-kota-bilaspur",
-            "ac-chhattisgarh-takhatpur-bilaspur",
-            "ac-chhattisgarh-bilha-bilaspur",
-            "ac-chhattisgarh-bilaspur-bilaspur",
-            "ac-chhattisgarh-beltara-bilaspur",
-            "ac-chhattisgarh-masturi-bilaspur",
-            "ac-chhattisgarh-lormi-bilaspur",
-            "ac-chhattisgarh-mungeli-bilaspur",
-            "ac-chhattisgarh-marwahi-korba",
-            "ac-chhattisgarh-rampur-korba",
-            "ac-chhattisgarh-korba-korba",
-            "ac-chhattisgarh-katghora-korba",
-            "ac-chhattisgarh-pali-tanakhar-korba",
-            "ac-chhattisgarh-akaltara-janjgir-champa",
-            "ac-chhattisgarh-janjgir-champa-janjgir-champa",
-            "ac-chhattisgarh-pamgarh-janjgir-champa",
-            "ac-chhattisgarh-sakti-janjgir-champa",
-            "ac-chhattisgarh-chandrapur-janjgir-champa",
-            "ac-chhattisgarh-jaijepur-janjgir-champa",
-            "ac-chhattisgarh-lailunga-raigarh",
-            "ac-chhattisgarh-raigarh-raigarh",
-            "ac-chhattisgarh-kharsia-raigarh",
-            "ac-chhattisgarh-dharamjaigarh-raigarh",
-            "ac-chhattisgarh-sarangarh-raigarh",
-            "ac-chhattisgarh-bilaigarh-janjgir-champa"
-          ]
-        },
-        {
-          "id": "western-chhattisgarh-durg-rajnandgaon-region",
-          "name": "Western Chhattisgarh (Durg-Rajnandgaon Region)",
-          "constituencyCount": 20,
-          "constituencyIds": [
+            "ac-chhattisgarh-sanjari-balod-kanker",
+            "ac-chhattisgarh-dondilohara-kanker",
+            "ac-chhattisgarh-gunderdehi-kanker",
             "ac-chhattisgarh-patan-durg",
             "ac-chhattisgarh-durg-rural-durg",
             "ac-chhattisgarh-durg-city-durg",
             "ac-chhattisgarh-bhilai-nagar-durg",
             "ac-chhattisgarh-vaishali-nagar-durg",
             "ac-chhattisgarh-ahiwara-durg",
-            "ac-chhattisgarh-sanjari-balod-kanker",
-            "ac-chhattisgarh-dondilohara-kanker",
-            "ac-chhattisgarh-gunderdehi-kanker",
             "ac-chhattisgarh-saja-durg",
             "ac-chhattisgarh-bemetara-durg",
             "ac-chhattisgarh-navagarh-durg",
@@ -880,8 +838,8 @@
           ]
         },
         {
-          "id": "southern-chhattisgarh-bastar-region",
-          "name": "Southern Chhattisgarh (Bastar Region)",
+          "id": "bastar-southern-chhattisgarh",
+          "name": "Bastar (Southern Chhattisgarh)",
           "constituencyCount": 12,
           "constituencyIds": [
             "ac-chhattisgarh-bastar-bastar",
@@ -929,27 +887,17 @@
           ]
         },
         {
-          "id": "central-and-new-delhi",
-          "name": "Central and New Delhi",
-          "constituencyCount": 9,
+          "id": "central-and-south-delhi",
+          "name": "Central and South Delhi",
+          "constituencyCount": 37,
           "constituencyIds": [
+            "ac-delhi-nangloi-jat-north-west-delhi",
             "ac-delhi-sadar-bazar-chandni-chowk",
             "ac-delhi-chandni-chowk-chandni-chowk",
             "ac-delhi-matia-mahal-chandni-chowk",
             "ac-delhi-ballimaran-chandni-chowk",
             "ac-delhi-karol-bagh-new-delhi",
             "ac-delhi-patel-nagar-new-delhi",
-            "ac-delhi-delhi-cantt-new-delhi",
-            "ac-delhi-rajinder-nagar-new-delhi",
-            "ac-delhi-new-delhi-new-delhi"
-          ]
-        },
-        {
-          "id": "west-delhi",
-          "name": "West Delhi",
-          "constituencyCount": 14,
-          "constituencyIds": [
-            "ac-delhi-nangloi-jat-north-west-delhi",
             "ac-delhi-moti-nagar-new-delhi",
             "ac-delhi-madipur-west-delhi",
             "ac-delhi-rajouri-garden-west-delhi",
@@ -962,14 +910,10 @@
             "ac-delhi-matiala-west-delhi",
             "ac-delhi-najafgarh-west-delhi",
             "ac-delhi-bijwasan-south-delhi",
-            "ac-delhi-palam-south-delhi"
-          ]
-        },
-        {
-          "id": "south-and-south-west-delhi",
-          "name": "South and South-West Delhi",
-          "constituencyCount": 14,
-          "constituencyIds": [
+            "ac-delhi-palam-south-delhi",
+            "ac-delhi-delhi-cantt-new-delhi",
+            "ac-delhi-rajinder-nagar-new-delhi",
+            "ac-delhi-new-delhi-new-delhi",
             "ac-delhi-jangpura-east-delhi",
             "ac-delhi-kasturba-nagar-new-delhi",
             "ac-delhi-malviya-nagar-new-delhi",
@@ -989,7 +933,7 @@
         {
           "id": "east-delhi",
           "name": "East Delhi",
-          "constituencyCount": 10,
+          "constituencyCount": 16,
           "constituencyIds": [
             "ac-delhi-trilokpuri-east-delhi",
             "ac-delhi-kondli-east-delhi",
@@ -1000,14 +944,7 @@
             "ac-delhi-gandhi-nagar-east-delhi",
             "ac-delhi-shahdara-east-delhi",
             "ac-delhi-seema-puri-north-east-delhi",
-            "ac-delhi-rohtas-nagar-north-east-delhi"
-          ]
-        },
-        {
-          "id": "north-east-delhi",
-          "name": "North-East Delhi",
-          "constituencyCount": 6,
-          "constituencyIds": [
+            "ac-delhi-rohtas-nagar-north-east-delhi",
             "ac-delhi-seelampur-north-east-delhi",
             "ac-delhi-ghonda-north-east-delhi",
             "ac-delhi-babarpur-north-east-delhi",
@@ -1090,8 +1027,9 @@
       "stateId": "gujarat",
       "regions": [
         {
-          "id": "saurashtrakutch",
+          "id": "saurashtra-kutch",
           "name": "Saurashtra–Kutch",
+          "constituencyCount": 54,
           "constituencyIds": [
             "ac-gujarat-abdasa-kachchh",
             "ac-gujarat-mandvi-kachchh",
@@ -1147,12 +1085,12 @@
             "ac-gujarat-bhavnagar-west-bhavnagar",
             "ac-gujarat-gadhada-bhavnagar",
             "ac-gujarat-botad-bhavnagar"
-          ],
-          "constituencyCount": 54
+          ]
         },
         {
-          "id": "northgujarat",
+          "id": "north-gujarat",
           "name": "North Gujarat",
+          "constituencyCount": 27,
           "constituencyIds": [
             "ac-gujarat-vav-banaskantha",
             "ac-gujarat-tharad-banaskantha",
@@ -1181,12 +1119,12 @@
             "ac-gujarat-bhiloda-sabarkantha",
             "ac-gujarat-modasa-sabarkantha",
             "ac-gujarat-bayad-sabarkantha"
-          ],
-          "constituencyCount": 27
+          ]
         },
         {
-          "id": "centralgujarat",
+          "id": "central-gujarat",
           "name": "Central Gujarat",
+          "constituencyCount": 73,
           "constituencyIds": [
             "ac-gujarat-dahegam-ahmedabad-east",
             "ac-gujarat-gandhinagar-south-ahmedabad-east",
@@ -1261,12 +1199,12 @@
             "ac-gujarat-jhagadia-bharuch",
             "ac-gujarat-bharuch-bharuch",
             "ac-gujarat-ankleshwar-bharuch"
-          ],
-          "constituencyCount": 73
+          ]
         },
         {
-          "id": "southgujarat",
+          "id": "south-gujarat",
           "name": "South Gujarat",
+          "constituencyCount": 28,
           "constituencyIds": [
             "ac-gujarat-olpad-surat",
             "ac-gujarat-mangrol-bardoli",
@@ -1296,8 +1234,7 @@
             "ac-gujarat-pardi-valsad",
             "ac-gujarat-kaprada-valsad",
             "ac-gujarat-umbergaon-valsad"
-          ],
-          "constituencyCount": 28
+          ]
         }
       ]
     },
@@ -1306,8 +1243,9 @@
       "stateId": "haryana",
       "regions": [
         {
-          "id": "southharyana",
+          "id": "south-haryana",
           "name": "South Haryana",
+          "constituencyCount": 23,
           "constituencyIds": [
             "ac-haryana-pataudi-gurgaon",
             "ac-haryana-badshahpur-gurgaon",
@@ -1332,12 +1270,12 @@
             "ac-haryana-hathin-faridabad",
             "ac-haryana-hodal-faridabad",
             "ac-haryana-palwal-faridabad"
-          ],
-          "constituencyCount": 23
+          ]
         },
         {
           "id": "jatland",
           "name": "Jatland",
+          "constituencyCount": 34,
           "constituencyIds": [
             "ac-haryana-adampur-hisar",
             "ac-haryana-uklana-hisar",
@@ -1373,12 +1311,12 @@
             "ac-haryana-tohana-sirsa",
             "ac-haryana-fatehabad-sirsa",
             "ac-haryana-ratia-sirsa"
-          ],
-          "constituencyCount": 34
+          ]
         },
         {
-          "id": "grandtrunkroadgtroadbelt",
-          "name": "Grand Trunk Road (Gt Road) Belt",
+          "id": "grand-trunk-road-gt-road-belt",
+          "name": "Grand Trunk Road (GT Road) Belt",
+          "constituencyCount": 33,
           "constituencyIds": [
             "ac-haryana-kalka-ambala",
             "ac-haryana-panchkula-ambala",
@@ -1413,8 +1351,7 @@
             "ac-haryana-sonipat-sonipat",
             "ac-haryana-gohana-sonipat",
             "ac-haryana-baroda-sonipat"
-          ],
-          "constituencyCount": 33
+          ]
         }
       ]
     },
@@ -1423,8 +1360,9 @@
       "stateId": "himachal-pradesh",
       "regions": [
         {
-          "id": "kangradivision",
+          "id": "kangra-division",
           "name": "Kangra Division",
+          "constituencyCount": 25,
           "constituencyIds": [
             "ac-himachal-pradesh-churah-kangra",
             "ac-himachal-pradesh-bharmour-mandi",
@@ -1451,12 +1389,12 @@
             "ac-himachal-pradesh-haroli-hamirpur",
             "ac-himachal-pradesh-una-hamirpur",
             "ac-himachal-pradesh-kutlehar-hamirpur"
-          ],
-          "constituencyCount": 25
+          ]
         },
         {
-          "id": "mandidivision",
+          "id": "mandi-division",
           "name": "Mandi Division",
+          "constituencyCount": 24,
           "constituencyIds": [
             "ac-himachal-pradesh-jhandutta-hamirpur",
             "ac-himachal-pradesh-ghumarwin-hamirpur",
@@ -1482,12 +1420,12 @@
             "ac-himachal-pradesh-mandi-mandi",
             "ac-himachal-pradesh-balh-mandi",
             "ac-himachal-pradesh-sarkaghat-mandi"
-          ],
-          "constituencyCount": 24
+          ]
         },
         {
-          "id": "shimladivision",
+          "id": "shimla-division",
           "name": "Shimla Division",
+          "constituencyCount": 19,
           "constituencyIds": [
             "ac-himachal-pradesh-kinnaur-mandi",
             "ac-himachal-pradesh-chopal-shimla",
@@ -1508,8 +1446,7 @@
             "ac-himachal-pradesh-doon-shimla",
             "ac-himachal-pradesh-solan-shimla",
             "ac-himachal-pradesh-kasauli-shimla"
-          ],
-          "constituencyCount": 19
+          ]
         }
       ]
     },
@@ -1518,8 +1455,9 @@
       "stateId": "jammu-and-kashmir",
       "regions": [
         {
-          "id": "jammuregion",
+          "id": "jammu-region",
           "name": "Jammu Region",
+          "constituencyCount": 43,
           "constituencyIds": [
             "ac-jammu-and-kashmir-bishnah-sc-jammu",
             "ac-jammu-and-kashmir-suchetgarh-sc-jammu",
@@ -1564,12 +1502,12 @@
             "ac-jammu-and-kashmir-inderwal-udhampur",
             "ac-jammu-and-kashmir-kishtwar-udhampur",
             "ac-jammu-and-kashmir-padder-nagseni-udhampur"
-          ],
-          "constituencyCount": 43
+          ]
         },
         {
-          "id": "kashmirregion",
+          "id": "kashmir-region",
           "name": "Kashmir Region",
+          "constituencyCount": 47,
           "constituencyIds": [
             "ac-jammu-and-kashmir-hazratbal-srinagar",
             "ac-jammu-and-kashmir-khanyar-srinagar",
@@ -1618,8 +1556,7 @@
             "ac-jammu-and-kashmir-srigufwara-bijbehara-anantnag-rajouri",
             "ac-jammu-and-kashmir-shangus-anantnag-east-anantnag-rajouri",
             "ac-jammu-and-kashmir-pahalgam-anantnag-rajouri"
-          ],
-          "constituencyCount": 47
+          ]
         }
       ]
     },
@@ -1628,8 +1565,9 @@
       "stateId": "jharkhand",
       "regions": [
         {
-          "id": "northchotanagpur",
+          "id": "north-chotanagpur",
           "name": "North Chotanagpur",
+          "constituencyCount": 25,
           "constituencyIds": [
             "ac-jharkhand-gomia-giridih",
             "ac-jharkhand-bermo-giridih",
@@ -1656,12 +1594,12 @@
             "ac-jharkhand-hazaribagh-hazaribagh",
             "ac-jharkhand-kodarma-kodarma",
             "ac-jharkhand-ramgarh-hazaribagh"
-          ],
-          "constituencyCount": 25
+          ]
         },
         {
-          "id": "santhalpargana",
+          "id": "santhal-pargana",
           "name": "Santhal Pargana",
+          "constituencyCount": 18,
           "constituencyIds": [
             "ac-jharkhand-madhupur-godda",
             "ac-jharkhand-sarath-dumka",
@@ -1681,12 +1619,12 @@
             "ac-jharkhand-rajmahal-rajmahal",
             "ac-jharkhand-borio-rajmahal",
             "ac-jharkhand-barhait-rajmahal"
-          ],
-          "constituencyCount": 18
+          ]
         },
         {
-          "id": "southchotanagpur",
+          "id": "south-chotanagpur",
           "name": "South Chotanagpur",
+          "constituencyCount": 15,
           "constituencyIds": [
             "ac-jharkhand-sisai-lohardaga",
             "ac-jharkhand-gumla-lohardaga",
@@ -1703,12 +1641,12 @@
             "ac-jharkhand-mandar-lohardaga",
             "ac-jharkhand-simdega-khunti",
             "ac-jharkhand-kolebira-khunti"
-          ],
-          "constituencyCount": 15
+          ]
         },
         {
           "id": "kolhan",
           "name": "Kolhan",
+          "constituencyCount": 14,
           "constituencyIds": [
             "ac-jharkhand-baharagora-jamshedpur",
             "ac-jharkhand-ghatsila-jamshedpur",
@@ -1724,12 +1662,12 @@
             "ac-jharkhand-jaganathpur-singhbhum",
             "ac-jharkhand-manoharpur-singhbhum",
             "ac-jharkhand-chakradharpur-singhbhum"
-          ],
-          "constituencyCount": 14
+          ]
         },
         {
           "id": "palamu",
           "name": "Palamu",
+          "constituencyCount": 9,
           "constituencyIds": [
             "ac-jharkhand-garhwa-palamu",
             "ac-jharkhand-bhawanathpur-palamu",
@@ -1740,8 +1678,7 @@
             "ac-jharkhand-bishrampur-palamu",
             "ac-jharkhand-chhatarpur-palamu",
             "ac-jharkhand-hussainabad-palamu"
-          ],
-          "constituencyCount": 9
+          ]
         }
       ]
     },
@@ -1750,8 +1687,9 @@
       "stateId": "karnataka",
       "regions": [
         {
-          "id": "kalyanakarnataka",
+          "id": "kalyana-karnataka",
           "name": "Kalyana Karnataka",
+          "constituencyCount": 19,
           "constituencyIds": [
             "ac-karnataka-afzalpur-gulbarga",
             "ac-karnataka-jevargi-gulbarga",
@@ -1771,35 +1709,13 @@
             "ac-karnataka-bidar-south-bidar",
             "ac-karnataka-bidar-bidar",
             "ac-karnataka-bhalki-bidar",
-            "ac-karnataka-aurad-bidar",
-            "ac-karnataka-raichur-rural-raichur",
-            "ac-karnataka-raichur-raichur",
-            "ac-karnataka-manvi-raichur",
-            "ac-karnataka-devadurga-raichur",
-            "ac-karnataka-lingsugur-raichur",
-            "ac-karnataka-sindhanur-koppal",
-            "ac-karnataka-maski-koppal",
-            "ac-karnataka-kushtagi-koppal",
-            "ac-karnataka-kanakagiri-koppal",
-            "ac-karnataka-gangavathi-koppal",
-            "ac-karnataka-yelburga-koppal",
-            "ac-karnataka-koppal-koppal",
-            "ac-karnataka-hadagali-bellary",
-            "ac-karnataka-hagaribommanahalli-bellary",
-            "ac-karnataka-vijayanagara-bellary",
-            "ac-karnataka-kudligi-bellary",
-            "ac-karnataka-harapanahalli-davanagere",
-            "ac-karnataka-kampli-bellary",
-            "ac-karnataka-siraguppa-koppal",
-            "ac-karnataka-bellary-bellary",
-            "ac-karnataka-bellary-city-bellary",
-            "ac-karnataka-sandur-bellary"
-          ],
-          "constituencyCount": 41
+            "ac-karnataka-aurad-bidar"
+          ]
         },
         {
-          "id": "kitturkarnataka",
+          "id": "kittur-karnataka",
           "name": "Kittur Karnataka",
+          "constituencyCount": 40,
           "constituencyIds": [
             "ac-karnataka-nippani-chikkodi",
             "ac-karnataka-chikkodi-sadalga-chikkodi",
@@ -1834,29 +1750,19 @@
             "ac-karnataka-nagthan-bijapur",
             "ac-karnataka-indi-bijapur",
             "ac-karnataka-sindgi-bijapur",
-            "ac-karnataka-shirahatti-haveri",
-            "ac-karnataka-gadag-haveri",
-            "ac-karnataka-ron-haveri",
-            "ac-karnataka-nargund-bagalkot",
             "ac-karnataka-navalgund-dharwad",
             "ac-karnataka-kundgol-dharwad",
             "ac-karnataka-dharwad-dharwad",
             "ac-karnataka-hubli-dharwad-east-dharwad",
             "ac-karnataka-hubli-dharwad-central-dharwad",
             "ac-karnataka-hubli-dharwad-west-dharwad",
-            "ac-karnataka-kalaghatgi-dharwad",
-            "ac-karnataka-hangal-haveri",
-            "ac-karnataka-shiggaon-dharwad",
-            "ac-karnataka-haveri-haveri",
-            "ac-karnataka-byadgi-haveri",
-            "ac-karnataka-hirekerur-haveri",
-            "ac-karnataka-ranebennur-haveri"
-          ],
-          "constituencyCount": 50
+            "ac-karnataka-kalaghatgi-dharwad"
+          ]
         },
         {
-          "id": "coastalkarnataka",
+          "id": "coastal-karnataka",
           "name": "Coastal Karnataka",
+          "constituencyCount": 19,
           "constituencyIds": [
             "ac-karnataka-haliyal-uttara-kannada",
             "ac-karnataka-karwar-uttara-kannada",
@@ -1877,20 +1783,53 @@
             "ac-karnataka-bantwal-dakshina-kannada",
             "ac-karnataka-puttur-dakshina-kannada",
             "ac-karnataka-sullia-dakshina-kannada"
-          ],
-          "constituencyCount": 19
+          ]
         },
         {
-          "id": "centralkarnataka",
+          "id": "central-karnataka",
           "name": "Central Karnataka",
+          "constituencyCount": 58,
           "constituencyIds": [
+            "ac-karnataka-raichur-rural-raichur",
+            "ac-karnataka-raichur-raichur",
+            "ac-karnataka-manvi-raichur",
+            "ac-karnataka-devadurga-raichur",
+            "ac-karnataka-lingsugur-raichur",
+            "ac-karnataka-sindhanur-koppal",
+            "ac-karnataka-maski-koppal",
+            "ac-karnataka-kushtagi-koppal",
+            "ac-karnataka-kanakagiri-koppal",
+            "ac-karnataka-gangavathi-koppal",
+            "ac-karnataka-yelburga-koppal",
+            "ac-karnataka-koppal-koppal",
+            "ac-karnataka-shirahatti-haveri",
+            "ac-karnataka-gadag-haveri",
+            "ac-karnataka-ron-haveri",
+            "ac-karnataka-nargund-bagalkot",
+            "ac-karnataka-hangal-haveri",
+            "ac-karnataka-shiggaon-dharwad",
+            "ac-karnataka-haveri-haveri",
+            "ac-karnataka-byadgi-haveri",
+            "ac-karnataka-hirekerur-haveri",
+            "ac-karnataka-ranebennur-haveri",
+            "ac-karnataka-hadagali-bellary",
+            "ac-karnataka-hagaribommanahalli-bellary",
+            "ac-karnataka-vijayanagara-bellary",
+            "ac-karnataka-kampli-bellary",
+            "ac-karnataka-siraguppa-koppal",
+            "ac-karnataka-bellary-bellary",
+            "ac-karnataka-bellary-city-bellary",
+            "ac-karnataka-sandur-bellary",
+            "ac-karnataka-kudligi-bellary",
             "ac-karnataka-molakalmuru-chitradurga",
             "ac-karnataka-challakere-chitradurga",
             "ac-karnataka-chitradurga-chitradurga",
             "ac-karnataka-hiriyur-chitradurga",
             "ac-karnataka-hosadurga-chitradurga",
             "ac-karnataka-holalkere-chitradurga",
+            "ac-karnataka-pavagada-chitradurga",
             "ac-karnataka-jagalur-davanagere",
+            "ac-karnataka-harapanahalli-davanagere",
             "ac-karnataka-harihar-davanagere",
             "ac-karnataka-davanagere-north-davanagere",
             "ac-karnataka-davanagere-south-davanagere",
@@ -1909,16 +1848,13 @@
             "ac-karnataka-chickamagalur-udupi-chikmagalur",
             "ac-karnataka-tarikere-udupi-chikmagalur",
             "ac-karnataka-kadur-hassan"
-          ],
-          "constituencyCount": 25
+          ]
         },
         {
-          "id": "greaterbengaluru",
+          "id": "greater-bengaluru",
           "name": "Greater Bengaluru",
+          "constituencyCount": 32,
           "constituencyIds": [
-            "ac-karnataka-gauribidanur-chikkballapur",
-            "ac-karnataka-bagepalli-chikkballapur",
-            "ac-karnataka-chikkaballapur-chikkballapur",
             "ac-karnataka-yelahanka-chikkballapur",
             "ac-karnataka-k-r-pura-bangalore-north",
             "ac-karnataka-byatarayanapura-bangalore-north",
@@ -1950,28 +1886,27 @@
             "ac-karnataka-hosakote-chikkballapur",
             "ac-karnataka-devanahalli-chikkballapur",
             "ac-karnataka-doddaballapur-chikkballapur",
-            "ac-karnataka-nelamangala-chikkballapur",
-            "ac-karnataka-magadi-bangalore-rural",
-            "ac-karnataka-ramanagaram-bangalore-rural",
-            "ac-karnataka-kanakapura-bangalore-rural",
-            "ac-karnataka-channapatna-bangalore-rural"
-          ],
-          "constituencyCount": 39
+            "ac-karnataka-nelamangala-chikkballapur"
+          ]
         },
         {
-          "id": "oldmysuru",
+          "id": "old-mysuru",
           "name": "Old Mysuru",
+          "constituencyCount": 56,
           "constituencyIds": [
             "ac-karnataka-chikknayakanhalli-tumkur",
             "ac-karnataka-tiptur-tumkur",
             "ac-karnataka-turuvekere-tumkur",
+            "ac-karnataka-kunigal-bangalore-rural",
             "ac-karnataka-tumkur-city-tumkur",
             "ac-karnataka-tumkur-rural-tumkur",
             "ac-karnataka-koratagere-tumkur",
             "ac-karnataka-gubbi-tumkur",
             "ac-karnataka-sira-chitradurga",
-            "ac-karnataka-pavagada-chitradurga",
             "ac-karnataka-madhugiri-tumkur",
+            "ac-karnataka-gauribidanur-chikkballapur",
+            "ac-karnataka-bagepalli-chikkballapur",
+            "ac-karnataka-chikkaballapur-chikkballapur",
             "ac-karnataka-sidlaghatta-kolar",
             "ac-karnataka-chintamani-kolar",
             "ac-karnataka-srinivasapur-kolar",
@@ -1980,7 +1915,10 @@
             "ac-karnataka-bangarapet-kolar",
             "ac-karnataka-kolar-kolar",
             "ac-karnataka-malur-kolar",
-            "ac-karnataka-kunigal-bangalore-rural",
+            "ac-karnataka-magadi-bangalore-rural",
+            "ac-karnataka-ramanagaram-bangalore-rural",
+            "ac-karnataka-kanakapura-bangalore-rural",
+            "ac-karnataka-channapatna-bangalore-rural",
             "ac-karnataka-malavalli-mandya",
             "ac-karnataka-maddur-mandya",
             "ac-karnataka-melukote-mandya",
@@ -2012,8 +1950,7 @@
             "ac-karnataka-kollegal-chamarajanagar",
             "ac-karnataka-chamarajanagar-chamarajanagar",
             "ac-karnataka-gundlupet-chamarajanagar"
-          ],
-          "constituencyCount": 50
+          ]
         }
       ]
     },
@@ -2022,8 +1959,9 @@
       "stateId": "kerala",
       "regions": [
         {
-          "id": "northkerala",
+          "id": "north-kerala",
           "name": "North Kerala",
+          "constituencyCount": 60,
           "constituencyIds": [
             "ac-kerala-manjeshwar-kasaragod",
             "ac-kerala-kasaragod-kasaragod",
@@ -2085,12 +2023,12 @@
             "ac-kerala-chittur-alathur",
             "ac-kerala-nenmara-alathur",
             "ac-kerala-alathur-alathur"
-          ],
-          "constituencyCount": 60
+          ]
         },
         {
-          "id": "centralkerala",
+          "id": "central-kerala",
           "name": "Central Kerala",
+          "constituencyCount": 41,
           "constituencyIds": [
             "ac-kerala-chelakkara-alathur",
             "ac-kerala-kunnamkulam-alathur",
@@ -2133,12 +2071,12 @@
             "ac-kerala-changanassery-mavelikkara",
             "ac-kerala-kanjirappally-pathanamthitta",
             "ac-kerala-poonjar-pathanamthitta"
-          ],
-          "constituencyCount": 41
+          ]
         },
         {
-          "id": "southkerala",
+          "id": "south-kerala",
           "name": "South Kerala",
+          "constituencyCount": 39,
           "constituencyIds": [
             "ac-kerala-aroor-alappuzha",
             "ac-kerala-cherthala-alappuzha",
@@ -2179,8 +2117,7 @@
             "ac-kerala-kattakkada-attingal",
             "ac-kerala-kovalam-thiruvananthapuram",
             "ac-kerala-neyyattinkara-thiruvananthapuram"
-          ],
-          "constituencyCount": 39
+          ]
         }
       ]
     },
@@ -2189,15 +2126,48 @@
       "stateId": "madhya-pradesh",
       "regions": [
         {
-          "id": "malwa",
-          "name": "Malwa",
+          "id": "malwa-nimar",
+          "name": "Malwa–Nimar",
+          "constituencyCount": 66,
           "constituencyIds": [
             "ac-madhya-pradesh-susner-rajgarh",
             "ac-madhya-pradesh-agar-dewas",
+            "ac-madhya-pradesh-shajapur-dewas",
+            "ac-madhya-pradesh-shujalpur-dewas",
+            "ac-madhya-pradesh-kalapipal-dewas",
             "ac-madhya-pradesh-sonkatch-dewas",
             "ac-madhya-pradesh-dewas-dewas",
             "ac-madhya-pradesh-hatpipliya-dewas",
             "ac-madhya-pradesh-khategaon-vidisha",
+            "ac-madhya-pradesh-bagli-khandwa",
+            "ac-madhya-pradesh-mandhata-khandwa",
+            "ac-madhya-pradesh-harsud-betul",
+            "ac-madhya-pradesh-khandwa-khandwa",
+            "ac-madhya-pradesh-pandhana-khandwa",
+            "ac-madhya-pradesh-nepanagar-khandwa",
+            "ac-madhya-pradesh-burhanpur-khandwa",
+            "ac-madhya-pradesh-bhikangaon-khandwa",
+            "ac-madhya-pradesh-badwaha-khandwa",
+            "ac-madhya-pradesh-maheshwar-khargone",
+            "ac-madhya-pradesh-kasrawad-khargone",
+            "ac-madhya-pradesh-khargone-khargone",
+            "ac-madhya-pradesh-bhagwanpura-khargone",
+            "ac-madhya-pradesh-sendhwa-khargone",
+            "ac-madhya-pradesh-rajpur-khargone",
+            "ac-madhya-pradesh-pansemal-khargone",
+            "ac-madhya-pradesh-barwani-khargone",
+            "ac-madhya-pradesh-alirajpur-ratlam",
+            "ac-madhya-pradesh-jobat-ratlam",
+            "ac-madhya-pradesh-jhabua-ratlam",
+            "ac-madhya-pradesh-thandla-ratlam",
+            "ac-madhya-pradesh-petlawad-ratlam",
+            "ac-madhya-pradesh-sardarpur-dhar",
+            "ac-madhya-pradesh-gandhwani-dhar",
+            "ac-madhya-pradesh-kukshi-dhar",
+            "ac-madhya-pradesh-manawar-dhar",
+            "ac-madhya-pradesh-dharampuri-dhar",
+            "ac-madhya-pradesh-dhar-dhar",
+            "ac-madhya-pradesh-badnawar-dhar",
             "ac-madhya-pradesh-depalpur-indore",
             "ac-madhya-pradesh-indore-1-indore",
             "ac-madhya-pradesh-indore-2-indore",
@@ -2207,28 +2177,6 @@
             "ac-madhya-pradesh-dr-ambedkar-nagar-mhow-dhar",
             "ac-madhya-pradesh-rau-indore",
             "ac-madhya-pradesh-sanwer-indore",
-            "ac-madhya-pradesh-mandsour-mandsour",
-            "ac-madhya-pradesh-malhargarh-mandsour",
-            "ac-madhya-pradesh-suwasra-mandsour",
-            "ac-madhya-pradesh-garoth-mandsour",
-            "ac-madhya-pradesh-manasa-mandsour",
-            "ac-madhya-pradesh-neemuch-mandsour",
-            "ac-madhya-pradesh-jawad-mandsour",
-            "ac-madhya-pradesh-chachoda-rajgarh",
-            "ac-madhya-pradesh-raghogadh-rajgarh",
-            "ac-madhya-pradesh-narsinghgarh-rajgarh",
-            "ac-madhya-pradesh-biaora-rajgarh",
-            "ac-madhya-pradesh-rajgarh-rajgarh",
-            "ac-madhya-pradesh-khilchipur-rajgarh",
-            "ac-madhya-pradesh-sarangpur-rajgarh",
-            "ac-madhya-pradesh-ratlam-rural-ratlam",
-            "ac-madhya-pradesh-ratlam-city-ratlam",
-            "ac-madhya-pradesh-sailana-ratlam",
-            "ac-madhya-pradesh-jaora-mandsour",
-            "ac-madhya-pradesh-alot-ujjain",
-            "ac-madhya-pradesh-shajapur-dewas",
-            "ac-madhya-pradesh-shujalpur-dewas",
-            "ac-madhya-pradesh-kalapipal-dewas",
             "ac-madhya-pradesh-nagada-khacharod-ujjain",
             "ac-madhya-pradesh-mahidpur-ujjain",
             "ac-madhya-pradesh-tarana-ujjain",
@@ -2236,53 +2184,33 @@
             "ac-madhya-pradesh-ujjain-north-ujjain",
             "ac-madhya-pradesh-ujjain-south-ujjain",
             "ac-madhya-pradesh-badnagar-ujjain",
-            "ac-madhya-pradesh-budhni-vidisha",
-            "ac-madhya-pradesh-ashta-dewas",
-            "ac-madhya-pradesh-ichhawar-vidisha",
-            "ac-madhya-pradesh-sehore-bhopal"
-          ],
-          "constituencyCount": 48
-        },
-        {
-          "id": "nimar",
-          "name": "Nimar",
-          "constituencyIds": [
-            "ac-madhya-pradesh-alirajpur-ratlam",
-            "ac-madhya-pradesh-jobat-ratlam",
-            "ac-madhya-pradesh-sendhwa-khargone",
-            "ac-madhya-pradesh-rajpur-khargone",
-            "ac-madhya-pradesh-pansemal-khargone",
-            "ac-madhya-pradesh-barwani-khargone",
-            "ac-madhya-pradesh-nepanagar-khandwa",
-            "ac-madhya-pradesh-burhanpur-khandwa",
-            "ac-madhya-pradesh-sardarpur-dhar",
-            "ac-madhya-pradesh-gandhwani-dhar",
-            "ac-madhya-pradesh-kukshi-dhar",
-            "ac-madhya-pradesh-manawar-dhar",
-            "ac-madhya-pradesh-dharampuri-dhar",
-            "ac-madhya-pradesh-dhar-dhar",
-            "ac-madhya-pradesh-badnawar-dhar",
-            "ac-madhya-pradesh-jhabua-ratlam",
-            "ac-madhya-pradesh-thandla-ratlam",
-            "ac-madhya-pradesh-petlawad-ratlam",
-            "ac-madhya-pradesh-bagli-khandwa",
-            "ac-madhya-pradesh-mandhata-khandwa",
-            "ac-madhya-pradesh-harsud-betul",
-            "ac-madhya-pradesh-khandwa-khandwa",
-            "ac-madhya-pradesh-pandhana-khandwa",
-            "ac-madhya-pradesh-bhikangaon-khandwa",
-            "ac-madhya-pradesh-badwaha-khandwa",
-            "ac-madhya-pradesh-maheshwar-khargone",
-            "ac-madhya-pradesh-kasrawad-khargone",
-            "ac-madhya-pradesh-khargone-khargone",
-            "ac-madhya-pradesh-bhagwanpura-khargone"
-          ],
-          "constituencyCount": 29
+            "ac-madhya-pradesh-ratlam-rural-ratlam",
+            "ac-madhya-pradesh-ratlam-city-ratlam",
+            "ac-madhya-pradesh-sailana-ratlam",
+            "ac-madhya-pradesh-jaora-mandsour",
+            "ac-madhya-pradesh-alot-ujjain",
+            "ac-madhya-pradesh-mandsour-mandsour",
+            "ac-madhya-pradesh-malhargarh-mandsour",
+            "ac-madhya-pradesh-suwasra-mandsour",
+            "ac-madhya-pradesh-garoth-mandsour",
+            "ac-madhya-pradesh-manasa-mandsour",
+            "ac-madhya-pradesh-neemuch-mandsour",
+            "ac-madhya-pradesh-jawad-mandsour"
+          ]
         },
         {
           "id": "bundelkhand",
           "name": "Bundelkhand",
+          "constituencyCount": 26,
           "constituencyIds": [
+            "ac-madhya-pradesh-bina-sagar",
+            "ac-madhya-pradesh-khurai-sagar",
+            "ac-madhya-pradesh-surkhi-sagar",
+            "ac-madhya-pradesh-tikamgarh-tikamgarh",
+            "ac-madhya-pradesh-jatara-tikamgarh",
+            "ac-madhya-pradesh-khargapur-tikamgarh",
+            "ac-madhya-pradesh-prithvipur-tikamgarh",
+            "ac-madhya-pradesh-niwari-tikamgarh",
             "ac-madhya-pradesh-maharajpur-tikamgarh",
             "ac-madhya-pradesh-chandla-khajuraho",
             "ac-madhya-pradesh-rajnagar-khajuraho",
@@ -2298,38 +2226,16 @@
             "ac-madhya-pradesh-damoh-damoh",
             "ac-madhya-pradesh-jabera-damoh",
             "ac-madhya-pradesh-hata-damoh",
-            "ac-madhya-pradesh-prithvipur-tikamgarh",
-            "ac-madhya-pradesh-niwari-tikamgarh",
             "ac-madhya-pradesh-pawai-khajuraho",
             "ac-madhya-pradesh-gunnaor-khajuraho",
-            "ac-madhya-pradesh-panna-khajuraho",
-            "ac-madhya-pradesh-bina-sagar",
-            "ac-madhya-pradesh-khurai-sagar",
-            "ac-madhya-pradesh-surkhi-sagar",
-            "ac-madhya-pradesh-tikamgarh-tikamgarh",
-            "ac-madhya-pradesh-jatara-tikamgarh",
-            "ac-madhya-pradesh-khargapur-tikamgarh"
-          ],
-          "constituencyCount": 26
+            "ac-madhya-pradesh-panna-khajuraho"
+          ]
         },
         {
-          "id": "baghelkhandvindhya",
+          "id": "baghelkhand-vindhya",
           "name": "Baghelkhand (Vindhya)",
+          "constituencyCount": 30,
           "constituencyIds": [
-            "ac-madhya-pradesh-kotama-shahdol",
-            "ac-madhya-pradesh-anuppur-shahdol",
-            "ac-madhya-pradesh-pusprajgarh-shahdol",
-            "ac-madhya-pradesh-seondha-bhind",
-            "ac-madhya-pradesh-bhander-bhind",
-            "ac-madhya-pradesh-datia-bhind",
-            "ac-madhya-pradesh-mauganj-rewa",
-            "ac-madhya-pradesh-deotalab-rewa",
-            "ac-madhya-pradesh-mangawan-rewa",
-            "ac-madhya-pradesh-rewa-rewa",
-            "ac-madhya-pradesh-gurh-rewa",
-            "ac-madhya-pradesh-sirmour-rewa",
-            "ac-madhya-pradesh-semariya-rewa",
-            "ac-madhya-pradesh-teonthar-rewa",
             "ac-madhya-pradesh-chitrakoot-satna",
             "ac-madhya-pradesh-raigaon-satna",
             "ac-madhya-pradesh-satna-satna",
@@ -2337,9 +2243,14 @@
             "ac-madhya-pradesh-maihar-satna",
             "ac-madhya-pradesh-amarpatan-satna",
             "ac-madhya-pradesh-rampur-baghelan-satna",
-            "ac-madhya-pradesh-beohari-sidhi",
-            "ac-madhya-pradesh-jaisinghnagar-shahdol",
-            "ac-madhya-pradesh-jaitpur-shahdol",
+            "ac-madhya-pradesh-sirmour-rewa",
+            "ac-madhya-pradesh-semariya-rewa",
+            "ac-madhya-pradesh-teonthar-rewa",
+            "ac-madhya-pradesh-mauganj-rewa",
+            "ac-madhya-pradesh-deotalab-rewa",
+            "ac-madhya-pradesh-mangawan-rewa",
+            "ac-madhya-pradesh-rewa-rewa",
+            "ac-madhya-pradesh-gurh-rewa",
             "ac-madhya-pradesh-churhat-sidhi",
             "ac-madhya-pradesh-sidhi-sidhi",
             "ac-madhya-pradesh-sihawal-sidhi",
@@ -2347,29 +2258,25 @@
             "ac-madhya-pradesh-chitarangi-sidhi",
             "ac-madhya-pradesh-singarauli-sidhi",
             "ac-madhya-pradesh-deosar-sidhi",
+            "ac-madhya-pradesh-beohari-sidhi",
+            "ac-madhya-pradesh-jaisinghnagar-shahdol",
+            "ac-madhya-pradesh-jaitpur-shahdol",
+            "ac-madhya-pradesh-kotama-shahdol",
+            "ac-madhya-pradesh-anuppur-shahdol",
+            "ac-madhya-pradesh-pusprajgarh-shahdol",
             "ac-madhya-pradesh-bandhavgarh-shahdol",
             "ac-madhya-pradesh-manpur-shahdol"
-          ],
-          "constituencyCount": 33
+          ]
         },
         {
           "id": "mahakoshal",
           "name": "Mahakoshal",
+          "constituencyCount": 38,
           "constituencyIds": [
-            "ac-madhya-pradesh-baihar-balaghat",
-            "ac-madhya-pradesh-lanji-balaghat",
-            "ac-madhya-pradesh-paraswada-balaghat",
-            "ac-madhya-pradesh-balaghat-balaghat",
-            "ac-madhya-pradesh-waraseoni-balaghat",
-            "ac-madhya-pradesh-katangi-balaghat",
-            "ac-madhya-pradesh-junnardeo-chhindwara",
-            "ac-madhya-pradesh-amarwara-chhindwara",
-            "ac-madhya-pradesh-churai-chhindwara",
-            "ac-madhya-pradesh-sausar-chhindwara",
-            "ac-madhya-pradesh-chhindwara-chhindwara",
-            "ac-madhya-pradesh-parasiya-chhindwara",
-            "ac-madhya-pradesh-shahpura-mandla",
-            "ac-madhya-pradesh-dindori-mandla",
+            "ac-madhya-pradesh-badwara-shahdol",
+            "ac-madhya-pradesh-vijayraghavgarh-khajuraho",
+            "ac-madhya-pradesh-mudwara-khajuraho",
+            "ac-madhya-pradesh-bahoriband-khajuraho",
             "ac-madhya-pradesh-patan-jabalpur",
             "ac-madhya-pradesh-bargi-jabalpur",
             "ac-madhya-pradesh-jabalpur-east-jabalpur",
@@ -2378,77 +2285,85 @@
             "ac-madhya-pradesh-jabalpur-west-jabalpur",
             "ac-madhya-pradesh-panagar-jabalpur",
             "ac-madhya-pradesh-sihora-jabalpur",
-            "ac-madhya-pradesh-badwara-shahdol",
-            "ac-madhya-pradesh-vijayraghavgarh-khajuraho",
-            "ac-madhya-pradesh-mudwara-khajuraho",
-            "ac-madhya-pradesh-bahoriband-khajuraho",
+            "ac-madhya-pradesh-shahpura-mandla",
+            "ac-madhya-pradesh-dindori-mandla",
             "ac-madhya-pradesh-bichhiya-mandla",
             "ac-madhya-pradesh-niwas-mandla",
             "ac-madhya-pradesh-mandla-mandla",
+            "ac-madhya-pradesh-baihar-balaghat",
+            "ac-madhya-pradesh-lanji-balaghat",
+            "ac-madhya-pradesh-paraswada-balaghat",
+            "ac-madhya-pradesh-balaghat-balaghat",
+            "ac-madhya-pradesh-waraseoni-balaghat",
+            "ac-madhya-pradesh-katangi-balaghat",
+            "ac-madhya-pradesh-barghat-balaghat",
+            "ac-madhya-pradesh-seoni-balaghat",
+            "ac-madhya-pradesh-keolari-mandla",
+            "ac-madhya-pradesh-lakhnadon-mandla",
             "ac-madhya-pradesh-gotegaon-mandla",
             "ac-madhya-pradesh-narsingpur-hoshangabad",
             "ac-madhya-pradesh-tendukheda-hoshangabad",
             "ac-madhya-pradesh-gadarwara-hoshangabad",
-            "ac-madhya-pradesh-pandhurna-chhindwara",
-            "ac-madhya-pradesh-barghat-balaghat",
-            "ac-madhya-pradesh-seoni-balaghat",
-            "ac-madhya-pradesh-keolari-mandla",
-            "ac-madhya-pradesh-lakhnadon-mandla"
-          ],
-          "constituencyCount": 38
+            "ac-madhya-pradesh-junnardeo-chhindwara",
+            "ac-madhya-pradesh-amarwara-chhindwara",
+            "ac-madhya-pradesh-churai-chhindwara",
+            "ac-madhya-pradesh-sausar-chhindwara",
+            "ac-madhya-pradesh-chhindwara-chhindwara",
+            "ac-madhya-pradesh-parasiya-chhindwara",
+            "ac-madhya-pradesh-pandhurna-chhindwara"
+          ]
         },
         {
-          "id": "gwaliorchambal",
+          "id": "gwalior-chambal",
           "name": "Gwalior–Chambal",
+          "constituencyCount": 34,
           "constituencyIds": [
-            "ac-madhya-pradesh-ashok-nagar-guna",
-            "ac-madhya-pradesh-chanderi-guna",
-            "ac-madhya-pradesh-mungaoli-guna",
-            "ac-madhya-pradesh-ater-bhind",
-            "ac-madhya-pradesh-bhind-bhind",
-            "ac-madhya-pradesh-lahar-bhind",
-            "ac-madhya-pradesh-mehgaon-bhind",
-            "ac-madhya-pradesh-gohad-bhind",
-            "ac-madhya-pradesh-bamori-guna",
-            "ac-madhya-pradesh-guna-guna",
-            "ac-madhya-pradesh-gwalior-rural-gwalior",
-            "ac-madhya-pradesh-gwalior-gwalior",
-            "ac-madhya-pradesh-gwalior-east-gwalior",
-            "ac-madhya-pradesh-gwalior-south-gwalior",
-            "ac-madhya-pradesh-bhitarwar-gwalior",
-            "ac-madhya-pradesh-dabra-gwalior",
+            "ac-madhya-pradesh-sheopur-morena",
+            "ac-madhya-pradesh-vijaypur-morena",
             "ac-madhya-pradesh-sabalagadh-morena",
             "ac-madhya-pradesh-jaura-morena",
             "ac-madhya-pradesh-sumaoli-morena",
             "ac-madhya-pradesh-morena-morena",
             "ac-madhya-pradesh-dimani-morena",
             "ac-madhya-pradesh-ambah-morena",
-            "ac-madhya-pradesh-sheopur-morena",
-            "ac-madhya-pradesh-vijaypur-morena",
+            "ac-madhya-pradesh-ater-bhind",
+            "ac-madhya-pradesh-bhind-bhind",
+            "ac-madhya-pradesh-lahar-bhind",
+            "ac-madhya-pradesh-mehgaon-bhind",
+            "ac-madhya-pradesh-gohad-bhind",
+            "ac-madhya-pradesh-gwalior-rural-gwalior",
+            "ac-madhya-pradesh-gwalior-gwalior",
+            "ac-madhya-pradesh-gwalior-east-gwalior",
+            "ac-madhya-pradesh-gwalior-south-gwalior",
+            "ac-madhya-pradesh-bhitarwar-gwalior",
+            "ac-madhya-pradesh-dabra-gwalior",
+            "ac-madhya-pradesh-seondha-bhind",
+            "ac-madhya-pradesh-bhander-bhind",
+            "ac-madhya-pradesh-datia-bhind",
             "ac-madhya-pradesh-karera-gwalior",
             "ac-madhya-pradesh-pohari-gwalior",
             "ac-madhya-pradesh-shivpuri-guna",
             "ac-madhya-pradesh-pichhore-guna",
-            "ac-madhya-pradesh-kolaras-guna"
-          ],
-          "constituencyCount": 29
+            "ac-madhya-pradesh-kolaras-guna",
+            "ac-madhya-pradesh-bamori-guna",
+            "ac-madhya-pradesh-guna-guna",
+            "ac-madhya-pradesh-chachoda-rajgarh",
+            "ac-madhya-pradesh-raghogadh-rajgarh",
+            "ac-madhya-pradesh-ashok-nagar-guna",
+            "ac-madhya-pradesh-chanderi-guna",
+            "ac-madhya-pradesh-mungaoli-guna"
+          ]
         },
         {
-          "id": "bhopalandcentralmadhyapradesh",
-          "name": "Bhopal And Central Madhya Pradesh",
+          "id": "bhopal-and-central-madhya-pradesh",
+          "name": "Bhopal and Central Madhya Pradesh",
+          "constituencyCount": 36,
           "constituencyIds": [
             "ac-madhya-pradesh-multai-betul",
             "ac-madhya-pradesh-amla-betul",
             "ac-madhya-pradesh-betul-betul",
             "ac-madhya-pradesh-ghodadongri-betul",
             "ac-madhya-pradesh-bhainsdehi-betul",
-            "ac-madhya-pradesh-berasia-bhopal",
-            "ac-madhya-pradesh-bhopal-uttar-bhopal",
-            "ac-madhya-pradesh-narela-bhopal",
-            "ac-madhya-pradesh-bhopal-dakshina-pashchim-bhopal",
-            "ac-madhya-pradesh-bhopal-madhya-bhopal",
-            "ac-madhya-pradesh-govindpura-bhopal",
-            "ac-madhya-pradesh-huzur-bhopal",
             "ac-madhya-pradesh-timarni-betul",
             "ac-madhya-pradesh-harda-betul",
             "ac-madhya-pradesh-seoni-malwa-hoshangabad",
@@ -2463,9 +2378,24 @@
             "ac-madhya-pradesh-basoda-vidisha",
             "ac-madhya-pradesh-kurwai-sagar",
             "ac-madhya-pradesh-sironj-sagar",
-            "ac-madhya-pradesh-shamshabad-sagar"
-          ],
-          "constituencyCount": 27
+            "ac-madhya-pradesh-shamshabad-sagar",
+            "ac-madhya-pradesh-berasia-bhopal",
+            "ac-madhya-pradesh-bhopal-uttar-bhopal",
+            "ac-madhya-pradesh-narela-bhopal",
+            "ac-madhya-pradesh-bhopal-dakshina-pashchim-bhopal",
+            "ac-madhya-pradesh-bhopal-madhya-bhopal",
+            "ac-madhya-pradesh-govindpura-bhopal",
+            "ac-madhya-pradesh-huzur-bhopal",
+            "ac-madhya-pradesh-budhni-vidisha",
+            "ac-madhya-pradesh-ashta-dewas",
+            "ac-madhya-pradesh-ichhawar-vidisha",
+            "ac-madhya-pradesh-sehore-bhopal",
+            "ac-madhya-pradesh-narsinghgarh-rajgarh",
+            "ac-madhya-pradesh-biaora-rajgarh",
+            "ac-madhya-pradesh-rajgarh-rajgarh",
+            "ac-madhya-pradesh-khilchipur-rajgarh",
+            "ac-madhya-pradesh-sarangpur-rajgarh"
+          ]
         }
       ]
     },
@@ -2474,8 +2404,9 @@
       "stateId": "maharashtra",
       "regions": [
         {
-          "id": "mumbairegion",
+          "id": "mumbai-region",
           "name": "Mumbai Region",
+          "constituencyCount": 36,
           "constituencyIds": [
             "ac-maharashtra-dharavi-mumbai-south-central",
             "ac-maharashtra-sion-koliwada-mumbai-south-central",
@@ -2513,12 +2444,12 @@
             "ac-maharashtra-kalina-mumbai-north-central",
             "ac-maharashtra-vandre-east-mumbai-north-central",
             "ac-maharashtra-vandre-west-mumbai-north-central"
-          ],
-          "constituencyCount": 36
+          ]
         },
         {
           "id": "konkan",
           "name": "Konkan",
+          "constituencyCount": 39,
           "constituencyIds": [
             "ac-maharashtra-bhiwandi-rural-bhiwandi",
             "ac-maharashtra-shahapur-bhiwandi",
@@ -2559,12 +2490,12 @@
             "ac-maharashtra-kankavli-ratnagiri-sindhudurg",
             "ac-maharashtra-kudal-ratnagiri-sindhudurg",
             "ac-maharashtra-sawantwadi-ratnagiri-sindhudurg"
-          ],
-          "constituencyCount": 39
+          ]
         },
         {
-          "id": "westernmaharashtra",
+          "id": "western-maharashtra",
           "name": "Western Maharashtra",
+          "constituencyCount": 58,
           "constituencyIds": [
             "ac-maharashtra-junnar-shirur",
             "ac-maharashtra-ambegaon-shirur",
@@ -2624,12 +2555,12 @@
             "ac-maharashtra-pandharpur-solapur",
             "ac-maharashtra-sangole-madha",
             "ac-maharashtra-malshiras-madha"
-          ],
-          "constituencyCount": 58
+          ]
         },
         {
-          "id": "northmaharashtra",
+          "id": "north-maharashtra",
           "name": "North Maharashtra",
+          "constituencyCount": 47,
           "constituencyIds": [
             "ac-maharashtra-nandgaon-dindori",
             "ac-maharashtra-malegaon-central-dhule",
@@ -2678,12 +2609,12 @@
             "ac-maharashtra-ahmednagar-city-ahmednagar",
             "ac-maharashtra-shrigonda-ahmednagar",
             "ac-maharashtra-karjat-jamkhed-ahmednagar"
-          ],
-          "constituencyCount": 47
+          ]
         },
         {
           "id": "marathwada",
           "name": "Marathwada",
+          "constituencyCount": 46,
           "constituencyIds": [
             "ac-maharashtra-sillod-jalna",
             "ac-maharashtra-kannad-aurangabad",
@@ -2731,12 +2662,12 @@
             "ac-maharashtra-basmath-hingoli",
             "ac-maharashtra-kalamnuri-hingoli",
             "ac-maharashtra-hingoli-hingoli"
-          ],
-          "constituencyCount": 46
+          ]
         },
         {
           "id": "vidarbha",
           "name": "Vidarbha",
+          "constituencyCount": 62,
           "constituencyIds": [
             "ac-maharashtra-katol-ramtek",
             "ac-maharashtra-savner-ramtek",
@@ -2800,8 +2731,7 @@
             "ac-maharashtra-tirora-bhandara-gondiya",
             "ac-maharashtra-gondiya-bhandara-gondiya",
             "ac-maharashtra-amgaon-gadchiroli-chimur"
-          ],
-          "constituencyCount": 62
+          ]
         }
       ]
     },
@@ -2810,8 +2740,9 @@
       "stateId": "manipur",
       "regions": [
         {
-          "id": "imphalvalley",
+          "id": "imphal-valley",
           "name": "Imphal Valley",
+          "constituencyCount": 39,
           "constituencyIds": [
             "ac-manipur-thangmeiband-inner-manipur",
             "ac-manipur-uripok-inner-manipur",
@@ -2852,12 +2783,12 @@
             "ac-manipur-kakching-outer-manipur",
             "ac-manipur-hiyanglam-outer-manipur",
             "ac-manipur-sugnoo-outer-manipur"
-          ],
-          "constituencyCount": 39
+          ]
         },
         {
-          "id": "hilldistricts",
-          "name": "Hill Districts",
+          "id": "hill-districts",
+          "name": "Hill districts",
+          "constituencyCount": 21,
           "constituencyIds": [
             "ac-manipur-jiribam-outer-manipur",
             "ac-manipur-chandel-outer-manipur",
@@ -2880,8 +2811,7 @@
             "ac-manipur-churachandpur-outer-manipur",
             "ac-manipur-saikot-outer-manipur",
             "ac-manipur-singhat-outer-manipur"
-          ],
-          "constituencyCount": 21
+          ]
         }
       ]
     },
@@ -2890,8 +2820,9 @@
       "stateId": "meghalaya",
       "regions": [
         {
-          "id": "khasijaintiahills",
+          "id": "khasi-jaintia-hills",
           "name": "Khasi–Jaintia Hills",
+          "constituencyCount": 31,
           "constituencyIds": [
             "ac-meghalaya-nartiang-shillong",
             "ac-meghalaya-jowai-shillong",
@@ -2924,24 +2855,24 @@
             "ac-meghalaya-mawshynrut-shillong",
             "ac-meghalaya-ranikor-shillong",
             "ac-meghalaya-mawkyrwat-shillong"
-          ],
-          "constituencyCount": 31
+          ]
         },
         {
-          "id": "ribhoi",
+          "id": "ri-bhoi",
           "name": "Ri-Bhoi",
+          "constituencyCount": 5,
           "constituencyIds": [
             "ac-meghalaya-mawhati-shillong",
             "ac-meghalaya-nongpoh-shillong",
             "ac-meghalaya-jirang-shillong",
             "ac-meghalaya-umsning-shillong",
             "ac-meghalaya-umroi-shillong"
-          ],
-          "constituencyCount": 5
+          ]
         },
         {
-          "id": "garohills",
+          "id": "garo-hills",
           "name": "Garo Hills",
+          "constituencyCount": 24,
           "constituencyIds": [
             "ac-meghalaya-kharkutta-tura",
             "ac-meghalaya-mendipathar-tura",
@@ -2967,8 +2898,7 @@
             "ac-meghalaya-rongara-siju-tura",
             "ac-meghalaya-chokpot-tura",
             "ac-meghalaya-baghmara-tura"
-          ],
-          "constituencyCount": 24
+          ]
         }
       ]
     },
@@ -2977,22 +2907,16 @@
       "stateId": "mizoram",
       "regions": [
         {
-          "id": "northernmizoram",
-          "name": "Northern Mizoram",
+          "id": "aizawl-region-northern-mizoram",
+          "name": "Aizawl Region (Northern Mizoram)",
+          "constituencyCount": 21,
           "constituencyIds": [
             "ac-mizoram-hachhek-mizoram",
             "ac-mizoram-dampa-mizoram",
             "ac-mizoram-mamit-mizoram",
             "ac-mizoram-tuirial-mizoram",
             "ac-mizoram-kolasib-mizoram",
-            "ac-mizoram-serlui-mizoram"
-          ],
-          "constituencyCount": 6
-        },
-        {
-          "id": "aizawlregion",
-          "name": "Aizawl region",
-          "constituencyIds": [
+            "ac-mizoram-serlui-mizoram",
             "ac-mizoram-tuivawl-mizoram",
             "ac-mizoram-aizawl-north-i-mizoram",
             "ac-mizoram-aizawl-north-ii-mizoram",
@@ -3005,29 +2929,29 @@
             "ac-mizoram-aizawl-south-i-mizoram",
             "ac-mizoram-aizawl-south-ii-mizoram",
             "ac-mizoram-aizawl-south-iii-mizoram",
+            "ac-mizoram-tuikum-mizoram",
             "ac-mizoram-chalfilh-mizoram",
             "ac-mizoram-tawi-mizoram"
-          ],
-          "constituencyCount": 14
+          ]
         },
         {
-          "id": "centralandeasternmizoram",
+          "id": "central-and-eastern-mizoram",
           "name": "Central and Eastern Mizoram",
+          "constituencyCount": 7,
           "constituencyIds": [
             "ac-mizoram-serchhip-mizoram",
-            "ac-mizoram-tuikum-mizoram",
             "ac-mizoram-hrangturzo-mizoram",
             "ac-mizoram-lengteng-mizoram",
             "ac-mizoram-tuichang-mizoram",
             "ac-mizoram-champhai-north-mizoram",
             "ac-mizoram-champhai-south-mizoram",
             "ac-mizoram-east-tuipui-mizoram"
-          ],
-          "constituencyCount": 8
+          ]
         },
         {
-          "id": "southernmizoram",
+          "id": "southern-mizoram",
           "name": "Southern Mizoram",
+          "constituencyCount": 12,
           "constituencyIds": [
             "ac-mizoram-lunglei-north-mizoram",
             "ac-mizoram-lunglei-east-mizoram",
@@ -3041,8 +2965,7 @@
             "ac-mizoram-lawngtlai-east-mizoram",
             "ac-mizoram-saiha-mizoram",
             "ac-mizoram-palak-mizoram"
-          ],
-          "constituencyCount": 12
+          ]
         }
       ]
     },
@@ -3053,6 +2976,7 @@
         {
           "id": "eastern-nagaland",
           "name": "Eastern Nagaland",
+          "constituencyCount": 20,
           "constituencyIds": [
             "ac-nagaland-tizit-nagaland",
             "ac-nagaland-wakching-nagaland",
@@ -3074,12 +2998,12 @@
             "ac-nagaland-noklak-nagaland",
             "ac-nagaland-thonoknyu-nagaland",
             "ac-nagaland-shamator-chessore-nagaland"
-          ],
-          "constituencyCount": 20
+          ]
         },
         {
           "id": "central-nagaland",
           "name": "Central Nagaland",
+          "constituencyCount": 21,
           "constituencyIds": [
             "ac-nagaland-tuli-nagaland",
             "ac-nagaland-arkakong-nagaland",
@@ -3102,13 +3026,20 @@
             "ac-nagaland-sanis-nagaland",
             "ac-nagaland-bhandari-nagaland",
             "ac-nagaland-pughoboto-nagaland"
-          ],
-          "constituencyCount": 21
+          ]
         },
         {
-          "id": "kohima-phek-hill-belt",
-          "name": "Kohima–Phek hill belt",
+          "id": "kohima-dimapur",
+          "name": "Kohima–Dimapur",
+          "constituencyCount": 19,
           "constituencyIds": [
+            "ac-nagaland-dimapur-i-nagaland",
+            "ac-nagaland-dimapur-ii-nagaland",
+            "ac-nagaland-dimapur-iii-nagaland",
+            "ac-nagaland-ghaspani-i-nagaland",
+            "ac-nagaland-ghaspani-ii-nagaland",
+            "ac-nagaland-tening-nagaland",
+            "ac-nagaland-peren-nagaland",
             "ac-nagaland-western-angami-nagaland",
             "ac-nagaland-kohima-town-nagaland",
             "ac-nagaland-northern-angami-i-nagaland",
@@ -3121,29 +3052,7 @@
             "ac-nagaland-chazouba-nagaland",
             "ac-nagaland-phek-nagaland",
             "ac-nagaland-meluri-nagaland"
-          ],
-          "constituencyCount": 12
-        },
-        {
-          "id": "western-urban-and-foothill-belt",
-          "name": "Western urban and foothill belt",
-          "constituencyIds": [
-            "ac-nagaland-dimapur-i-nagaland",
-            "ac-nagaland-dimapur-ii-nagaland",
-            "ac-nagaland-dimapur-iii-nagaland",
-            "ac-nagaland-ghaspani-i-nagaland",
-            "ac-nagaland-ghaspani-ii-nagaland"
-          ],
-          "constituencyCount": 5
-        },
-        {
-          "id": "southern-hill-belt",
-          "name": "Southern hill belt",
-          "constituencyIds": [
-            "ac-nagaland-tening-nagaland",
-            "ac-nagaland-peren-nagaland"
-          ],
-          "constituencyCount": 2
+          ]
         }
       ]
     },
@@ -3154,32 +3063,15 @@
         {
           "id": "northern-odisha",
           "name": "Northern Odisha",
+          "constituencyCount": 41,
           "constituencyIds": [
             "ac-odisha-padampur-bargarh",
             "ac-odisha-bijepur-bargarh",
             "ac-odisha-bargarh-bargarh",
             "ac-odisha-attabira-bargarh",
             "ac-odisha-bhatli-bargarh",
-            "ac-odisha-loisingha-bolangir",
-            "ac-odisha-patnagarh-bolangir",
-            "ac-odisha-bolangir-bolangir",
-            "ac-odisha-titlagarh-bolangir",
-            "ac-odisha-kantabanji-bolangir",
-            "ac-odisha-kuchinda-sambalpur",
-            "ac-odisha-rengali-sambalpur",
-            "ac-odisha-sambalpur-sambalpur",
-            "ac-odisha-rairakhol-sambalpur",
             "ac-odisha-brajarajnagar-bargarh",
             "ac-odisha-jharsuguda-bargarh",
-            "ac-odisha-birmaharajpur-bolangir",
-            "ac-odisha-sonepur-bolangir",
-            "ac-odisha-deogarh-sambalpur",
-            "ac-odisha-telkoi-keonjhar",
-            "ac-odisha-ghasipura-keonjhar",
-            "ac-odisha-anandapur-keonjhar",
-            "ac-odisha-patna-keonjhar",
-            "ac-odisha-keonjhar-keonjhar",
-            "ac-odisha-champua-keonjhar",
             "ac-odisha-talsara-sundargarh",
             "ac-odisha-sundargarh-sundargarh",
             "ac-odisha-biramitrapur-sundargarh",
@@ -3187,65 +3079,40 @@
             "ac-odisha-rourkela-sundargarh",
             "ac-odisha-rajgangpur-sundargarh",
             "ac-odisha-bonai-sundargarh",
+            "ac-odisha-kuchinda-sambalpur",
+            "ac-odisha-rengali-sambalpur",
+            "ac-odisha-sambalpur-sambalpur",
+            "ac-odisha-rairakhol-sambalpur",
+            "ac-odisha-deogarh-sambalpur",
+            "ac-odisha-telkoi-keonjhar",
+            "ac-odisha-ghasipura-keonjhar",
+            "ac-odisha-anandapur-keonjhar",
+            "ac-odisha-patna-keonjhar",
+            "ac-odisha-keonjhar-keonjhar",
+            "ac-odisha-champua-keonjhar",
+            "ac-odisha-dhenkanal-dhenkanal",
+            "ac-odisha-hindol-dhenkanal",
+            "ac-odisha-kamakhyanagar-dhenkanal",
+            "ac-odisha-parjanga-dhenkanal",
             "ac-odisha-pallahara-dhenkanal",
             "ac-odisha-talcher-dhenkanal",
             "ac-odisha-angul-dhenkanal",
             "ac-odisha-chhendipada-sambalpur",
             "ac-odisha-athamallik-sambalpur",
-            "ac-odisha-dhenkanal-dhenkanal",
-            "ac-odisha-hindol-dhenkanal",
-            "ac-odisha-kamakhyanagar-dhenkanal",
-            "ac-odisha-parjanga-dhenkanal"
-          ],
-          "constituencyCount": 41
+            "ac-odisha-birmaharajpur-bolangir",
+            "ac-odisha-sonepur-bolangir",
+            "ac-odisha-loisingha-bolangir",
+            "ac-odisha-patnagarh-bolangir",
+            "ac-odisha-bolangir-bolangir",
+            "ac-odisha-titlagarh-bolangir",
+            "ac-odisha-kantabanji-bolangir"
+          ]
         },
         {
           "id": "central-odisha",
           "name": "Central Odisha",
+          "constituencyCount": 65,
           "constituencyIds": [
-            "ac-odisha-baramba-cuttack",
-            "ac-odisha-banki-cuttack",
-            "ac-odisha-athagarh-cuttack",
-            "ac-odisha-barabati-cuttack-cuttack",
-            "ac-odisha-choudwar-cuttack-cuttack",
-            "ac-odisha-niali-jagatsinghpur",
-            "ac-odisha-cuttack-sadar-cuttack",
-            "ac-odisha-salipur-kendrapara",
-            "ac-odisha-mahanga-kendrapara",
-            "ac-odisha-paradeep-jagatsinghpur",
-            "ac-odisha-tirtol-jagatsinghpur",
-            "ac-odisha-balikuda-erasama-jagatsinghpur",
-            "ac-odisha-jagatsinghpur-jagatsinghpur",
-            "ac-odisha-binjharpur-jajpur",
-            "ac-odisha-bari-jajpur",
-            "ac-odisha-barachana-jajpur",
-            "ac-odisha-dharmasala-jajpur",
-            "ac-odisha-jajpur-jajpur",
-            "ac-odisha-korei-jajpur",
-            "ac-odisha-sukinda-jajpur",
-            "ac-odisha-patkura-kendrapara",
-            "ac-odisha-kendrapara-kendrapara",
-            "ac-odisha-aul-kendrapara",
-            "ac-odisha-rajanagar-kendrapara",
-            "ac-odisha-mahakalapada-kendrapara",
-            "ac-odisha-jayadev-bhubaneswar",
-            "ac-odisha-bhubaneswar-central-bhubaneswar",
-            "ac-odisha-bhubaneswar-north-bhubaneswar",
-            "ac-odisha-ekamra-bhubaneswar-bhubaneswar",
-            "ac-odisha-jatani-bhubaneswar",
-            "ac-odisha-begunia-bhubaneswar",
-            "ac-odisha-khurda-bhubaneswar",
-            "ac-odisha-chilika-puri",
-            "ac-odisha-ranpur-puri",
-            "ac-odisha-khandapada-cuttack",
-            "ac-odisha-daspalla-kandhamal",
-            "ac-odisha-nayagarh-puri",
-            "ac-odisha-kakatpur-jagatsinghpur",
-            "ac-odisha-nimapara-jagatsinghpur",
-            "ac-odisha-puri-puri",
-            "ac-odisha-brahmagiri-puri",
-            "ac-odisha-satyabadi-puri",
-            "ac-odisha-pipili-puri",
             "ac-odisha-jashipur-mayurbhanj",
             "ac-odisha-saraskana-mayurbhanj",
             "ac-odisha-rairangpur-mayurbhanj",
@@ -3267,16 +3134,73 @@
             "ac-odisha-bhadrak-bhadrak",
             "ac-odisha-basudevpur-bhadrak",
             "ac-odisha-dhamnagar-bhadrak",
-            "ac-odisha-chandabali-bhadrak"
-          ],
-          "constituencyCount": 65
+            "ac-odisha-chandabali-bhadrak",
+            "ac-odisha-binjharpur-jajpur",
+            "ac-odisha-bari-jajpur",
+            "ac-odisha-barachana-jajpur",
+            "ac-odisha-dharmasala-jajpur",
+            "ac-odisha-jajpur-jajpur",
+            "ac-odisha-korei-jajpur",
+            "ac-odisha-sukinda-jajpur",
+            "ac-odisha-baramba-cuttack",
+            "ac-odisha-banki-cuttack",
+            "ac-odisha-athagarh-cuttack",
+            "ac-odisha-barabati-cuttack-cuttack",
+            "ac-odisha-choudwar-cuttack-cuttack",
+            "ac-odisha-niali-jagatsinghpur",
+            "ac-odisha-cuttack-sadar-cuttack",
+            "ac-odisha-salipur-kendrapara",
+            "ac-odisha-mahanga-kendrapara",
+            "ac-odisha-patkura-kendrapara",
+            "ac-odisha-kendrapara-kendrapara",
+            "ac-odisha-aul-kendrapara",
+            "ac-odisha-rajanagar-kendrapara",
+            "ac-odisha-mahakalapada-kendrapara",
+            "ac-odisha-paradeep-jagatsinghpur",
+            "ac-odisha-tirtol-jagatsinghpur",
+            "ac-odisha-balikuda-erasama-jagatsinghpur",
+            "ac-odisha-jagatsinghpur-jagatsinghpur",
+            "ac-odisha-kakatpur-jagatsinghpur",
+            "ac-odisha-nimapara-jagatsinghpur",
+            "ac-odisha-puri-puri",
+            "ac-odisha-brahmagiri-puri",
+            "ac-odisha-satyabadi-puri",
+            "ac-odisha-pipili-puri",
+            "ac-odisha-jayadev-bhubaneswar",
+            "ac-odisha-bhubaneswar-central-bhubaneswar",
+            "ac-odisha-bhubaneswar-north-bhubaneswar",
+            "ac-odisha-ekamra-bhubaneswar-bhubaneswar",
+            "ac-odisha-jatani-bhubaneswar",
+            "ac-odisha-begunia-bhubaneswar",
+            "ac-odisha-khurda-bhubaneswar",
+            "ac-odisha-chilika-puri",
+            "ac-odisha-ranpur-puri",
+            "ac-odisha-khandapada-cuttack",
+            "ac-odisha-daspalla-kandhamal",
+            "ac-odisha-nayagarh-puri"
+          ]
         },
         {
           "id": "southern-odisha",
           "name": "Southern Odisha",
+          "constituencyCount": 41,
           "constituencyIds": [
-            "ac-odisha-mohana-berhampur",
-            "ac-odisha-paralakhemundi-berhampur",
+            "ac-odisha-nuapada-kalahandi",
+            "ac-odisha-khariar-kalahandi",
+            "ac-odisha-umerkote-nabarangpur",
+            "ac-odisha-jharigam-nabarangpur",
+            "ac-odisha-nabarangpur-nabarangpur",
+            "ac-odisha-dabugam-nabarangpur",
+            "ac-odisha-lanjigarh-kalahandi",
+            "ac-odisha-junagarh-kalahandi",
+            "ac-odisha-dharamgarh-kalahandi",
+            "ac-odisha-bhawanipatna-kalahandi",
+            "ac-odisha-narla-kalahandi",
+            "ac-odisha-baliguda-kandhamal",
+            "ac-odisha-g-udayagiri-kandhamal",
+            "ac-odisha-phulbani-kandhamal",
+            "ac-odisha-kantamal-kandhamal",
+            "ac-odisha-boudh-kandhamal",
             "ac-odisha-bhanjanagar-kandhamal",
             "ac-odisha-polasara-aska",
             "ac-odisha-kabisuryanagar-aska",
@@ -3290,34 +3214,19 @@
             "ac-odisha-berhampur-berhampur",
             "ac-odisha-digapahandi-berhampur",
             "ac-odisha-chikiti-berhampur",
+            "ac-odisha-mohana-berhampur",
+            "ac-odisha-paralakhemundi-berhampur",
+            "ac-odisha-gunupur-koraput",
+            "ac-odisha-bissam-cuttack-koraput",
+            "ac-odisha-rayagada-koraput",
             "ac-odisha-lakshmipur-koraput",
             "ac-odisha-kotpad-nabarangpur",
             "ac-odisha-jeypore-koraput",
             "ac-odisha-koraput-koraput",
             "ac-odisha-pottangi-koraput",
             "ac-odisha-malkangiri-nabarangpur",
-            "ac-odisha-chitrakonda-nabarangpur",
-            "ac-odisha-umerkote-nabarangpur",
-            "ac-odisha-jharigam-nabarangpur",
-            "ac-odisha-nabarangpur-nabarangpur",
-            "ac-odisha-dabugam-nabarangpur",
-            "ac-odisha-gunupur-koraput",
-            "ac-odisha-bissam-cuttack-koraput",
-            "ac-odisha-rayagada-koraput",
-            "ac-odisha-lanjigarh-kalahandi",
-            "ac-odisha-junagarh-kalahandi",
-            "ac-odisha-dharamgarh-kalahandi",
-            "ac-odisha-bhawanipatna-kalahandi",
-            "ac-odisha-narla-kalahandi",
-            "ac-odisha-nuapada-kalahandi",
-            "ac-odisha-khariar-kalahandi",
-            "ac-odisha-baliguda-kandhamal",
-            "ac-odisha-g-udayagiri-kandhamal",
-            "ac-odisha-phulbani-kandhamal",
-            "ac-odisha-kantamal-kandhamal",
-            "ac-odisha-boudh-kandhamal"
-          ],
-          "constituencyCount": 41
+            "ac-odisha-chitrakonda-nabarangpur"
+          ]
         }
       ]
     },
@@ -3328,6 +3237,7 @@
         {
           "id": "majha",
           "name": "Majha",
+          "constituencyCount": 25,
           "constituencyIds": [
             "ac-punjab-sujanpur-gurdaspur",
             "ac-punjab-bhoa-gurdaspur",
@@ -3354,12 +3264,12 @@
             "ac-punjab-patti-khadoor-sahib",
             "ac-punjab-khadoor-sahib-khadoor-sahib",
             "ac-punjab-baba-bakala-khadoor-sahib"
-          ],
-          "constituencyCount": 25
+          ]
         },
         {
           "id": "doaba",
           "name": "Doaba",
+          "constituencyCount": 23,
           "constituencyIds": [
             "ac-punjab-bholath-hoshiarpur",
             "ac-punjab-kapurthala-khadoor-sahib",
@@ -3384,12 +3294,12 @@
             "ac-punjab-banga-anandpur-sahib",
             "ac-punjab-nawan-shahr-anandpur-sahib",
             "ac-punjab-balachaur-anandpur-sahib"
-          ],
-          "constituencyCount": 23
+          ]
         },
         {
           "id": "malwa",
           "name": "Malwa",
+          "constituencyCount": 69,
           "constituencyIds": [
             "ac-punjab-anandpur-sahib-anandpur-sahib",
             "ac-punjab-rupnagar-anandpur-sahib",
@@ -3460,8 +3370,7 @@
             "ac-punjab-patiala-patiala",
             "ac-punjab-samana-patiala",
             "ac-punjab-shutrana-patiala"
-          ],
-          "constituencyCount": 69
+          ]
         }
       ]
     },
@@ -3472,6 +3381,7 @@
         {
           "id": "marwar",
           "name": "Marwar",
+          "constituencyCount": 61,
           "constituencyIds": [
             "ac-rajasthan-khajuwala-bikaner",
             "ac-rajasthan-bikaner-west-bikaner",
@@ -3534,12 +3444,12 @@
             "ac-rajasthan-sirohi-jalore",
             "ac-rajasthan-pindwara-abu-jalore",
             "ac-rajasthan-reodar-jalore"
-          ],
-          "constituencyCount": 61
+          ]
         },
         {
           "id": "harauti",
           "name": "Harauti",
+          "constituencyCount": 17,
           "constituencyIds": [
             "ac-rajasthan-hindoli-bhilwara",
             "ac-rajasthan-keshoraipatan-kota",
@@ -3558,12 +3468,12 @@
             "ac-rajasthan-jhalrapatan-jhalawar-baran",
             "ac-rajasthan-khanpur-jhalawar-baran",
             "ac-rajasthan-manohar-thana-jhalawar-baran"
-          ],
-          "constituencyCount": 17
+          ]
         },
         {
           "id": "shekhawati",
           "name": "Shekhawati",
+          "constituencyCount": 21,
           "constituencyIds": [
             "ac-rajasthan-sadulpur-churu",
             "ac-rajasthan-taranagar-churu",
@@ -3586,12 +3496,12 @@
             "ac-rajasthan-khandela-sikar",
             "ac-rajasthan-neem-ka-thana-sikar",
             "ac-rajasthan-srimadhopur-sikar"
-          ],
-          "constituencyCount": 21
+          ]
         },
         {
           "id": "mewar",
           "name": "Mewar",
+          "constituencyCount": 35,
           "constituencyIds": [
             "ac-rajasthan-gogunda-udaipur",
             "ac-rajasthan-jhadol-udaipur",
@@ -3628,12 +3538,12 @@
             "ac-rajasthan-shahpura-bhilwara",
             "ac-rajasthan-jahazpur-bhilwara",
             "ac-rajasthan-mandalgarh-bhilwara"
-          ],
-          "constituencyCount": 35
+          ]
         },
         {
           "id": "mewat",
           "name": "Mewat",
+          "constituencyCount": 66,
           "constituencyIds": [
             "ac-rajasthan-tijara-alwar",
             "ac-rajasthan-kishangarh-bas-alwar",
@@ -3701,8 +3611,7 @@
             "ac-rajasthan-beawar-rajsamand",
             "ac-rajasthan-masuda-ajmer",
             "ac-rajasthan-kekri-ajmer"
-          ],
-          "constituencyCount": 66
+          ]
         }
       ]
     },
@@ -3713,6 +3622,7 @@
         {
           "id": "west-sikkim",
           "name": "West Sikkim",
+          "constituencyCount": 8,
           "constituencyIds": [
             "ac-sikkim-yuksom-tashiding-sikkim",
             "ac-sikkim-yangthang-sikkim",
@@ -3722,12 +3632,12 @@
             "ac-sikkim-daramdin-sikkim",
             "ac-sikkim-soreng-chakung-sikkim",
             "ac-sikkim-salghari-zoom-sikkim"
-          ],
-          "constituencyCount": 8
+          ]
         },
         {
           "id": "south-sikkim",
           "name": "South Sikkim",
+          "constituencyCount": 7,
           "constituencyIds": [
             "ac-sikkim-barfung-sikkim",
             "ac-sikkim-poklok-kamrang-sikkim",
@@ -3736,12 +3646,12 @@
             "ac-sikkim-namthang-rateypani-sikkim",
             "ac-sikkim-temi-namphing-sikkim",
             "ac-sikkim-rangang-yangang-sikkim"
-          ],
-          "constituencyCount": 7
+          ]
         },
         {
           "id": "east-sikkim",
           "name": "East Sikkim",
+          "constituencyCount": 13,
           "constituencyIds": [
             "ac-sikkim-tumen-lingi-sikkim",
             "ac-sikkim-khamdong-singtam-sikkim",
@@ -3756,26 +3666,25 @@
             "ac-sikkim-chujachen-sikkim",
             "ac-sikkim-gnathang-machong-sikkim",
             "ac-sikkim-namcheybung-sikkim"
-          ],
-          "constituencyCount": 13
+          ]
         },
         {
           "id": "north-sikkim",
           "name": "North Sikkim",
+          "constituencyCount": 3,
           "constituencyIds": [
             "ac-sikkim-kabi-lungchuk-sikkim",
             "ac-sikkim-djongu-sikkim",
             "ac-sikkim-lachen-mangan-sikkim"
-          ],
-          "constituencyCount": 3
+          ]
         },
         {
           "id": "sangha-special-constituency",
           "name": "Sangha Special Constituency",
+          "constituencyCount": 1,
           "constituencyIds": [
             "ac-sikkim-sangha-sikkim"
-          ],
-          "constituencyCount": 1
+          ]
         }
       ]
     },
@@ -3786,6 +3695,7 @@
         {
           "id": "chennai-metro-region",
           "name": "Chennai Metro Region",
+          "constituencyCount": 37,
           "constituencyIds": [
             "ac-tamil-nadu-gummidipoondi-tiruvallur",
             "ac-tamil-nadu-ponneri-tiruvallur",
@@ -3824,12 +3734,12 @@
             "ac-tamil-nadu-madurantakam-kancheepuram",
             "ac-tamil-nadu-uthiramerur-kancheepuram",
             "ac-tamil-nadu-kancheepuram-kancheepuram"
-          ],
-          "constituencyCount": 37
+          ]
         },
         {
-          "id": "north-tamil-nadu-region",
-          "name": "North Tamil Nadu Region",
+          "id": "villupuram-vanniar-belt-region",
+          "name": "Villupuram - Vanniar Belt Region",
+          "constituencyCount": 43,
           "constituencyIds": [
             "ac-tamil-nadu-arakkonam-arakkonam",
             "ac-tamil-nadu-sholinghur-arakkonam",
@@ -3844,6 +3754,12 @@
             "ac-tamil-nadu-ambur-vellore",
             "ac-tamil-nadu-jolarpet-tiruvannamalai",
             "ac-tamil-nadu-tirupattur-tiruvannamalai",
+            "ac-tamil-nadu-uthangarai-krishnagiri",
+            "ac-tamil-nadu-bargur-krishnagiri",
+            "ac-tamil-nadu-krishnagiri-krishnagiri",
+            "ac-tamil-nadu-veppanahalli-krishnagiri",
+            "ac-tamil-nadu-hosur-krishnagiri",
+            "ac-tamil-nadu-thalli-krishnagiri",
             "ac-tamil-nadu-palacodu-dharmapuri",
             "ac-tamil-nadu-pennagaram-dharmapuri",
             "ac-tamil-nadu-dharmapuri-dharmapuri",
@@ -3856,14 +3772,7 @@
             "ac-tamil-nadu-polur-arani",
             "ac-tamil-nadu-arani-arani",
             "ac-tamil-nadu-cheyyar-arani",
-            "ac-tamil-nadu-vandavasi-arani"
-          ],
-          "constituencyCount": 26
-        },
-        {
-          "id": "villupuram-belt-region",
-          "name": "Villupuram Belt Region",
-          "constituencyIds": [
+            "ac-tamil-nadu-vandavasi-arani",
             "ac-tamil-nadu-gingee-arani",
             "ac-tamil-nadu-mailam-arani",
             "ac-tamil-nadu-tindivanam-viluppuram",
@@ -3874,29 +3783,14 @@
             "ac-tamil-nadu-ulundurpettai-viluppuram",
             "ac-tamil-nadu-rishivandiyam-kallakurichi",
             "ac-tamil-nadu-sankarapuram-kallakurichi",
-            "ac-tamil-nadu-kallakurichi-kallakurichi",
-            "ac-tamil-nadu-tittakudi-cuddalore",
-            "ac-tamil-nadu-vriddhachalam-cuddalore",
-            "ac-tamil-nadu-neyveli-cuddalore",
-            "ac-tamil-nadu-panruti-cuddalore",
-            "ac-tamil-nadu-cuddalore-cuddalore",
-            "ac-tamil-nadu-kurinjipadi-cuddalore",
-            "ac-tamil-nadu-bhuvanagiri-chidambaram",
-            "ac-tamil-nadu-chidambaram-chidambaram",
-            "ac-tamil-nadu-kattumannarkoil-chidambaram"
-          ],
-          "constituencyCount": 20
+            "ac-tamil-nadu-kallakurichi-kallakurichi"
+          ]
         },
         {
           "id": "kongu-nadu-region",
           "name": "Kongu Nadu Region",
+          "constituencyCount": 57,
           "constituencyIds": [
-            "ac-tamil-nadu-uthangarai-krishnagiri",
-            "ac-tamil-nadu-bargur-krishnagiri",
-            "ac-tamil-nadu-krishnagiri-krishnagiri",
-            "ac-tamil-nadu-veppanahalli-krishnagiri",
-            "ac-tamil-nadu-hosur-krishnagiri",
-            "ac-tamil-nadu-thalli-krishnagiri",
             "ac-tamil-nadu-gangavalli-kallakurichi",
             "ac-tamil-nadu-attur-kallakurichi",
             "ac-tamil-nadu-yercaud-kallakurichi",
@@ -3942,18 +3836,47 @@
             "ac-tamil-nadu-pollachi-pollachi",
             "ac-tamil-nadu-valparai-pollachi",
             "ac-tamil-nadu-udumalaipettai-pollachi",
-            "ac-tamil-nadu-madathukulam-pollachi"
-          ],
-          "constituencyCount": 52
+            "ac-tamil-nadu-madathukulam-pollachi",
+            "ac-tamil-nadu-palani-dindigul",
+            "ac-tamil-nadu-oddanchatram-dindigul",
+            "ac-tamil-nadu-athoor-dindigul",
+            "ac-tamil-nadu-nilakkottai-dindigul",
+            "ac-tamil-nadu-natham-dindigul",
+            "ac-tamil-nadu-dindigul-dindigul",
+            "ac-tamil-nadu-vedasandur-karur",
+            "ac-tamil-nadu-aravakurichi-karur",
+            "ac-tamil-nadu-karur-karur",
+            "ac-tamil-nadu-krishnarayapuram-karur",
+            "ac-tamil-nadu-kulithalai-perambalur"
+          ]
         },
         {
           "id": "cauvery-delta-region",
           "name": "Cauvery Delta Region",
+          "constituencyCount": 46,
           "constituencyIds": [
+            "ac-tamil-nadu-manapparai-karur",
+            "ac-tamil-nadu-srirangam-tiruchirappalli",
+            "ac-tamil-nadu-tiruchirappalli-west-tiruchirappalli",
+            "ac-tamil-nadu-tiruchirappalli-east-tiruchirappalli",
+            "ac-tamil-nadu-thiruverumbur-tiruchirappalli",
+            "ac-tamil-nadu-lalgudi-perambalur",
+            "ac-tamil-nadu-manachanallur-perambalur",
+            "ac-tamil-nadu-musiri-perambalur",
+            "ac-tamil-nadu-thuraiyur-perambalur",
             "ac-tamil-nadu-perambalur-perambalur",
             "ac-tamil-nadu-kunnam-chidambaram",
             "ac-tamil-nadu-ariyalur-chidambaram",
             "ac-tamil-nadu-jayankondam-chidambaram",
+            "ac-tamil-nadu-tittakudi-cuddalore",
+            "ac-tamil-nadu-vriddhachalam-cuddalore",
+            "ac-tamil-nadu-neyveli-cuddalore",
+            "ac-tamil-nadu-panruti-cuddalore",
+            "ac-tamil-nadu-cuddalore-cuddalore",
+            "ac-tamil-nadu-kurinjipadi-cuddalore",
+            "ac-tamil-nadu-bhuvanagiri-chidambaram",
+            "ac-tamil-nadu-chidambaram-chidambaram",
+            "ac-tamil-nadu-kattumannarkoil-chidambaram",
             "ac-tamil-nadu-sirkazhi-mayiladuthurai",
             "ac-tamil-nadu-mayiladuthurai-mayiladuthurai",
             "ac-tamil-nadu-poompuhar-mayiladuthurai",
@@ -3971,46 +3894,19 @@
             "ac-tamil-nadu-thanjavur-thanjavur",
             "ac-tamil-nadu-orathanadu-thanjavur",
             "ac-tamil-nadu-pattukkottai-thanjavur",
-            "ac-tamil-nadu-peravurani-thanjavur"
-          ],
-          "constituencyCount": 22
-        },
-        {
-          "id": "central-tamil-nadu-region",
-          "name": "Central Tamil Nadu Region",
-          "constituencyIds": [
-            "ac-tamil-nadu-palani-dindigul",
-            "ac-tamil-nadu-oddanchatram-dindigul",
-            "ac-tamil-nadu-athoor-dindigul",
-            "ac-tamil-nadu-nilakkottai-dindigul",
-            "ac-tamil-nadu-natham-dindigul",
-            "ac-tamil-nadu-dindigul-dindigul",
-            "ac-tamil-nadu-vedasandur-karur",
-            "ac-tamil-nadu-aravakurichi-karur",
-            "ac-tamil-nadu-karur-karur",
-            "ac-tamil-nadu-krishnarayapuram-karur",
-            "ac-tamil-nadu-kulithalai-perambalur",
-            "ac-tamil-nadu-manapparai-karur",
-            "ac-tamil-nadu-srirangam-tiruchirappalli",
-            "ac-tamil-nadu-tiruchirappalli-west-tiruchirappalli",
-            "ac-tamil-nadu-tiruchirappalli-east-tiruchirappalli",
-            "ac-tamil-nadu-thiruverumbur-tiruchirappalli",
-            "ac-tamil-nadu-lalgudi-perambalur",
-            "ac-tamil-nadu-manachanallur-perambalur",
-            "ac-tamil-nadu-musiri-perambalur",
-            "ac-tamil-nadu-thuraiyur-perambalur",
+            "ac-tamil-nadu-peravurani-thanjavur",
             "ac-tamil-nadu-gandarvakkottai-tiruchirappalli",
             "ac-tamil-nadu-viralimalai-karur",
             "ac-tamil-nadu-pudukkottai-tiruchirappalli",
             "ac-tamil-nadu-thirumayam-sivaganga",
             "ac-tamil-nadu-alangudi-sivaganga",
             "ac-tamil-nadu-aranthangi-ramanathapuram"
-          ],
-          "constituencyCount": 26
+          ]
         },
         {
           "id": "madurai-belt-region",
           "name": "Madurai Belt Region",
+          "constituencyCount": 51,
           "constituencyIds": [
             "ac-tamil-nadu-karaikudi-sivaganga",
             "ac-tamil-nadu-tiruppattur-sivaganga",
@@ -4040,14 +3936,7 @@
             "ac-tamil-nadu-paramakudi-ramanathapuram",
             "ac-tamil-nadu-tiruvadanai-ramanathapuram",
             "ac-tamil-nadu-ramanathapuram-ramanathapuram",
-            "ac-tamil-nadu-mudhukulathur-ramanathapuram"
-          ],
-          "constituencyCount": 29
-        },
-        {
-          "id": "south-tamil-nadu-region",
-          "name": "South Tamil Nadu Region",
-          "constituencyIds": [
+            "ac-tamil-nadu-mudhukulathur-ramanathapuram",
             "ac-tamil-nadu-vilathikulam-thoothukkudi",
             "ac-tamil-nadu-thoothukkudi-thoothukkudi",
             "ac-tamil-nadu-tiruchendur-thoothukkudi",
@@ -4070,8 +3959,7 @@
             "ac-tamil-nadu-padmanabhapuram-kanniyakumari",
             "ac-tamil-nadu-vilavancode-kanniyakumari",
             "ac-tamil-nadu-killiyoor-kanniyakumari"
-          ],
-          "constituencyCount": 22
+          ]
         }
       ]
     },
@@ -4080,8 +3968,9 @@
       "stateId": "telangana",
       "regions": [
         {
-          "id": "north-telangana",
-          "name": "North Telangana",
+          "id": "northern-telangana",
+          "name": "Northern Telangana",
+          "constituencyCount": 43,
           "constituencyIds": [
             "ac-telangana-sirpur-adilabad",
             "ac-telangana-chennur-peddapalle",
@@ -4124,15 +4013,16 @@
             "ac-telangana-sangareddy-medak",
             "ac-telangana-dubbak-medak",
             "ac-telangana-gajwel-medak",
-            "ac-telangana-tandur-chevella",
-            "ac-telangana-vicarabad-chevella"
-          ],
-          "constituencyCount": 43
+            "ac-telangana-vicarabad-chevella",
+            "ac-telangana-tandur-chevella"
+          ]
         },
         {
           "id": "hyderabad",
           "name": "Hyderabad",
+          "constituencyCount": 27,
           "constituencyIds": [
+            "ac-telangana-patancheru-medak",
             "ac-telangana-medchal-malkajgiri",
             "ac-telangana-malkajgiri-malkajgiri",
             "ac-telangana-quthbullapur-malkajgiri",
@@ -4144,7 +4034,6 @@
             "ac-telangana-rajendranagar-chevella",
             "ac-telangana-serilingampally-chevella",
             "ac-telangana-chevella-chevella",
-            "ac-telangana-patancheru-medak",
             "ac-telangana-musheerabad-secunderabad",
             "ac-telangana-malakpet-hyderabad",
             "ac-telangana-amberpet-secunderabad",
@@ -4159,14 +4048,13 @@
             "ac-telangana-yakutpura-hyderabad",
             "ac-telangana-bahadurpura-hyderabad",
             "ac-telangana-secunderabad-secunderabad",
-            "ac-telangana-secunderabad-cantt-malkajgiri",
-            "ac-telangana-shadnagar-mahbubnagar"
-          ],
-          "constituencyCount": 28
+            "ac-telangana-secunderabad-cantt-malkajgiri"
+          ]
         },
         {
           "id": "southern-telangana",
           "name": "Southern Telangana",
+          "constituencyCount": 27,
           "constituencyIds": [
             "ac-telangana-pargi-chevella",
             "ac-telangana-kodangal-mahbubnagar",
@@ -4181,6 +4069,7 @@
             "ac-telangana-nagarkurnool-nagarkurnool",
             "ac-telangana-achampet-nagarkurnool",
             "ac-telangana-kalwakurthy-nagarkurnool",
+            "ac-telangana-shadnagar-mahbubnagar",
             "ac-telangana-kollapur-nagarkurnool",
             "ac-telangana-devarakonda-nalgonda",
             "ac-telangana-nagarjuna-sagar-nalgonda",
@@ -4194,12 +4083,12 @@
             "ac-telangana-nakrekal-bhongir",
             "ac-telangana-thungathurthi-sc-bhongir",
             "ac-telangana-alair-bhongir"
-          ],
-          "constituencyCount": 26
+          ]
         },
         {
           "id": "eastern-telangana",
           "name": "Eastern Telangana",
+          "constituencyCount": 22,
           "constituencyIds": [
             "ac-telangana-jangoan-bhongir",
             "ac-telangana-ghanpur-station-warangal",
@@ -4223,8 +4112,7 @@
             "ac-telangana-kothagudem-khammam",
             "ac-telangana-aswaraopeta-khammam",
             "ac-telangana-bhadrachalam-mahabubabad"
-          ],
-          "constituencyCount": 22
+          ]
         }
       ]
     },
@@ -4235,6 +4123,7 @@
         {
           "id": "western-tripura",
           "name": "Western Tripura",
+          "constituencyCount": 29,
           "constituencyIds": [
             "ac-tripura-simna-tripura-west",
             "ac-tripura-mohanpur-tripura-west",
@@ -4258,14 +4147,26 @@
             "ac-tripura-boxanagar-tripura-west",
             "ac-tripura-nalchar-tripura-west",
             "ac-tripura-sonamura-tripura-west",
-            "ac-tripura-dhanpur-tripura-west"
-          ],
-          "constituencyCount": 23
+            "ac-tripura-dhanpur-tripura-west",
+            "ac-tripura-ramchandraghat-tripura-east",
+            "ac-tripura-khowai-tripura-east",
+            "ac-tripura-asharambari-tripura-east",
+            "ac-tripura-kalyanpur-pramodnagar-tripura-east",
+            "ac-tripura-teliamura-tripura-east",
+            "ac-tripura-krishnapur-tripura-east"
+          ]
         },
         {
           "id": "northern-tripura",
           "name": "Northern Tripura",
+          "constituencyCount": 17,
           "constituencyIds": [
+            "ac-tripura-raima-valley-tripura-east",
+            "ac-tripura-kamalpur-tripura-east",
+            "ac-tripura-surma-tripura-east",
+            "ac-tripura-ambassa-tripura-east",
+            "ac-tripura-karamchara-tripura-east",
+            "ac-tripura-chawmanu-tripura-east",
             "ac-tripura-pabiachara-tripura-east",
             "ac-tripura-fatikroy-tripura-east",
             "ac-tripura-chandipur-tripura-east",
@@ -4277,12 +4178,12 @@
             "ac-tripura-panisagar-tripura-east",
             "ac-tripura-pecharthal-tripura-east",
             "ac-tripura-kanchanpur-tripura-east"
-          ],
-          "constituencyCount": 11
+          ]
         },
         {
           "id": "southern-tripura",
           "name": "Southern Tripura",
+          "constituencyCount": 14,
           "constituencyIds": [
             "ac-tripura-rajnagar-tripura-west",
             "ac-tripura-belonia-tripura-west",
@@ -4298,27 +4199,7 @@
             "ac-tripura-ampinagar-tripura-east",
             "ac-tripura-amarpur-tripura-east",
             "ac-tripura-karbook-tripura-east"
-          ],
-          "constituencyCount": 14
-        },
-        {
-          "id": "dhalai-interior-hill-belt",
-          "name": "Dhalai–Interior Hill Belt",
-          "constituencyIds": [
-            "ac-tripura-raima-valley-tripura-east",
-            "ac-tripura-kamalpur-tripura-east",
-            "ac-tripura-surma-tripura-east",
-            "ac-tripura-ambassa-tripura-east",
-            "ac-tripura-karamchara-tripura-east",
-            "ac-tripura-chawmanu-tripura-east",
-            "ac-tripura-ramchandraghat-tripura-east",
-            "ac-tripura-khowai-tripura-east",
-            "ac-tripura-asharambari-tripura-east",
-            "ac-tripura-kalyanpur-pramodnagar-tripura-east",
-            "ac-tripura-teliamura-tripura-east",
-            "ac-tripura-krishnapur-tripura-east"
-          ],
-          "constituencyCount": 12
+          ]
         }
       ]
     },
@@ -4328,7 +4209,8 @@
       "regions": [
         {
           "id": "western-up",
-          "name": "WESTERN UP",
+          "name": "Western UP",
+          "constituencyCount": 71,
           "constituencyIds": [
             "ac-uttar-pradesh-behat-saharanpur",
             "ac-uttar-pradesh-nakur-kairana",
@@ -4346,6 +4228,33 @@
             "ac-uttar-pradesh-muzaffar-nagar-muzaffarnagar",
             "ac-uttar-pradesh-khatauli-muzaffarnagar",
             "ac-uttar-pradesh-meerapur-bijnor",
+            "ac-uttar-pradesh-najibabad-nagina",
+            "ac-uttar-pradesh-nagina-nagina",
+            "ac-uttar-pradesh-barhapur-moradabad",
+            "ac-uttar-pradesh-dhampur-nagina",
+            "ac-uttar-pradesh-nehtaur-nagina",
+            "ac-uttar-pradesh-bijnor-bijnor",
+            "ac-uttar-pradesh-chandpur-bijnor",
+            "ac-uttar-pradesh-noorpur-nagina",
+            "ac-uttar-pradesh-kanth-moradabad",
+            "ac-uttar-pradesh-thakurdwara-moradabad",
+            "ac-uttar-pradesh-moradabad-rural-moradabad",
+            "ac-uttar-pradesh-moradabad-nagar-moradabad",
+            "ac-uttar-pradesh-kundarki-sambhal",
+            "ac-uttar-pradesh-bilari-sambhal",
+            "ac-uttar-pradesh-chandausi-sambhal",
+            "ac-uttar-pradesh-asmoli-sambhal",
+            "ac-uttar-pradesh-sambhal-sambhal",
+            "ac-uttar-pradesh-gunnaur-badaun",
+            "ac-uttar-pradesh-suar-rampur",
+            "ac-uttar-pradesh-chamraua-rampur",
+            "ac-uttar-pradesh-bilaspur-rampur",
+            "ac-uttar-pradesh-rampur-rampur",
+            "ac-uttar-pradesh-milak-rampur",
+            "ac-uttar-pradesh-dhanaura-amroha",
+            "ac-uttar-pradesh-naugawan-sadat-amroha",
+            "ac-uttar-pradesh-amroha-amroha",
+            "ac-uttar-pradesh-hasanpur-amroha",
             "ac-uttar-pradesh-siwalkhas-baghpat",
             "ac-uttar-pradesh-sardhana-muzaffarnagar",
             "ac-uttar-pradesh-hastinapur-bijnor",
@@ -4374,71 +4283,12 @@
             "ac-uttar-pradesh-debai-bulandshahr",
             "ac-uttar-pradesh-shikarpur-bulandshahr",
             "ac-uttar-pradesh-khurja-gautam-buddha-nagar"
-          ],
-          "constituencyCount": 44
-        },
-        {
-          "id": "rohilkhand",
-          "name": "ROHILKHAND",
-          "constituencyIds": [
-            "ac-uttar-pradesh-najibabad-nagina",
-            "ac-uttar-pradesh-nagina-nagina",
-            "ac-uttar-pradesh-barhapur-moradabad",
-            "ac-uttar-pradesh-dhampur-nagina",
-            "ac-uttar-pradesh-nehtaur-nagina",
-            "ac-uttar-pradesh-bijnor-bijnor",
-            "ac-uttar-pradesh-chandpur-bijnor",
-            "ac-uttar-pradesh-noorpur-nagina",
-            "ac-uttar-pradesh-kanth-moradabad",
-            "ac-uttar-pradesh-thakurdwara-moradabad",
-            "ac-uttar-pradesh-moradabad-rural-moradabad",
-            "ac-uttar-pradesh-moradabad-nagar-moradabad",
-            "ac-uttar-pradesh-kundarki-sambhal",
-            "ac-uttar-pradesh-bilari-sambhal",
-            "ac-uttar-pradesh-chandausi-sambhal",
-            "ac-uttar-pradesh-asmoli-sambhal",
-            "ac-uttar-pradesh-sambhal-sambhal",
-            "ac-uttar-pradesh-gunnaur-badaun",
-            "ac-uttar-pradesh-suar-rampur",
-            "ac-uttar-pradesh-chamraua-rampur",
-            "ac-uttar-pradesh-bilaspur-rampur",
-            "ac-uttar-pradesh-rampur-rampur",
-            "ac-uttar-pradesh-milak-rampur",
-            "ac-uttar-pradesh-dhanaura-amroha",
-            "ac-uttar-pradesh-naugawan-sadat-amroha",
-            "ac-uttar-pradesh-amroha-amroha",
-            "ac-uttar-pradesh-hasanpur-amroha",
-            "ac-uttar-pradesh-bisauli-badaun",
-            "ac-uttar-pradesh-sahaswan-badaun",
-            "ac-uttar-pradesh-bilsi-badaun",
-            "ac-uttar-pradesh-badaun-badaun",
-            "ac-uttar-pradesh-shekhupur-aonla",
-            "ac-uttar-pradesh-dataganj-aonla",
-            "ac-uttar-pradesh-baheri-pilibhit",
-            "ac-uttar-pradesh-meerganj-bareilly",
-            "ac-uttar-pradesh-bhojipura-bareilly",
-            "ac-uttar-pradesh-nawabganj-bareilly",
-            "ac-uttar-pradesh-faridpur-aonla",
-            "ac-uttar-pradesh-bithari-chainpur-aonla",
-            "ac-uttar-pradesh-bareilly-bareilly",
-            "ac-uttar-pradesh-bareilly-cantt-bareilly",
-            "ac-uttar-pradesh-aonla-aonla",
-            "ac-uttar-pradesh-pilibhit-pilibhit",
-            "ac-uttar-pradesh-barkhera-pilibhit",
-            "ac-uttar-pradesh-puranpur-pilibhit",
-            "ac-uttar-pradesh-bisalpur-pilibhit",
-            "ac-uttar-pradesh-katra-shahjahanpur",
-            "ac-uttar-pradesh-jalalabad-shahjahanpur",
-            "ac-uttar-pradesh-tilhar-shahjahanpur",
-            "ac-uttar-pradesh-powayan-shahjahanpur",
-            "ac-uttar-pradesh-shahjahanpur-shahjahanpur",
-            "ac-uttar-pradesh-dadraul-shahjahanpur"
-          ],
-          "constituencyCount": 52
+          ]
         },
         {
           "id": "braj",
-          "name": "BRAJ",
+          "name": "Braj",
+          "constituencyCount": 78,
           "constituencyIds": [
             "ac-uttar-pradesh-khair-aligarh",
             "ac-uttar-pradesh-barauli-aligarh",
@@ -4479,14 +4329,69 @@
             "ac-uttar-pradesh-mainpuri-mainpuri",
             "ac-uttar-pradesh-bhongaon-mainpuri",
             "ac-uttar-pradesh-kishani-mainpuri",
-            "ac-uttar-pradesh-karhal-mainpuri"
-          ],
-          "constituencyCount": 40
+            "ac-uttar-pradesh-karhal-mainpuri",
+            "ac-uttar-pradesh-bisauli-badaun",
+            "ac-uttar-pradesh-sahaswan-badaun",
+            "ac-uttar-pradesh-bilsi-badaun",
+            "ac-uttar-pradesh-badaun-badaun",
+            "ac-uttar-pradesh-shekhupur-aonla",
+            "ac-uttar-pradesh-dataganj-aonla",
+            "ac-uttar-pradesh-baheri-pilibhit",
+            "ac-uttar-pradesh-meerganj-bareilly",
+            "ac-uttar-pradesh-bhojipura-bareilly",
+            "ac-uttar-pradesh-nawabganj-bareilly",
+            "ac-uttar-pradesh-faridpur-aonla",
+            "ac-uttar-pradesh-bithari-chainpur-aonla",
+            "ac-uttar-pradesh-bareilly-bareilly",
+            "ac-uttar-pradesh-bareilly-cantt-bareilly",
+            "ac-uttar-pradesh-aonla-aonla",
+            "ac-uttar-pradesh-pilibhit-pilibhit",
+            "ac-uttar-pradesh-barkhera-pilibhit",
+            "ac-uttar-pradesh-puranpur-pilibhit",
+            "ac-uttar-pradesh-bisalpur-pilibhit",
+            "ac-uttar-pradesh-katra-shahjahanpur",
+            "ac-uttar-pradesh-jalalabad-shahjahanpur",
+            "ac-uttar-pradesh-tilhar-shahjahanpur",
+            "ac-uttar-pradesh-powayan-shahjahanpur",
+            "ac-uttar-pradesh-shahjahanpur-shahjahanpur",
+            "ac-uttar-pradesh-dadraul-shahjahanpur",
+            "ac-uttar-pradesh-kaimganj-farrukhabad",
+            "ac-uttar-pradesh-amritpur-farrukhabad",
+            "ac-uttar-pradesh-farrukhabad-farrukhabad",
+            "ac-uttar-pradesh-bhojpur-farrukhabad",
+            "ac-uttar-pradesh-chhibramau-kannauj",
+            "ac-uttar-pradesh-tirwa-kannauj",
+            "ac-uttar-pradesh-kannauj-kannauj",
+            "ac-uttar-pradesh-jaswantnagar-mainpuri",
+            "ac-uttar-pradesh-etawah-etawah",
+            "ac-uttar-pradesh-bharthana-etawah",
+            "ac-uttar-pradesh-bidhuna-kannauj",
+            "ac-uttar-pradesh-dibiyapur-etawah",
+            "ac-uttar-pradesh-auraiya-etawah"
+          ]
         },
         {
           "id": "awadh",
-          "name": "AWADH",
+          "name": "Awadh",
+          "constituencyCount": 133,
           "constituencyIds": [
+            "ac-uttar-pradesh-palia-kheri",
+            "ac-uttar-pradesh-nighasan-kheri",
+            "ac-uttar-pradesh-gola-gokrannath-kheri",
+            "ac-uttar-pradesh-sri-nagar-sc-kheri",
+            "ac-uttar-pradesh-dhaurahra-dhaurahra",
+            "ac-uttar-pradesh-lakhimpur-kheri",
+            "ac-uttar-pradesh-kasta-dhaurahra",
+            "ac-uttar-pradesh-mohammdi-dhaurahra",
+            "ac-uttar-pradesh-maholi-dhaurahra",
+            "ac-uttar-pradesh-sitapur-sitapur",
+            "ac-uttar-pradesh-hargaon-dhaurahra",
+            "ac-uttar-pradesh-laharpur-sitapur",
+            "ac-uttar-pradesh-biswan-sitapur",
+            "ac-uttar-pradesh-sevata-sitapur",
+            "ac-uttar-pradesh-mahmoodabad-sitapur",
+            "ac-uttar-pradesh-sidhauli-mohanlalganj",
+            "ac-uttar-pradesh-misrikh-misrikh",
             "ac-uttar-pradesh-sawaijpur-hardoi",
             "ac-uttar-pradesh-shahabad-hardoi",
             "ac-uttar-pradesh-hardoi-hardoi",
@@ -4525,24 +4430,20 @@
             "ac-uttar-pradesh-sadar-sultanpur",
             "ac-uttar-pradesh-lambhua-sultanpur",
             "ac-uttar-pradesh-kadipur-sultanpur",
-            "ac-uttar-pradesh-kursi-barabanki",
-            "ac-uttar-pradesh-ram-nagar-barabanki",
-            "ac-uttar-pradesh-barabanki-barabanki",
-            "ac-uttar-pradesh-zaidpur-barabanki",
-            "ac-uttar-pradesh-dariyabad-faizabad",
-            "ac-uttar-pradesh-haidergarh-barabanki",
-            "ac-uttar-pradesh-rudauli-faizabad",
-            "ac-uttar-pradesh-milkipur-faizabad",
-            "ac-uttar-pradesh-bikapur-faizabad",
-            "ac-uttar-pradesh-ayodhya-faizabad",
-            "ac-uttar-pradesh-goshainganj-ambedkar-nagar",
-            "ac-uttar-pradesh-mehnaun-gonda",
-            "ac-uttar-pradesh-gonda-gonda",
-            "ac-uttar-pradesh-katra-bazar-kaiserganj",
-            "ac-uttar-pradesh-colonelganj-kaiserganj",
-            "ac-uttar-pradesh-tarabganj-kaiserganj",
-            "ac-uttar-pradesh-mankapur-gonda",
-            "ac-uttar-pradesh-gaura-gonda",
+            "ac-uttar-pradesh-rasulabad-kannauj",
+            "ac-uttar-pradesh-akbarpur-raniya-akbarpur",
+            "ac-uttar-pradesh-sikandra-etawah",
+            "ac-uttar-pradesh-bhognipur-jalaun",
+            "ac-uttar-pradesh-bilhaur-misrikh",
+            "ac-uttar-pradesh-bithoor-akbarpur",
+            "ac-uttar-pradesh-kalyanpur-akbarpur",
+            "ac-uttar-pradesh-govindnagar-kanpur",
+            "ac-uttar-pradesh-sishamau-kanpur",
+            "ac-uttar-pradesh-arya-nagar-kanpur",
+            "ac-uttar-pradesh-kidwai-nagar-kanpur",
+            "ac-uttar-pradesh-kanpur-cantt-kanpur",
+            "ac-uttar-pradesh-maharajpur-akbarpur",
+            "ac-uttar-pradesh-ghatampur-akbarpur",
             "ac-uttar-pradesh-jahanabad-fatehpur",
             "ac-uttar-pradesh-bindki-fatehpur",
             "ac-uttar-pradesh-fatehpur-fatehpur",
@@ -4556,21 +4457,63 @@
             "ac-uttar-pradesh-pratapgarh-pratapgarh",
             "ac-uttar-pradesh-patti-pratapgarh",
             "ac-uttar-pradesh-raniganj-pratapgarh",
-            "ac-uttar-pradesh-maholi-dhaurahra",
-            "ac-uttar-pradesh-sitapur-sitapur",
-            "ac-uttar-pradesh-hargaon-dhaurahra",
-            "ac-uttar-pradesh-laharpur-sitapur",
-            "ac-uttar-pradesh-biswan-sitapur",
-            "ac-uttar-pradesh-sevata-sitapur",
-            "ac-uttar-pradesh-mahmoodabad-sitapur",
-            "ac-uttar-pradesh-sidhauli-mohanlalganj",
-            "ac-uttar-pradesh-misrikh-misrikh"
-          ],
-          "constituencyCount": 78
+            "ac-uttar-pradesh-sirathu-kaushambi",
+            "ac-uttar-pradesh-manjhanpur-kaushambi",
+            "ac-uttar-pradesh-chail-kaushambi",
+            "ac-uttar-pradesh-phaphamau-phulpur",
+            "ac-uttar-pradesh-soraon-phulpur",
+            "ac-uttar-pradesh-phulpur-phulpur",
+            "ac-uttar-pradesh-pratappur-bhadohi",
+            "ac-uttar-pradesh-handia-bhadohi",
+            "ac-uttar-pradesh-meja-allahabad",
+            "ac-uttar-pradesh-karachhana-allahabad",
+            "ac-uttar-pradesh-allahabad-west-phulpur",
+            "ac-uttar-pradesh-allahabad-north-phulpur",
+            "ac-uttar-pradesh-allahabad-south-allahabad",
+            "ac-uttar-pradesh-bara-allahabad",
+            "ac-uttar-pradesh-koraon-allahabad",
+            "ac-uttar-pradesh-kursi-barabanki",
+            "ac-uttar-pradesh-ram-nagar-barabanki",
+            "ac-uttar-pradesh-barabanki-barabanki",
+            "ac-uttar-pradesh-zaidpur-barabanki",
+            "ac-uttar-pradesh-dariyabad-faizabad",
+            "ac-uttar-pradesh-haidergarh-barabanki",
+            "ac-uttar-pradesh-rudauli-faizabad",
+            "ac-uttar-pradesh-milkipur-faizabad",
+            "ac-uttar-pradesh-bikapur-faizabad",
+            "ac-uttar-pradesh-ayodhya-faizabad",
+            "ac-uttar-pradesh-goshainganj-ambedkar-nagar",
+            "ac-uttar-pradesh-katehari-ambedkar-nagar",
+            "ac-uttar-pradesh-tanda-ambedkar-nagar",
+            "ac-uttar-pradesh-alapur-sant-kabir-nagar",
+            "ac-uttar-pradesh-jalalpur-ambedkar-nagar",
+            "ac-uttar-pradesh-akbarpur-ambedkar-nagar",
+            "ac-uttar-pradesh-balha-baharaich",
+            "ac-uttar-pradesh-nanpara-baharaich",
+            "ac-uttar-pradesh-matera-baharaich",
+            "ac-uttar-pradesh-mahasi-baharaich",
+            "ac-uttar-pradesh-bahraich-baharaich",
+            "ac-uttar-pradesh-payagpur-kaiserganj",
+            "ac-uttar-pradesh-kaiserganj-kaiserganj",
+            "ac-uttar-pradesh-bhinga-shrawasti",
+            "ac-uttar-pradesh-shrawasti-shrawasti",
+            "ac-uttar-pradesh-tulsipur-shrawasti",
+            "ac-uttar-pradesh-gainsari-shrawasti",
+            "ac-uttar-pradesh-utraula-gonda",
+            "ac-uttar-pradesh-balrampur-shrawasti",
+            "ac-uttar-pradesh-mehnaun-gonda",
+            "ac-uttar-pradesh-gonda-gonda",
+            "ac-uttar-pradesh-katra-bazar-kaiserganj",
+            "ac-uttar-pradesh-colonelganj-kaiserganj",
+            "ac-uttar-pradesh-tarabganj-kaiserganj",
+            "ac-uttar-pradesh-mankapur-gonda",
+            "ac-uttar-pradesh-gaura-gonda"
+          ]
         },
         {
           "id": "bundelkhand",
-          "name": "BUNDELKHAND",
+          "name": "Bundelkhand",
+          "constituencyCount": 19,
           "constituencyIds": [
             "ac-uttar-pradesh-madhaugarh-jalaun",
             "ac-uttar-pradesh-kalpi-jalaun",
@@ -4591,81 +4534,13 @@
             "ac-uttar-pradesh-banda-banda",
             "ac-uttar-pradesh-chitrakoot-banda",
             "ac-uttar-pradesh-manikpur-banda"
-          ],
-          "constituencyCount": 19
+          ]
         },
         {
-          "id": "purvanchal-eastern-up",
-          "name": "PURVANCHAL / EASTERN UP",
+          "id": "purvanchal",
+          "name": "Purvanchal",
+          "constituencyCount": 102,
           "constituencyIds": [
-            "ac-uttar-pradesh-palia-kheri",
-            "ac-uttar-pradesh-nighasan-kheri",
-            "ac-uttar-pradesh-gola-gokrannath-kheri",
-            "ac-uttar-pradesh-sri-nagar-sc-kheri",
-            "ac-uttar-pradesh-dhaurahra-dhaurahra",
-            "ac-uttar-pradesh-lakhimpur-kheri",
-            "ac-uttar-pradesh-kasta-dhaurahra",
-            "ac-uttar-pradesh-mohammdi-dhaurahra",
-            "ac-uttar-pradesh-kaimganj-farrukhabad",
-            "ac-uttar-pradesh-amritpur-farrukhabad",
-            "ac-uttar-pradesh-farrukhabad-farrukhabad",
-            "ac-uttar-pradesh-bhojpur-farrukhabad",
-            "ac-uttar-pradesh-chhibramau-kannauj",
-            "ac-uttar-pradesh-tirwa-kannauj",
-            "ac-uttar-pradesh-kannauj-kannauj",
-            "ac-uttar-pradesh-jaswantnagar-mainpuri",
-            "ac-uttar-pradesh-etawah-etawah",
-            "ac-uttar-pradesh-bharthana-etawah",
-            "ac-uttar-pradesh-bidhuna-kannauj",
-            "ac-uttar-pradesh-dibiyapur-etawah",
-            "ac-uttar-pradesh-auraiya-etawah",
-            "ac-uttar-pradesh-rasulabad-kannauj",
-            "ac-uttar-pradesh-akbarpur-raniya-akbarpur",
-            "ac-uttar-pradesh-sikandra-etawah",
-            "ac-uttar-pradesh-bhognipur-jalaun",
-            "ac-uttar-pradesh-bilhaur-misrikh",
-            "ac-uttar-pradesh-bithoor-akbarpur",
-            "ac-uttar-pradesh-kalyanpur-akbarpur",
-            "ac-uttar-pradesh-govindnagar-kanpur",
-            "ac-uttar-pradesh-sishamau-kanpur",
-            "ac-uttar-pradesh-arya-nagar-kanpur",
-            "ac-uttar-pradesh-kidwai-nagar-kanpur",
-            "ac-uttar-pradesh-kanpur-cantt-kanpur",
-            "ac-uttar-pradesh-maharajpur-akbarpur",
-            "ac-uttar-pradesh-ghatampur-akbarpur",
-            "ac-uttar-pradesh-sirathu-kaushambi",
-            "ac-uttar-pradesh-manjhanpur-kaushambi",
-            "ac-uttar-pradesh-chail-kaushambi",
-            "ac-uttar-pradesh-phaphamau-phulpur",
-            "ac-uttar-pradesh-soraon-phulpur",
-            "ac-uttar-pradesh-phulpur-phulpur",
-            "ac-uttar-pradesh-pratappur-bhadohi",
-            "ac-uttar-pradesh-handia-bhadohi",
-            "ac-uttar-pradesh-meja-allahabad",
-            "ac-uttar-pradesh-karachhana-allahabad",
-            "ac-uttar-pradesh-allahabad-west-phulpur",
-            "ac-uttar-pradesh-allahabad-north-phulpur",
-            "ac-uttar-pradesh-allahabad-south-allahabad",
-            "ac-uttar-pradesh-bara-allahabad",
-            "ac-uttar-pradesh-koraon-allahabad",
-            "ac-uttar-pradesh-katehari-ambedkar-nagar",
-            "ac-uttar-pradesh-tanda-ambedkar-nagar",
-            "ac-uttar-pradesh-alapur-sant-kabir-nagar",
-            "ac-uttar-pradesh-jalalpur-ambedkar-nagar",
-            "ac-uttar-pradesh-akbarpur-ambedkar-nagar",
-            "ac-uttar-pradesh-balha-baharaich",
-            "ac-uttar-pradesh-nanpara-baharaich",
-            "ac-uttar-pradesh-matera-baharaich",
-            "ac-uttar-pradesh-mahasi-baharaich",
-            "ac-uttar-pradesh-bahraich-baharaich",
-            "ac-uttar-pradesh-payagpur-kaiserganj",
-            "ac-uttar-pradesh-kaiserganj-kaiserganj",
-            "ac-uttar-pradesh-bhinga-shrawasti",
-            "ac-uttar-pradesh-shrawasti-shrawasti",
-            "ac-uttar-pradesh-tulsipur-shrawasti",
-            "ac-uttar-pradesh-gainsari-shrawasti",
-            "ac-uttar-pradesh-utraula-gonda",
-            "ac-uttar-pradesh-balrampur-shrawasti",
             "ac-uttar-pradesh-shohratgarh-domariyaganj",
             "ac-uttar-pradesh-kapilvastu-domariyaganj",
             "ac-uttar-pradesh-bansi-domariyaganj",
@@ -4768,8 +4643,7 @@
             "ac-uttar-pradesh-robertsganj-robertsganj",
             "ac-uttar-pradesh-obra-robertsganj",
             "ac-uttar-pradesh-duddhi-robertsganj"
-          ],
-          "constituencyCount": 170
+          ]
         }
       ]
     },
@@ -4779,8 +4653,23 @@
       "regions": [
         {
           "id": "garhwal",
-          "name": "GARHWAL",
+          "name": "Garhwal",
+          "constituencyCount": 41,
           "constituencyIds": [
+            "ac-uttarakhand-purola-tehri-garhwal",
+            "ac-uttarakhand-yamunotri-tehri-garhwal",
+            "ac-uttarakhand-gangotri-tehri-garhwal",
+            "ac-uttarakhand-badrinath-garhwal",
+            "ac-uttarakhand-tharali-garhwal",
+            "ac-uttarakhand-karanprayag-garhwal",
+            "ac-uttarakhand-kedarnath-garhwal",
+            "ac-uttarakhand-rudraprayag-garhwal",
+            "ac-uttarakhand-ghansali-s-c-tehri-garhwal",
+            "ac-uttarakhand-devprayag-garhwal",
+            "ac-uttarakhand-narendranagar-garhwal",
+            "ac-uttarakhand-pratapnagar-tehri-garhwal",
+            "ac-uttarakhand-tehri-tehri-garhwal",
+            "ac-uttarakhand-dhanolti-tehri-garhwal",
             "ac-uttarakhand-chakrata-tehri-garhwal",
             "ac-uttarakhand-vikasnagar-tehri-garhwal",
             "ac-uttarakhand-sahaspur-tehri-garhwal",
@@ -4802,53 +4691,39 @@
             "ac-uttarakhand-manglore-haridwar",
             "ac-uttarakhand-laksar-haridwar",
             "ac-uttarakhand-haridwar-rural-haridwar",
-            "ac-uttarakhand-purola-tehri-garhwal",
-            "ac-uttarakhand-yamunotri-tehri-garhwal",
-            "ac-uttarakhand-gangotri-tehri-garhwal",
-            "ac-uttarakhand-badrinath-garhwal",
-            "ac-uttarakhand-tharali-garhwal",
-            "ac-uttarakhand-karanprayag-garhwal",
-            "ac-uttarakhand-kedarnath-garhwal",
-            "ac-uttarakhand-rudraprayag-garhwal",
-            "ac-uttarakhand-ghansali-s-c-tehri-garhwal",
-            "ac-uttarakhand-devprayag-garhwal",
-            "ac-uttarakhand-narendranagar-garhwal",
-            "ac-uttarakhand-pratapnagar-tehri-garhwal",
-            "ac-uttarakhand-tehri-tehri-garhwal",
-            "ac-uttarakhand-dhanolti-tehri-garhwal",
             "ac-uttarakhand-yamkeshwar-garhwal",
             "ac-uttarakhand-pauri-garhwal",
             "ac-uttarakhand-srinagar-garhwal",
             "ac-uttarakhand-chaubattakhal-garhwal",
             "ac-uttarakhand-lansdowne-garhwal",
             "ac-uttarakhand-kotdwar-garhwal"
-          ],
-          "constituencyCount": 41
+          ]
         },
         {
           "id": "kumaon",
-          "name": "KUMAON",
+          "name": "Kumaon",
+          "constituencyCount": 14,
           "constituencyIds": [
+            "ac-uttarakhand-dharchula-almora",
+            "ac-uttarakhand-didihat-almora",
+            "ac-uttarakhand-pithoragarh-almora",
+            "ac-uttarakhand-gangolihat-almora",
+            "ac-uttarakhand-kapkot-almora",
+            "ac-uttarakhand-bageshwar-almora",
             "ac-uttarakhand-dwarahat-almora",
             "ac-uttarakhand-salt-almora",
             "ac-uttarakhand-ranikhet-almora",
             "ac-uttarakhand-someshwar-almora",
             "ac-uttarakhand-almora-almora",
             "ac-uttarakhand-jageshwar-almora",
-            "ac-uttarakhand-kapkot-almora",
-            "ac-uttarakhand-bageshwar-almora",
             "ac-uttarakhand-lohaghat-almora",
-            "ac-uttarakhand-champawat-almora",
-            "ac-uttarakhand-dharchula-almora",
-            "ac-uttarakhand-didihat-almora",
-            "ac-uttarakhand-pithoragarh-almora",
-            "ac-uttarakhand-gangolihat-almora"
-          ],
-          "constituencyCount": 14
+            "ac-uttarakhand-champawat-almora"
+          ]
         },
         {
           "id": "terai-plains-belt",
-          "name": "TERAI / PLAINS BELT",
+          "name": "Terai / Plains Belt",
+          "constituencyCount": 15,
           "constituencyIds": [
             "ac-uttarakhand-lalkuan-nainital-udhamsingh",
             "ac-uttarakhand-bhimtal-nainital-udhamsingh",
@@ -4865,8 +4740,7 @@
             "ac-uttarakhand-sitarganj-nainital-udhamsingh",
             "ac-uttarakhand-nanakmatta-nainital-udhamsingh",
             "ac-uttarakhand-khatima-nainital-udhamsingh"
-          ],
-          "constituencyCount": 15
+          ]
         }
       ]
     },
@@ -4875,8 +4749,9 @@
       "stateId": "west-bengal",
       "regions": [
         {
-          "id": "uttar-banga",
-          "name": "UTTAR BANGA (NORTH BENGAL)",
+          "id": "north-bengal-and-dinajpur-malda",
+          "name": "North Bengal & Dinajpur–Malda",
+          "constituencyCount": 54,
           "constituencyIds": [
             "ac-west-bengal-mekliganj-jalpaiguri",
             "ac-west-bengal-mathabhanga-coochbehar",
@@ -4932,12 +4807,12 @@
             "ac-west-bengal-mothabari-maldaha-dakshin",
             "ac-west-bengal-sujapur-maldaha-dakshin",
             "ac-west-bengal-baisnabnagar-maldaha-dakshin"
-          ],
-          "constituencyCount": 54
+          ]
         },
         {
-          "id": "dakshin-banga",
-          "name": "DAKSHIN BANGA (SOUTH BENGAL)",
+          "id": "murshidabad-ganga-and-nadia-matua",
+          "name": "Murshidabad–Ganga & Nadia–Matua",
+          "constituencyCount": 39,
           "constituencyIds": [
             "ac-west-bengal-farakka-maldaha-dakshin",
             "ac-west-bengal-samserganj-maldaha-dakshin",
@@ -4977,7 +4852,14 @@
             "ac-west-bengal-ranaghat-dakshin-ranaghat",
             "ac-west-bengal-chakdaha-ranaghat",
             "ac-west-bengal-kalyani-bangaon",
-            "ac-west-bengal-haringhata-bangaon",
+            "ac-west-bengal-haringhata-bangaon"
+          ]
+        },
+        {
+          "id": "greater-kolkata-and-north-24-parganas",
+          "name": "Greater Kolkata & North 24 Parganas",
+          "constituencyCount": 44,
+          "constituencyIds": [
             "ac-west-bengal-bagda-bangaon",
             "ac-west-bengal-bangaon-uttar-bangaon",
             "ac-west-bengal-bangaon-dakshin-bangaon",
@@ -5011,6 +4893,24 @@
             "ac-west-bengal-basirhat-dakshin-basirhat",
             "ac-west-bengal-basirhat-uttar-basirhat",
             "ac-west-bengal-hingalganj-basirhat",
+            "ac-west-bengal-kolkata-port-kolkata-dakshin",
+            "ac-west-bengal-bhabanipur-kolkata-dakshin",
+            "ac-west-bengal-rashbehari-kolkata-dakshin",
+            "ac-west-bengal-ballygunge-kolkata-dakshin",
+            "ac-west-bengal-chowrangee-kolkata-uttar",
+            "ac-west-bengal-entally-kolkata-uttar",
+            "ac-west-bengal-beleghata-kolkata-uttar",
+            "ac-west-bengal-jorasanko-kolkata-uttar",
+            "ac-west-bengal-shyampukur-kolkata-uttar",
+            "ac-west-bengal-maniktola-kolkata-uttar",
+            "ac-west-bengal-kashipur-belgachhia-kolkata-uttar"
+          ]
+        },
+        {
+          "id": "presidency-delta-and-coastal-south",
+          "name": "Presidency–Delta & Coastal South",
+          "constituencyCount": 81,
+          "constituencyIds": [
             "ac-west-bengal-gosaba-jaynagar",
             "ac-west-bengal-basanti-jaynagar",
             "ac-west-bengal-kultali-jaynagar",
@@ -5042,17 +4942,6 @@
             "ac-west-bengal-maheshtala-diamond-harbour",
             "ac-west-bengal-budge-budge-diamond-harbour",
             "ac-west-bengal-metiaburuz-diamond-harbour",
-            "ac-west-bengal-kolkata-port-kolkata-dakshin",
-            "ac-west-bengal-bhabanipur-kolkata-dakshin",
-            "ac-west-bengal-rashbehari-kolkata-dakshin",
-            "ac-west-bengal-ballygunge-kolkata-dakshin",
-            "ac-west-bengal-chowrangee-kolkata-uttar",
-            "ac-west-bengal-entally-kolkata-uttar",
-            "ac-west-bengal-beleghata-kolkata-uttar",
-            "ac-west-bengal-jorasanko-kolkata-uttar",
-            "ac-west-bengal-shyampukur-kolkata-uttar",
-            "ac-west-bengal-maniktola-kolkata-uttar",
-            "ac-west-bengal-kashipur-belgachhia-kolkata-uttar",
             "ac-west-bengal-bally-howrah",
             "ac-west-bengal-howrah-uttar-howrah",
             "ac-west-bengal-howrah-madhya-howrah",
@@ -5102,7 +4991,14 @@
             "ac-west-bengal-khejuri-kanthi",
             "ac-west-bengal-kanthi-dakshin-kanthi",
             "ac-west-bengal-ramnagar-kanthi",
-            "ac-west-bengal-egra-medinipur",
+            "ac-west-bengal-egra-medinipur"
+          ]
+        },
+        {
+          "id": "rarh-and-junglemahal",
+          "name": "Rarh & Junglemahal",
+          "constituencyCount": 76,
+          "constituencyIds": [
             "ac-west-bengal-dantan-medinipur",
             "ac-west-bengal-keshiary-medinipur",
             "ac-west-bengal-kharagpur-sadar-medinipur",
@@ -5121,14 +5017,7 @@
             "ac-west-bengal-nayagram-jhargram",
             "ac-west-bengal-gopiballavpur-jhargram",
             "ac-west-bengal-jhargram-jhargram",
-            "ac-west-bengal-binpur-jhargram"
-          ],
-          "constituencyCount": 183
-        },
-        {
-          "id": "rarh-banga",
-          "name": "RARH BANGA",
-          "constituencyIds": [
+            "ac-west-bengal-binpur-jhargram",
             "ac-west-bengal-bandwan-jhargram",
             "ac-west-bengal-balarampur-purulia",
             "ac-west-bengal-baghmundi-purulia",
@@ -5186,8 +5075,7 @@
             "ac-west-bengal-hansan-birbhum",
             "ac-west-bengal-nalhati-birbhum",
             "ac-west-bengal-murarai-birbhum"
-          ],
-          "constituencyCount": 57
+          ]
         }
       ]
     },
@@ -5197,7 +5085,8 @@
       "regions": [
         {
           "id": "puducherry-region",
-          "name": "PUDUCHERRY REGION",
+          "name": "Puducherry Region",
+          "constituencyCount": 23,
           "constituencyIds": [
             "ac-puducherry-mannadipet-puducherry",
             "ac-puducherry-thirubhuvanai-puducherry",
@@ -5222,36 +5111,35 @@
             "ac-puducherry-embalam-puducherry",
             "ac-puducherry-nettapakkam-puducherry",
             "ac-puducherry-bahour-puducherry"
-          ],
-          "constituencyCount": 23
+          ]
         },
         {
           "id": "karaikal-region",
-          "name": "KARAIKAL REGION",
+          "name": "Karaikal Region",
+          "constituencyCount": 5,
           "constituencyIds": [
             "ac-puducherry-thirunallar-puducherry",
             "ac-puducherry-nedungadu-puducherry",
             "ac-puducherry-karaikal-north-puducherry",
             "ac-puducherry-karaikal-south-puducherry",
             "ac-puducherry-neravy-t-r-pattinam-puducherry"
-          ],
-          "constituencyCount": 5
+          ]
         },
         {
           "id": "mahe-region",
-          "name": "MAHE REGION",
+          "name": "Mahe Region",
+          "constituencyCount": 1,
           "constituencyIds": [
             "ac-puducherry-mahe-puducherry"
-          ],
-          "constituencyCount": 1
+          ]
         },
         {
           "id": "yanam-region",
-          "name": "YANAM REGION",
+          "name": "Yanam Region",
+          "constituencyCount": 1,
           "constituencyIds": [
             "ac-puducherry-yanam-puducherry"
-          ],
-          "constituencyCount": 1
+          ]
         }
       ]
     }
