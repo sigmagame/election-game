@@ -4,6 +4,9 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Device layouts: <html data-device="desktop|tablet"> is set before first paint (see layout.tsx). */
+@custom-variant tablet (:is([data-device="tablet"] &));
+@custom-variant desktop (:is([data-device="desktop"] &));
 
 :root {
   color-scheme: light;

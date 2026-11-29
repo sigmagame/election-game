@@ -250,22 +250,22 @@ export function CountingBoard(props: CountingBoardProps) {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!started ? (
-            <Button size="lg" className="bg-brand text-brand-foreground hover:bg-brand/90" onClick={() => setStarted(true)}>Start counting</Button>
+            <Button size="lg" className="tablet:min-h-11 bg-brand text-brand-foreground hover:bg-brand/90" onClick={() => setStarted(true)}>Start counting</Button>
           ) : (
             <>
               <div role="group" aria-label="Counting speed" className="inline-flex animate-in fade-in overflow-hidden rounded-lg border border-border text-sm duration-500">
                 {SPEEDS.map(([id, label]) => (
-                  <button key={id} type="button" aria-pressed={speed === id} onClick={() => setSpeed(id)} className={`px-3 py-1.5 font-medium transition ${speed === id ? "bg-brand text-brand-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}>
+                  <button key={id} type="button" aria-pressed={speed === id} onClick={() => setSpeed(id)} className={`tablet:min-h-11 px-3 py-1.5 font-medium transition ${speed === id ? "bg-brand text-brand-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}>
                     {label}
                   </button>
                 ))}
               </div>
               {resultsShown ? (
-                <Button asChild className="animate-in fade-in bg-brand text-brand-foreground duration-500 hover:bg-brand/90"><Link href={resultsHref}>View election results →</Link></Button>
+                <Button asChild className="tablet:min-h-11 animate-in fade-in bg-brand text-brand-foreground duration-500 hover:bg-brand/90"><Link href={resultsHref}>View election results →</Link></Button>
               ) : (
                 <>
-                  <Button variant="outline" disabled={finished} onClick={() => setPaused((p) => !p)} className="transition-opacity duration-700 disabled:opacity-0">{paused ? "Resume" : "Pause"}</Button>
-                  <Button variant="outline" disabled={finished} onClick={() => setClock(last)} className="transition-opacity duration-700 disabled:opacity-0">Skip to end</Button>
+                  <Button variant="outline" disabled={finished} onClick={() => setPaused((p) => !p)} className="tablet:min-h-11 transition-opacity duration-700 disabled:opacity-0">{paused ? "Resume" : "Pause"}</Button>
+                  <Button variant="outline" disabled={finished} onClick={() => setClock(last)} className="tablet:min-h-11 transition-opacity duration-700 disabled:opacity-0">Skip to end</Button>
                 </>
               )}
             </>
@@ -290,7 +290,7 @@ export function CountingBoard(props: CountingBoardProps) {
         </p>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[4fr_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(230px,20%)]">
         <ElectionMap
           kind={kind}
           state={state}
@@ -302,7 +302,7 @@ export function CountingBoard(props: CountingBoardProps) {
           belowHeader={kind === "assembly" ? (
             <div className="flex flex-wrap gap-2 text-sm">
               {groups.map((g) => (
-                <button key={g.name} type="button" onClick={() => { setGroupName(g.name); setSeatId(null); setFilter("all"); }} className={`rounded-full border px-3 py-1 ${g.name === activeGroup.name ? "border-brand bg-brand/10 font-semibold text-brand" : "border-border text-foreground/80 hover:bg-muted"}`}>
+                <button key={g.name} type="button" onClick={() => { setGroupName(g.name); setSeatId(null); setFilter("all"); }} className={`inline-flex tablet:min-h-11 items-center rounded-full border px-3 py-1 ${g.name === activeGroup.name ? "border-brand bg-brand/10 font-semibold text-brand" : "border-border text-foreground/80 hover:bg-muted"}`}>
                   {g.name} · {g.list.length}
                 </button>
               ))}
@@ -340,7 +340,7 @@ export function CountingBoard(props: CountingBoardProps) {
           </div>
           <div className="flex gap-1 rounded-lg bg-muted p-1 text-xs">
             {(["alliance", "party"] as const).map((k) => (
-              <button key={k} type="button" aria-pressed={tallyBy === k} onClick={() => setTallyBy(k)} className={`flex-1 rounded-md px-2 py-1.5 font-semibold ${tallyBy === k ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:text-foreground"}`}>{k === "alliance" ? "Alliance" : "Party"}</button>
+              <button key={k} type="button" aria-pressed={tallyBy === k} onClick={() => setTallyBy(k)} className={`tablet:min-h-11 flex-1 rounded-md px-2 py-1.5 font-semibold ${tallyBy === k ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:text-foreground"}`}>{k === "alliance" ? "Alliance" : "Party"}</button>
             ))}
           </div>
           {tally.length === 0 ? <p className="text-sm text-muted-foreground">Seats appear here once round 1 closes.</p> : (
@@ -483,7 +483,7 @@ export function CountingBoard(props: CountingBoardProps) {
             <h2 className="font-heading text-base font-semibold">{activeGroup.name} · seat by seat</h2>
             <div className="flex flex-wrap gap-1.5 text-sm">
               {chips.map(([id, label, n]) => (
-                <button key={id} type="button" onClick={() => setFilter(id)} className={`rounded-lg px-3 py-1.5 ${filter === id ? "bg-brand font-semibold text-brand-foreground" : "text-muted-foreground hover:bg-muted"}`}>
+                <button key={id} type="button" onClick={() => setFilter(id)} className={`tablet:min-h-11 rounded-lg px-3 py-1.5 ${filter === id ? "bg-brand font-semibold text-brand-foreground" : "text-muted-foreground hover:bg-muted"}`}>
                   {label}{id === "close" || id === "changed" || id === "all" ? "" : ` ${n}`}
                 </button>
               ))}
