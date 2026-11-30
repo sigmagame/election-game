@@ -112,7 +112,7 @@ export function CampaignBoard({
         ))}
       </div>
 
-      <div className="mt-5 grid gap-4 lg:h-[780px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-[calc(100dvh-13rem)] tablet:min-h-[380px] tablet:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-5 grid gap-4 lg:h-[780px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-auto tablet:min-h-0 tablet:grid-rows-none tablet:items-start tablet:grid-cols-[minmax(0,1fr)_minmax(300px,32%)]">
         <CampaignMap
           kind="lok-sabha"
           title="Who leads where"
@@ -271,7 +271,7 @@ export function CampaignBoard({
                 {eligibleActionStates.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </label>
-            <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
+            <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1 tablet:max-h-[340px]">
             <ul className="space-y-2">
               {CAMPAIGN_ACTIONS.map((a) => (
                 <li key={a.id} className="flex items-center gap-3 rounded-lg border border-border bg-background p-2.5">

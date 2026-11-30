@@ -285,3 +285,6 @@ aside.bg-card {
 /* Tablet: every select and text-like field is at least 44px tall for touch */
 [data-device="tablet"] select,
 [data-device="tablet"] input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
+
+/* Tablet: scale the whole layout down (everything sized in rem) so a 10.1" screen shows the desktop design in a compact form. */
+html[data-device="tablet"] { font-size: 14px; }

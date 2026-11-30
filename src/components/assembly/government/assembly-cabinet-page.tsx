@@ -406,7 +406,7 @@ export default function AssemblyCabinetPage() {
               ))}
             </div>
           )}
-          <div className="mt-3">
+          <div className="mt-3 tablet:grid tablet:grid-cols-2 tablet:gap-x-6">
             {posts.length === 0 && <p className="py-6 text-sm text-muted-foreground">No posts to show here{filter ? ` for ${nm(filter)}` : ""}.</p>}
             {posts.map((post) => {
               const current = holderOf.get(post.id) ?? "";

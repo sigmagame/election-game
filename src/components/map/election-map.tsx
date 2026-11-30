@@ -141,7 +141,7 @@ export function ElectionMap({
   ) : null;
 
   return (
-    <div className={`relative rounded-xl border border-border bg-card p-4 ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden tablet:min-h-0" : ""}`}>
+    <div className={`relative rounded-xl border border-border bg-card p-4 ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden tablet:min-h-[540px]" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-heading text-base font-semibold">{title}</h2>
@@ -159,7 +159,7 @@ export function ElectionMap({
           <p className="grid min-h-[260px] place-items-center text-sm text-muted-foreground">Loading map…</p>
         ) : zoomable ? (
           <>
-            <div className="relative min-h-[420px] flex-1 overflow-auto rounded-lg border border-border bg-muted/30 tablet:min-h-[300px]" style={{ touchAction: "pan-x pan-y" }} onTouchStart={(e) => { pinch.current = e.touches.length === 2 ? pinchDistance(e) : null; }} onTouchMove={onPinch} onTouchEnd={() => { pinch.current = null; }}>
+            <div className="relative min-h-[420px] flex-1 overflow-auto rounded-lg border border-border bg-muted/30 tablet:min-h-[400px]" style={{ touchAction: "pan-x pan-y" }} onTouchStart={(e) => { pinch.current = e.touches.length === 2 ? pinchDistance(e) : null; }} onTouchMove={onPinch} onTouchEnd={() => { pinch.current = null; }}>
               <div className="absolute left-0 top-0" style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}>
                 {svg}
               </div>

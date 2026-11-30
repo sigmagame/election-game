@@ -87,7 +87,7 @@ export function CampaignFinal({
         {Array.from({ length: 12 }, (_, i) => <div key={i} className="h-1.5 flex-1 rounded-full bg-success" />)}
       </div>
 
-      <div className="mt-5 grid gap-4 lg:h-[780px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-[calc(100dvh-13rem)] tablet:min-h-[380px] tablet:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-5 grid gap-4 lg:h-[780px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-auto tablet:min-h-0 tablet:grid-rows-none tablet:items-start tablet:grid-cols-[minmax(0,1fr)_minmax(300px,32%)]">
         <CampaignMap
           kind="lok-sabha"
           title="Constituency map"

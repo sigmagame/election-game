@@ -3,6 +3,7 @@
 import { ArrowRight, Flag, Users, Handshake } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { DeviceToggle } from "@/components/game-shell/device-toggle";
 import { ThemeToggle } from "@/components/game-shell/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { findSavedGame, type SavedGame } from "@/lib/saved-game";
@@ -55,6 +56,7 @@ export default function HomePage() {
               <a href="#announce" className="rounded-full px-4 py-2 text-muted-foreground hover:bg-muted hover:text-foreground">About</a>
             </nav>
             <div className="flex items-center gap-3">
+              <DeviceToggle />
               <ThemeToggle />
               <Button asChild className="bg-brand text-brand-foreground hover:bg-brand/90">
                 <Link href="/elections/setup">Start new game</Link>
