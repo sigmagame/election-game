@@ -28,7 +28,7 @@ export function getAssemblyMajority(game: Pick<AssemblyGameSave, "totalConstitue
   return majorityMark(game.totalConstituencies);
 }
 
-export function createAssemblyCampaign(game: AssemblyGameSave, random: () => number = Math.random): LokSabhaCampaignSave {
+export function createAssemblyCampaign(game: AssemblyGameSave, random?: () => number): LokSabhaCampaignSave {
   return createLokSabhaCampaignSave(toCampaignGame(game), random, ASSEMBLY_PROFILE);
 }
 

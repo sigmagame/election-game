@@ -1,3 +1,4 @@
+import { seededRandom, stableSeed } from "./seeded-random";
 import { getEligiblePartyIdsForState, getPartyStrength } from "@/engine/lok-sabha-game-engine";
 import { getPoliticalRelationship } from "@/engine/alliance-engine";
 import type { CampaignGame, CampaignProfile } from "@/types/campaign-profile";
@@ -29,7 +30,7 @@ function roundSupport(value: number): number {
 
 export function initializeConstituencySupport(
   game: CampaignGame,
-  random: () => number = Math.random,
+  random: () => number = seededRandom(stableSeed(`${game.gameId}:support-start`)),
   profile: CampaignProfile = LOK_SABHA_PROFILE,
 ): ConstituencyPartySupport[] {
   const support: ConstituencyPartySupport[] = [];
@@ -189,26 +190,6 @@ const AI_PRIORITY_WEIGHTS = {
   alliance: 0.03,
   events: 0.02,
 } as const;
-
-function stableSeed(value: string): number {
-  let hash = 2166136261;
-  for (let i = 0; i < value.length; i += 1) {
-    hash ^= value.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
-function seededRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state += 0x6D2B79F5;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return (((value ^ (value >>> 14)) >>> 0) / 4294967296);
-  };
-}
 
 function allGamePartyIds(game: CampaignGame): string[] {
   return [...new Set(Object.values(game.statePartyParticipation ?? {}).flat())].sort();
@@ -450,7 +431,7 @@ function assignAiRegionTargets(
   });
 }
 
-export function createLokSabhaCampaignSave(game: CampaignGame, random: () => number = Math.random, profile: CampaignProfile = LOK_SABHA_PROFILE): LokSabhaCampaignSave {
+export function createLokSabhaCampaignSave(game: CampaignGame, random: () => number = seededRandom(stableSeed(`${game.gameId}:campaign-start`)), profile: CampaignProfile = LOK_SABHA_PROFILE): LokSabhaCampaignSave {
   if (profile.requiredSeats !== null && game.constituencies.length !== profile.requiredSeats) throw new Error(`Expected ${profile.requiredSeats} ${profile.label} constituencies, but found ${game.constituencies.length}. Check the constituency dataset before starting the campaign.`);
   if (game.allocatedConstituencies !== game.totalConstituencies) throw new Error(`Seat allocation is not complete (${game.allocatedConstituencies}/${game.totalConstituencies}). Complete ${profile.label} seat allocation before starting the campaign.`);
   const constituencySupport = initializeConstituencySupport(game, random, profile);
@@ -520,7 +501,7 @@ export function queuePlayerCampaignAction(
   const region = regionId === undefined ? undefined : game.regions?.[state]?.find((item) => item.id === regionId);
   if (regionId !== undefined && !region) throw new Error(`Unknown campaign region: ${regionId}.`);
   const record: CampaignActionRecord = {
-    id: `player-${campaign.currentWeek}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: `player-${campaign.currentWeek}-${campaign.playerActions.length + 1}-${stableSeed(`${campaign.gameId}:${campaign.currentWeek}:${campaign.playerActions.length}`).toString(36)}`,
     week: campaign.currentWeek,
     partyId: game.playerPartyId,
     actionType,
@@ -1016,7 +997,7 @@ export function completeCampaignWeek(campaign: LokSabhaCampaignSave, game: Campa
   const week = campaign.currentWeek;
   if (week < 1 || week > profile.weeks || campaign.completedWeeks.includes(week)) throw new Error("This campaign week has already been completed or is invalid.");
   const aiPlan = buildAiCampaignActions(campaign, game, profile);
-  const generatedEvent = generateWeeklyCampaignEvent(campaign, game, Math.random, profile);
+  const generatedEvent = generateWeeklyCampaignEvent(campaign, game, seededRandom(stableSeed(`${campaign.gameId}:event:${week}`)), profile);
   const allEvents = [...(campaign.activeEvents ?? []).filter((event) => week < event.week + event.durationWeeks), ...(generatedEvent ? [generatedEvent] : [])];
   const eventHistory = generatedEvent ? [...(campaign.eventHistory ?? []), { eventDefinitionId: generatedEvent.eventDefinitionId, week, eventId: generatedEvent.id }] : (campaign.eventHistory ?? []);
   const campaignWithAi = { ...campaign, aiActions: aiPlan.aiActions, aiPersonalities: aiPlan.personalities, aiLearningAdjustments: aiPlan.learning, activeEvents: allEvents, eventHistory, eventGenerationByWeek: [...(campaign.eventGenerationByWeek ?? []), week] };

@@ -1,3 +1,4 @@
+import { rand, seededRandom, stableSeed } from "./seeded-random";
 import type { AssemblySeatAllocation } from "@/engine/assembly-seat-allocation-engine";
 import {
   getAllocatedConstituencies,
@@ -162,7 +163,7 @@ export function buildAssemblyField(args: {
   /** The field shown during seat allocation, so that the game matches the preview. */
   field?: AssemblyField;
 }) {
-  const { setup, constituencies, random = Math.random } = args;
+  const { setup, constituencies, random = rand } = args;
   const state = setup.state;
   const { allianceType, alliance } = allianceFromSetup(setup);
   const field = args.field ?? generateAssemblyField(setup, constituencies.length);
@@ -235,16 +236,17 @@ export function createAssemblyGame(args: {
   if (allocated.length !== validation.totalSeats) {
     throw new Error("The allocation does not resolve to every constituency in the selected state.");
   }
+  const gameId = `ASSEMBLY-${args.stateData.stateId}-${Date.now()}`;
   const field = buildAssemblyField({
     setup: { ...args.setup, state: args.stateData.state },
     constituencies: allocated,
-    random: args.random,
+    random: args.random ?? seededRandom(stableSeed(`${gameId}:field`)),
     field: args.field,
   });
   const timestamp = new Date().toISOString();
   return {
     schemaVersion: 2,
-    gameId: `ASSEMBLY-${args.stateData.stateId}-${Date.now()}`,
+    gameId,
     electionType: "ASSEMBLY",
     createdAt: timestamp,
     updatedAt: timestamp,

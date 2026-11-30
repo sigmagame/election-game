@@ -1,3 +1,4 @@
+import { rand, runSeeded } from "./seeded-random";
 import { lokSabhaConstituencies, getAssemblySegmentsForParliamentaryConstituency } from "@/data/constituency-data";
 import type {
   LokSabhaGameAlliance,
@@ -108,7 +109,7 @@ type GlobalAiAllianceDecisions = ReadonlyMap<string, GlobalAiAllianceDecision>;
 function createGlobalAiAllianceDecisions(partyIds: string[]): Map<string, GlobalAiAllianceDecision> {
   const decisions = new Map<string, GlobalAiAllianceDecision>();
   for (const partyId of [...new Set(partyIds)]) {
-    const roll = Math.random();
+    const roll = rand();
     decisions.set(partyId, roll < 1 / 3 ? "JOIN_EXISTING" : roll < 2 / 3 ? "FORM_NEW" : "INDEPENDENT");
   }
   return decisions;
@@ -184,10 +185,10 @@ function selectMutualConditionalPartners(
       // AI parties independently select (or decline) each conditional partner.
       const partyASelected = partyA === playerPartyId
         ? playerSelectedPartnerIds.has(partyB)
-        : Math.random() < 0.5;
+        : rand() < 0.5;
       const partyBSelected = partyB === playerPartyId
         ? playerSelectedPartnerIds.has(partyA)
-        : Math.random() < 0.5;
+        : rand() < 0.5;
       if (partyASelected && partyBSelected) mutual.add(canonicalPairKey(partyA, partyB));
     }
   }
@@ -349,7 +350,7 @@ function resolveGlobalJoinMemberships(
       if (compatible) targets.push(targetId);
     }
     if (!targets.length) continue;
-    const targetId = targets[Math.floor(Math.random() * targets.length)];
+    const targetId = targets[Math.floor(rand() * targets.length)];
     memberships.get(targetId)!.push(partyId);
     assigned.add(partyId);
   }
@@ -697,7 +698,7 @@ function buildStateAllianceGroups(
     else if (decision === "FORM_NEW") formNew.push(partyId);
     else if (decision === "INDEPENDENT") independent.push(partyId);
     else {
-      const roll = Math.random();
+      const roll = rand();
       if (roll < 1 / 3) joinExisting.push(partyId);
       else if (roll < 2 / 3) formNew.push(partyId);
       else independent.push(partyId);
@@ -737,7 +738,7 @@ function buildStateAllianceGroups(
       independent.push(partyId);
       continue;
     }
-    const target = possibleTargets[Math.floor(Math.random() * possibleTargets.length)];
+    const target = possibleTargets[Math.floor(rand() * possibleTargets.length)];
     const bucket = allianceBuckets.get(target.id) ?? [...target.members];
     if (canJoinGroup(partyId, bucket, state, mutuallySelectedConditionalPairs)) {
       bucket.push(partyId);
@@ -931,11 +932,12 @@ export function createLokSabhaGame(input: CreateLokSabhaGameInput): LokSabhaGame
     parentAssemblySegments: getAssemblySegmentsForParliamentaryConstituency(pc.state, pc.name).map((ac) => ac.id),
     allocations: [] as SeatContestantAllocation[], allocatedPartyId: null, allocationStatus: "UNALLOCATED" as const,
   }));
-  const { statePartyParticipation, stateAllianceGroups, playerSeatShares, optedOutPartyIds } = buildElectionField(input, alliance, constituencies);
+  const gameId = `lok-sabha-${Date.now()}`;
+  const { statePartyParticipation, stateAllianceGroups, playerSeatShares, optedOutPartyIds } = runSeeded(`${gameId}:field`, () => buildElectionField(input, alliance, constituencies));
 
   const now = new Date().toISOString();
   return {
-    schemaVersion: 2, gameId: `lok-sabha-${Date.now()}`, electionType: "LOK_SABHA", createdAt: now, updatedAt: now,
+    schemaVersion: 2, gameId, electionType: "LOK_SABHA", createdAt: now, updatedAt: now,
     electionYear: 2024, playerPartyId: input.playerPartyId, alliance,
     constituencies, statePartyParticipation, stateAllianceGroups, playerSeatShares, seatShareResults: {}, optedOutPartyIds,
     totalConstituencies: constituencies.length,
@@ -1041,7 +1043,7 @@ export function getPlayerSeatShareStatus(game: LokSabhaGameSave, state: string):
 
 function shuffled<T>(items: T[]): T[] {
   const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [result[i], result[j]] = [result[j], result[i]]; }
+  for (let i = result.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [result[i], result[j]] = [result[j], result[i]]; }
   return result;
 }
 
@@ -1060,6 +1062,11 @@ export function getSeatSharePreview(game: LokSabhaGameSave, state: string): Arra
 }
 
 export function randomlyAllocateSeats(game: LokSabhaGameSave): LokSabhaGameSave {
+  // Repeatable for a saved game, but every press of the button gives a new shuffle (updatedAt moves on).
+  return runSeeded(`${game.gameId}:seats:${game.updatedAt}`, () => allocateSeatsRandomly(game));
+}
+
+function allocateSeatsRandomly(game: LokSabhaGameSave): LokSabhaGameSave {
   const seatShareResults: Record<string, Record<string, StateSeatSharePlan>> = {};
   const allocationsByConstituency = new Map<string, SeatContestantAllocation[]>();
   game.constituencies.forEach((seat) => allocationsByConstituency.set(seat.constituencyId, []));

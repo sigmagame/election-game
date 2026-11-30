@@ -1,3 +1,4 @@
+import { seededRandom, stableSeed } from "./seeded-random";
 import type { CampaignEventCategory, CampaignEventPriority, CampaignEventScope, CampaignEventSentiment, CampaignEventRecord, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
 import type { CampaignElectionType, CampaignGame, CampaignProfile } from "@/types/campaign-profile";
 import { LOK_SABHA_PROFILE } from "@/types/campaign-profile";
@@ -87,7 +88,7 @@ function contextualPartyEffects(electionType:CampaignElectionType, state:string,
   return result;
 }
 
-export function generateWeeklyCampaignEvent(campaign:LokSabhaCampaignSave,game:CampaignGame,random:()=>number=Math.random,profile:CampaignProfile=LOK_SABHA_PROFILE):CampaignEventRecord|null{
+export function generateWeeklyCampaignEvent(campaign:LokSabhaCampaignSave,game:CampaignGame,random:()=>number=seededRandom(stableSeed(`${game.gameId}:event-default:${campaign.currentWeek}`)),profile:CampaignProfile=LOK_SABHA_PROFILE):CampaignEventRecord|null{
   const week=campaign.currentWeek;
   if((campaign.eventGenerationByWeek??[]).includes(week)) return campaign.activeEvents.find(e=>e.week===week)??null;
   if(random()>=0.4) return null;
