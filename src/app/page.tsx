@@ -49,11 +49,11 @@ export default function HomePage() {
                 <span className="block text-xs text-muted-foreground">Simulator</span>
               </span>
             </Link>
-            <nav className="flex flex-wrap gap-1 text-sm font-medium tablet:max-[1100px]:hidden" aria-label="Page sections">
+            <nav className="flex flex-wrap gap-1 text-sm font-medium tablet:max-[1100px]:text-[13px]" aria-label="Page sections">
               <Link href="/" className="rounded-full bg-primary px-4 py-2 text-primary-foreground">Home</Link>
-              <a href="#how" className="rounded-full px-4 py-2 tablet:px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">How to play</a>
-              <a href="#features" className="rounded-full px-4 py-2 tablet:px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">Features</a>
-              <a href="#announce" className="rounded-full px-4 py-2 tablet:px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">About</a>
+              <a href="#how" className="rounded-full px-4 py-2 tablet:px-2.5 tablet:max-[1100px]:px-2 text-muted-foreground hover:bg-muted hover:text-foreground">How to play</a>
+              <a href="#features" className="rounded-full px-4 py-2 tablet:px-2.5 tablet:max-[1100px]:px-2 text-muted-foreground hover:bg-muted hover:text-foreground">Features</a>
+              <a href="#announce" className="rounded-full px-4 py-2 tablet:px-2.5 tablet:max-[1100px]:px-2 text-muted-foreground hover:bg-muted hover:text-foreground">About</a>
             </nav>
             <div className="flex items-center gap-3 tablet:gap-2">
               <DeviceToggle />
