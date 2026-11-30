@@ -70,6 +70,10 @@ export function ElectionMap({
   const lastPointer = useRef<string>("mouse");
   const pinch = useRef<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  // Tablet: state maps sit in a fixed 1000x676 frame with a lot of empty space, so the frame is
+  // cropped to the shapes that are really drawn and the map fills its card.
+  const shapes = useRef<SVGGElement>(null);
+  const [crop, setCrop] = useState<[number, number, number, number] | null>(null);
   const zoom = ZOOM_STEPS[zoomIndex];
 
   useEffect(() => {
@@ -123,13 +127,25 @@ export function ElectionMap({
     if (r) setHover({ id, x: e.clientX - r.left, y: e.clientY - r.top });
   }
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- measures the drawn shapes once the map has loaded
+    setCrop(null);
+    if (!data || document.documentElement.dataset.device !== "tablet" || !shapes.current) return;
+    const b = shapes.current.getBBox();
+    if (b.width <= 0 || b.height <= 0) return;
+    if ((b.width * b.height) / (data.viewBox[0] * data.viewBox[1]) > 0.7) return;
+    const pad = Math.max(b.width, b.height) * 0.04;
+    setCrop([b.x - pad, b.y - pad, b.width + pad * 2, b.height + pad * 2]);
+  }, [data]);
+
   const svg = data ? (
     <svg
-      viewBox={`0 0 ${data.viewBox[0]} ${data.viewBox[1]}`}
+      viewBox={crop ? crop.join(" ") : `0 0 ${data.viewBox[0]} ${data.viewBox[1]}`}
       role="img"
       aria-label={title}
-      className={zoomable ? "block h-full w-full" : "mx-auto block h-auto max-h-[620px] w-full tablet:max-h-[calc(100dvh-16rem)]"}
+      className={zoomable ? "block h-full w-full" : "mx-auto block h-auto max-h-[620px] w-full tablet:max-h-[calc(100svh-16rem)]"}
     >
+      <g ref={shapes}>
       {Object.entries(data.items).map(([id, it]) => (
         <g key={id} onPointerDown={(e) => { lastPointer.current = e.pointerType; }} onMouseMove={(e) => move(e, id)} onMouseEnter={(e) => move(e, id)} onClick={() => tap(id)} className={onSelect ? "cursor-pointer" : undefined}>
           <path d={it.d} fill={fill(id)} stroke="var(--background)" strokeWidth={0.6} strokeLinejoin="round" style={{ transition: "fill 0.4s" }} />
@@ -137,6 +153,7 @@ export function ElectionMap({
           {it.tiny ? <circle cx={it.c[0]} cy={it.c[1]} r={10} fill="transparent" className="hidden tablet:inline" /> : null}
         </g>
       ))}
+      </g>
     </svg>
   ) : null;
 
