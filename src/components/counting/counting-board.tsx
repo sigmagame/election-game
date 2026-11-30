@@ -87,6 +87,8 @@ export function CountingBoard(props: CountingBoardProps) {
   const [seatId, setSeatId] = useState<string | null>(null);
   const [filter, setFilter] = useState<SeatFilter>("all");
   const [query, setQuery] = useState("");
+  // Round-by-round detail opens in place of the seat list (via the → button), not below it.
+  const [detailOpen, setDetailOpen] = useState(false);
   const finished = clock >= last;
   // When counting ends, Pause and Skip to end fade out first, then the results button takes their place.
   const [resultsShown, setResultsShown] = useState(clock >= last);
@@ -479,6 +481,15 @@ export function CountingBoard(props: CountingBoardProps) {
 
       {selected ? (
         <section className="rounded-xl border border-border bg-card p-4">
+          {detailOpen ? (
+            <div>
+              <button type="button" onClick={() => setDetailOpen(false)} className="inline-flex min-h-9 tablet:min-h-11 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
+                <span aria-hidden="true">←</span> Back to {activeGroup.name} seats
+              </button>
+              <RoundByRound count={selected} view={selectedView} clock={clock} />
+            </div>
+          ) : (
+          <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-heading text-base font-semibold">{activeGroup.name} · seat by seat</h2>
             <div className="flex flex-wrap gap-1.5 text-sm">
@@ -506,7 +517,7 @@ export function CountingBoard(props: CountingBoardProps) {
               <thead className="sticky top-0 bg-card">
                 <tr className="border-b border-border text-xs text-muted-foreground">
                   <th className="py-2 pr-2 font-medium">Constituency</th><th className="py-2 pr-2 font-medium">Round</th><th className="py-2 pr-2 font-medium">Status</th>
-                  <th className="py-2 pr-2 font-medium">Leading / won</th><th className="py-2 pr-2 font-medium">Trailing</th><th className="py-2 text-right font-medium">Lead now</th>
+                  <th className="py-2 pr-2 font-medium">Leading / won</th><th className="py-2 pr-2 font-medium">Trailing</th><th className="py-2 text-right font-medium">Lead now</th><th className="w-14 py-2"><span className="sr-only">Round by round</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -516,7 +527,7 @@ export function CountingBoard(props: CountingBoardProps) {
                   const left = c.rounds - (v?.round ?? 0);
                   return (
                     <tr key={c.id} onClick={() => setSeatId(c.id)} className={`cursor-pointer border-b border-border/60 ${c.id === selected.id ? "bg-brand/5" : "hover:bg-muted/50"}`}>
-                      <td className="py-2.5 pr-2 font-semibold">{c.name}{c.id === selected.id ? <span className="ml-2 text-xs font-normal text-brand">open below</span> : null}</td>
+                      <td className="py-2.5 pr-2 font-semibold">{c.name}</td>
                       <td className="py-2.5 pr-2 tabular-nums">{v ? `${v.round} / ${c.rounds}` : `0 / ${c.rounds}`}</td>
                       <td className="py-2.5 pr-2">
                         {!v ? <span className="text-xs text-muted-foreground">Waiting</span> : v.won ? (
@@ -526,14 +537,18 @@ export function CountingBoard(props: CountingBoardProps) {
                       <td className="py-2.5 pr-2">{v ? <span className={`${columns.find((u) => u.id === unitFor(c.state, v.leaderId).id)?.isPlayer ? "font-semibold text-brand" : ""}`}>{v.leaderId} · {fmt(v.leaderVotes)}</span> : "—"}</td>
                       <td className="py-2.5 pr-2 text-muted-foreground">{v && v.runnerId ? `${v.runnerId} · ${fmt(v.runnerVotes)}` : "—"}</td>
                       <td className={`py-2.5 text-right tabular-nums ${close && v && !v.done ? "font-semibold text-brand" : ""}`}>{v ? `+${fmt(v.lead)}${v.done ? " final" : close ? " · close" : ""}` : "—"}</td>
+                      <td className="py-1.5 pl-2 text-right">
+                        <button type="button" aria-label={`Round by round for ${c.name}`} title="Round by round" onClick={(e) => { e.stopPropagation(); setSeatId(c.id); setDetailOpen(true); }} className="inline-grid size-9 tablet:size-11 place-items-center rounded-lg border border-border text-base font-semibold hover:bg-muted">→</button>
+                      </td>
                     </tr>
                   );
                 })}
-                {shownSeats.length === 0 ? <tr><td colSpan={6} className="py-6 text-center text-sm text-muted-foreground">No seats match this filter yet.</td></tr> : null}
+                {shownSeats.length === 0 ? <tr><td colSpan={7} className="py-6 text-center text-sm text-muted-foreground">No seats match this filter yet.</td></tr> : null}
               </tbody>
             </table>
           </div>
-          <RoundByRound count={selected} view={selectedView} clock={clock} />
+          </>
+          )}
         </section>
       ) : null}
 
