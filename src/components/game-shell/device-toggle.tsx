@@ -52,7 +52,7 @@ export function DeviceToggle() {
 
   return (
     <div className="flex items-center gap-1.5">
-      <span className="min-w-[5.6rem] text-right text-xs font-semibold text-foreground" aria-live="polite">
+      <span className="min-w-[5.2rem] text-right text-xs font-semibold text-foreground" aria-live="polite">
         {device === "tablet" ? "Tablet mode" : "Desktop mode"}
       </span>
       <label className="relative inline-block h-[2em] w-[3.5em] cursor-pointer text-[11px] tablet:my-1.5">
@@ -70,7 +70,7 @@ export function DeviceToggle() {
         <button
           type="button"
           onClick={() => apply(detectDevice(), false)}
-          className="rounded-md px-1.5 text-xs font-medium text-brand underline underline-offset-4 tablet:min-h-11"
+          className="rounded-md px-1 text-[11px] font-medium text-brand underline underline-offset-4 tablet:min-h-11"
         >
           Auto
         </button>

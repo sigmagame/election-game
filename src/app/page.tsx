@@ -38,9 +38,9 @@ export default function HomePage() {
   return (
     <main className="min-h-screen text-foreground">
       <header className="sticky top-0 z-40 pt-3">
-        <div className="mx-auto max-w-[1200px] px-6">
+        <div className="mx-auto max-w-[1200px] px-6 tablet:px-4">
         <div className="glass-nav-clear overflow-hidden rounded-2xl">
-          <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3 tablet:flex-nowrap tablet:gap-2 sm:px-5">
             <Link href="/" className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element -- small static brand icon */}
               <img src="/brand-icon.svg" alt="" width={36} height={36} className="size-9 rounded-[10px]" />
@@ -49,13 +49,13 @@ export default function HomePage() {
                 <span className="block text-xs text-muted-foreground">Simulator</span>
               </span>
             </Link>
-            <nav className="flex flex-wrap gap-1 text-sm font-medium" aria-label="Page sections">
+            <nav className="flex flex-wrap gap-1 text-sm font-medium tablet:max-[1100px]:hidden" aria-label="Page sections">
               <Link href="/" className="rounded-full bg-primary px-4 py-2 text-primary-foreground">Home</Link>
-              <a href="#how" className="rounded-full px-4 py-2 text-muted-foreground hover:bg-muted hover:text-foreground">How to play</a>
-              <a href="#features" className="rounded-full px-4 py-2 text-muted-foreground hover:bg-muted hover:text-foreground">Features</a>
-              <a href="#announce" className="rounded-full px-4 py-2 text-muted-foreground hover:bg-muted hover:text-foreground">About</a>
+              <a href="#how" className="rounded-full px-4 py-2 tablet:px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">How to play</a>
+              <a href="#features" className="rounded-full px-4 py-2 tablet:px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">Features</a>
+              <a href="#announce" className="rounded-full px-4 py-2 tablet:px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">About</a>
             </nav>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 tablet:gap-2">
               <DeviceToggle />
               <ThemeToggle />
               <Button asChild className="bg-brand text-brand-foreground hover:bg-brand/90">

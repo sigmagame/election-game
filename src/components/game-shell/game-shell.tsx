@@ -27,7 +27,7 @@ export function GameShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 pt-3 tablet:pt-1 tablet:[@media(max-height:700px)]:static">
         <div className="mx-auto max-w-[1280px] px-6 tablet:px-4">
         <div className="glass-nav overflow-hidden rounded-2xl">
-          <div className="flex flex-wrap items-center gap-3 px-4 py-3 tablet:py-2 sm:px-5">
+          <div className="flex flex-wrap items-center gap-3 px-4 py-3 tablet:flex-nowrap tablet:py-2 sm:px-5">
             <div className="flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element -- small static brand icon */}
               <img src="/brand-icon.svg" alt="" width={36} height={36} className="size-9 rounded-[10px]" />
@@ -39,7 +39,7 @@ export function GameShell({ children }: { children: React.ReactNode }) {
                 </span>
               </div>
             </div>
-            <div className="ml-auto flex flex-wrap items-center gap-3 text-sm">
+            <div className="ml-auto flex flex-wrap items-center gap-3 text-sm tablet:flex-nowrap tablet:gap-2">
               <span className="flex items-center gap-1.5 text-success">
                 <span aria-hidden="true" className="size-2 rounded-full bg-success" /> Autosaved
               </span>

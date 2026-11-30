@@ -30,7 +30,7 @@ export function ThemeToggle() {
 
   return (
     <div className="flex items-center gap-1.5">
-      <span className="min-w-[4.6rem] text-right text-xs font-semibold text-foreground" aria-live="polite">
+      <span className="min-w-[4.3rem] text-right text-xs font-semibold text-foreground" aria-live="polite">
         {dark ? "Dark mode" : "Light mode"}
       </span>
       <label className="relative inline-block h-[2em] w-[3.5em] cursor-pointer text-[11px] tablet:my-1.5">
