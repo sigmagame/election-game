@@ -109,7 +109,7 @@ export default function AssemblyCampaignPage() {
   const finished = Boolean(campaign?.finalReport && campaign.status !== "IN_PROGRESS");
 
   return (
-    <main className="mx-auto max-w-[1280px] px-6 py-8">
+    <main className="mx-auto max-w-[1280px] px-6 py-8 tablet:px-4 tablet:py-3">
       <section>
         {!campaign && (
           <>

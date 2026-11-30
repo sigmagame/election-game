@@ -71,7 +71,7 @@ export default function HomePage() {
       </header>
 
       <section className="border-b border-border bg-muted/40">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-6 py-16">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-12 px-6 py-16 tablet:gap-8 tablet:py-10">
           <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-5">
             <span className="text-sm font-semibold text-brand">Democracy, strategy, governance</span>
             <h1 className="font-heading text-5xl font-bold leading-[1.08]">
@@ -122,7 +122,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="announce" className="mx-auto max-w-[1200px] px-6 pb-6 pt-16">
+      <section id="announce" className="mx-auto max-w-[1200px] px-6 pb-6 pt-16 tablet:pt-10">
         <h2 className="font-heading text-3xl font-semibold">The election is announced</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">Every game begins the way real elections do: with a notification from the election commission.</p>
         <video
@@ -151,7 +151,7 @@ export default function HomePage() {
       <section id="how" className="mx-auto max-w-[1200px] px-6 pb-16 pt-12">
         <h2 className="font-heading text-3xl font-semibold">Your road to government</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">Seven stages, each opening when the one before is finished. Progress is saved as you go.</p>
-        <div className="mt-8 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
+        <div className="mt-8 grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))] tablet:[grid-template-columns:repeat(7,minmax(0,1fr))] tablet:gap-2">
           {STEPS.map((s, i) => (
             <div key={s.name} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
               <span className="grid size-[30px] place-items-center rounded-full bg-[#1b2a6b] text-sm font-semibold text-white">{i + 1}</span>

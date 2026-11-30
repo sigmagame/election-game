@@ -106,7 +106,7 @@ export default function LokSabhaCampaignPage() {
     finally { setStarting(false); }
   }
   if (!game) return <p className="p-8 text-muted-foreground">Loading Lok Sabha game…</p>;
-  return <main className="mx-auto max-w-[1280px] px-6 py-8">
+  return <main className="mx-auto max-w-[1280px] px-6 py-8 tablet:px-4 tablet:py-3">
     <section>
       <CampaignHeader
         title="Lok Sabha campaign"

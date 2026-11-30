@@ -124,7 +124,7 @@ export function LokSabhaSeatStep() {
 
         <section className="mt-7">
           <div className="mb-4 flex items-end justify-between gap-3"><div><h2 className="text-xl font-bold">1. Your party&apos;s foothold states</h2><p className="mt-1 text-sm text-muted-foreground">Only states where your selected party is eligible are shown here.</p></div><span className="text-sm text-muted-foreground">{playerStates.length} regions</span></div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 tablet:grid-cols-4">
             {playerStates.map((state) => {
               const seatCount = game.constituencies.filter((seat) => seat.state === state).length;
               const status = getPlayerSeatShareStatus(game, state);
@@ -146,7 +146,7 @@ export function LokSabhaSeatStep() {
               <div className="rounded-lg bg-background px-4 py-3"><p className="text-xs text-muted-foreground">Seat sharing total</p><p className="text-xl font-bold tabular-nums">{shareStatus?.assigned ?? 0} / {activeStateSeats.length}</p></div>
             </div>
 
-            <div className="mt-6 space-y-5">
+            <div className="mt-6 space-y-5 tablet:grid tablet:grid-cols-2 tablet:gap-4 tablet:space-y-0">
               {playerGroup.memberPartyIds.map((partyId) => {
                 const party = parties.find((item) => item.id === partyId);
                 const strength = getPartyStrength(partyId, activeState);
@@ -158,7 +158,7 @@ export function LokSabhaSeatStep() {
                 const maxForParty = Math.max(0, activeStateSeats.length - seatsUsedByOthers);
                 return <div key={partyId} className="rounded-xl border border-border bg-background p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-semibold">{party?.name ?? partyId}</h3><p className="text-xs text-muted-foreground">{partyId} · {strength === null ? "Strength fallback (not specified in KT file)" : `${Math.round(strength * 100)}% regional strength`}</p></div><div className="text-right"><span className="text-2xl font-bold tabular-nums">{value}</span><span className="ml-1 text-sm text-muted-foreground">seats</span></div></div>
-                  <input type="range" min={0} max={maxForParty} step={1} value={Math.min(value, maxForParty)} onChange={(event) => changeShare(activeState, partyId, Number(event.target.value))} className="mt-4 w-full accent-[var(--brand)]" aria-label={`${partyId} seat share in ${activeState}`} />
+                  <div className="mt-4 flex items-center gap-2"><button type="button" aria-label={`Fewer seats for ${partyId}`} className="hidden size-11 shrink-0 place-items-center rounded-xl border border-border bg-muted text-xl tablet:grid" onClick={() => changeShare(activeState, partyId, Math.max(0, Math.min(value, maxForParty) - 1))}>−</button><input type="range" min={0} max={maxForParty} step={1} value={Math.min(value, maxForParty)} onChange={(event) => changeShare(activeState, partyId, Number(event.target.value))} className="w-full accent-[var(--brand)]" aria-label={`${partyId} seat share in ${activeState}`} /><button type="button" aria-label={`More seats for ${partyId}`} className="hidden size-11 shrink-0 place-items-center rounded-xl border border-border bg-muted text-xl tablet:grid" onClick={() => changeShare(activeState, partyId, Math.min(maxForParty, Math.min(value, maxForParty) + 1))}>+</button></div>
                   <div className="mt-1 flex justify-between text-[11px] text-muted-foreground"><span>0 seats</span><span>{maxForParty} available seats</span></div>
                 </div>;
               })}
@@ -175,7 +175,7 @@ export function LokSabhaSeatStep() {
           <section className="mt-7 rounded-2xl border border-border bg-card p-5">
             <div className="flex items-center gap-2"><Users className="text-brand" size={19}/><h2 className="text-lg font-bold">AI seat-sharing preview — {activeState}</h2></div>
             <p className="mt-1 text-sm text-muted-foreground">Other alliances independently share all constituencies among their eligible members, weighted by regional strength.</p>
-            <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3 tablet:grid-cols-3">
               {previews.filter((item) => !item.group.isPlayerAlliance).map(({ group, shares, isFallback }) => (
                 <article key={group.id} className="rounded-lg border border-border bg-background p-4"><h3 className="font-semibold">{group.name}</h3><p className="mt-1 text-xs text-muted-foreground">{group.type === "INDEPENDENT" ? "Independent" : "AI-formed / configured alliance"}{isFallback ? " · includes fallback strength" : ""}</p><div className="mt-3 space-y-2">{Object.entries(shares).map(([partyId, count]) => <div key={partyId} className="flex justify-between gap-2 text-sm"><span>{partyId}</span><b className="tabular-nums">{count} seats</b></div>)}</div></article>
               ))}

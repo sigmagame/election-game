@@ -296,7 +296,7 @@ export default function AssemblyResultsPage() {
           </Button>
         </div>
 
-        <section className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4 tablet:grid-cols-4">
           <Metric
             label="Constituencies declared"
             value={`${data.seats.length} / ${game.totalConstituencies}`}
@@ -324,7 +324,7 @@ export default function AssemblyResultsPage() {
             <button
               key={item}
               onClick={() => setTab(item)}
-              className={`whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-semibold ${tab === item ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+              className={`whitespace-nowrap rounded-lg px-4 py-2.5 text-sm tablet:min-h-11 font-semibold ${tab === item ? "bg-brand text-brand-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
               {item}
             </button>
@@ -535,7 +535,7 @@ export default function AssemblyResultsPage() {
 
         {tab === "Voter Turnout" && (
           <div className="mt-6 space-y-5">
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 tablet:grid-cols-4">
               <Metric
                 label="Overall turnout"
                 value={pct(data.turnout)}

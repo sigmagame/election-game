@@ -76,7 +76,7 @@ export default function AssemblyVotingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setAll is only used to seed the map once
   }, [router]);
 
-  const wrap = "mx-auto max-w-[1280px] px-6 py-8";
+  const wrap = "mx-auto max-w-[1280px] px-6 py-8 tablet:px-4 tablet:py-3";
   if (!ready || !game) {
     return <main className={wrap}><p className="text-sm text-muted-foreground">Loading voting session…</p></main>;
   }
@@ -153,7 +153,7 @@ export default function AssemblyVotingPage() {
       />
       {error && <Notice tone="error">{error}</Notice>}
       <PhaseStrip phases={cards} />
-      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr] tablet:grid-cols-[1.4fr_1fr]">
         <ElectionMap
           kind="assembly"
           state={game.state}

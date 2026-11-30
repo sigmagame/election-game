@@ -64,6 +64,11 @@ export function ElectionMap({
   const [failed, setFailed] = useState(false);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
   const [zoomIndex, setZoomIndex] = useState(0);
+  // Touch screens have no hover: the first tap on a seat opens a details bar under the map,
+  // a second tap on the same seat selects it (when the page allows selecting).
+  const [tapped, setTapped] = useState<string | null>(null);
+  const lastPointer = useRef<string>("mouse");
+  const pinch = useRef<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const zoom = ZOOM_STEPS[zoomIndex];
 
@@ -80,7 +85,40 @@ export function ElectionMap({
     };
   }, [kind, state]);
 
+  function pinchDistance(e: React.TouchEvent) {
+    return Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+  }
+  function onPinch(e: React.TouchEvent) {
+    if (e.touches.length !== 2) return;
+    const d = pinchDistance(e);
+    if (pinch.current === null) {
+      pinch.current = d;
+      return;
+    }
+    if (d > pinch.current * 1.25) {
+      setZoomIndex((i) => Math.min(ZOOM_STEPS.length - 1, i + 1));
+      pinch.current = d;
+    } else if (d < pinch.current * 0.8) {
+      setZoomIndex((i) => Math.max(0, i - 1));
+      pinch.current = d;
+    }
+  }
+  const tabletTouch = () => lastPointer.current === "touch" && document.documentElement.dataset.device === "tablet";
+  function tap(id: string) {
+    if (!tabletTouch()) {
+      onSelect?.(id);
+      return;
+    }
+    if (tapped === id) {
+      setTapped(null);
+      onSelect?.(id);
+    } else {
+      setTapped(id);
+    }
+  }
+
   function move(e: React.MouseEvent, id: string) {
+    if (tabletTouch()) return;
     const r = box.current?.getBoundingClientRect();
     if (r) setHover({ id, x: e.clientX - r.left, y: e.clientY - r.top });
   }
@@ -90,19 +128,20 @@ export function ElectionMap({
       viewBox={`0 0 ${data.viewBox[0]} ${data.viewBox[1]}`}
       role="img"
       aria-label={title}
-      className={zoomable ? "block h-full w-full" : "mx-auto block h-auto max-h-[620px] w-full"}
+      className={zoomable ? "block h-full w-full" : "mx-auto block h-auto max-h-[620px] w-full tablet:max-h-[calc(100dvh-16rem)]"}
     >
       {Object.entries(data.items).map(([id, it]) => (
-        <g key={id} onMouseMove={(e) => move(e, id)} onMouseEnter={(e) => move(e, id)} onClick={onSelect ? () => onSelect(id) : undefined} className={onSelect ? "cursor-pointer" : undefined}>
+        <g key={id} onPointerDown={(e) => { lastPointer.current = e.pointerType; }} onMouseMove={(e) => move(e, id)} onMouseEnter={(e) => move(e, id)} onClick={() => tap(id)} className={onSelect ? "cursor-pointer" : undefined}>
           <path d={it.d} fill={fill(id)} stroke="var(--background)" strokeWidth={0.6} strokeLinejoin="round" style={{ transition: "fill 0.4s" }} />
           {it.tiny ? <circle cx={it.c[0]} cy={it.c[1]} r={5} fill={fill(id)} stroke="var(--background)" strokeWidth={0.8} /> : null}
+          {it.tiny ? <circle cx={it.c[0]} cy={it.c[1]} r={10} fill="transparent" className="hidden tablet:inline" /> : null}
         </g>
       ))}
     </svg>
   ) : null;
 
   return (
-    <div className={`relative rounded-xl border border-border bg-card p-4 ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden" : ""}`}>
+    <div className={`relative rounded-xl border border-border bg-card p-4 ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden tablet:min-h-0" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-heading text-base font-semibold">{title}</h2>
@@ -120,7 +159,7 @@ export function ElectionMap({
           <p className="grid min-h-[260px] place-items-center text-sm text-muted-foreground">Loading map…</p>
         ) : zoomable ? (
           <>
-            <div className="relative min-h-[420px] flex-1 overflow-auto rounded-lg border border-border bg-muted/30">
+            <div className="relative min-h-[420px] flex-1 overflow-auto rounded-lg border border-border bg-muted/30 tablet:min-h-[300px]" style={{ touchAction: "pan-x pan-y" }} onTouchStart={(e) => { pinch.current = e.touches.length === 2 ? pinchDistance(e) : null; }} onTouchMove={onPinch} onTouchEnd={() => { pinch.current = null; }}>
               <div className="absolute left-0 top-0" style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}>
                 {svg}
               </div>
@@ -135,7 +174,7 @@ export function ElectionMap({
                   <Minus className="size-[18px]" />
                 </button>
               </div>
-              <button type="button" onClick={() => setZoomIndex(0)} className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-muted">
+              <button type="button" onClick={() => setZoomIndex(0)} className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-semibold hover:bg-muted tablet:min-h-11 tablet:px-4">
                 Reset view
               </button>
             </div>
@@ -152,6 +191,17 @@ export function ElectionMap({
           </div>
         ) : null}
       </div>
+      {tapped ? (
+        <div className="mt-3 hidden items-center gap-3 rounded-xl border-2 border-brand bg-card px-3 py-2 text-sm tablet:flex" role="status">
+          <p className="min-w-0 flex-1 whitespace-pre-line text-xs">{label(tapped)}</p>
+          {onSelect ? (
+            <button type="button" onClick={() => { const id = tapped; setTapped(null); onSelect(id); }} className="min-h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-brand-foreground">
+              Open
+            </button>
+          ) : null}
+          <button type="button" aria-label="Close details" onClick={() => setTapped(null)} className="grid size-11 place-items-center rounded-xl border border-border">✕</button>
+        </div>
+      ) : null}
       {legend?.length ? (
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           {legend.map((l) => (

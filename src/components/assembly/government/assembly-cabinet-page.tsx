@@ -319,7 +319,7 @@ export default function AssemblyCabinetPage() {
             aria-label="Party for Deputy Chief Minister"
             value={dcmPick}
             onChange={(event) => setDcmPick(event.target.value)}
-            className="w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm"
+            className="w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm tablet:min-h-11"
           >
             <option value="">Choose a party…</option>
             {cabinet.parties.map((party) => <option key={party.partyId} value={party.partyId}>{nm(party.partyId)}{party.partyId === game.playerPartyId ? " (you)" : ""}</option>)}
@@ -339,7 +339,7 @@ export default function AssemblyCabinetPage() {
         </p>
       </header>
 
-      <section aria-label="Parties in government" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <section aria-label="Parties in government" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 tablet:grid-cols-5">
         {cabinet.parties.map((party) => {
           const pts = used[party.partyId] ?? 0;
           const ministers = ministersHeld[party.partyId] ?? 0;
@@ -434,7 +434,7 @@ export default function AssemblyCabinetPage() {
                       </select>
                     </span>
                     {post.kind === "DEPUTY" && (
-                      <button type="button" role="switch" aria-checked={Boolean(current)} onClick={() => toggleDeputy(post)} className="inline-flex min-w-[76px] items-center gap-2 text-xs text-muted-foreground">
+                      <button type="button" role="switch" aria-checked={Boolean(current)} onClick={() => toggleDeputy(post)} className="inline-flex min-w-[76px] items-center gap-2 text-xs text-muted-foreground tablet:min-h-11 tablet:px-2">
                         <span className={`relative inline-block h-5 w-9 rounded-full ${current ? "bg-success" : "bg-muted"}`}>
                           <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-all ${current ? "left-[18px]" : "left-0.5"}`} />
                         </span>
@@ -495,7 +495,7 @@ export default function AssemblyCabinetPage() {
                 value={cabinet.deputyChiefMinisterPartyId ?? ""}
                 disabled={negotiatedDcm}
                 onChange={(event) => answerDcm(event.target.value || null)}
-                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground disabled:opacity-60"
+                className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm tablet:min-h-11 text-foreground disabled:opacity-60"
               >
                 <option value="">No Deputy Chief Minister</option>
                 {cabinet.parties.map((party) => <option key={party.partyId} value={party.partyId}>{nm(party.partyId)} · {party.seats} seats</option>)}

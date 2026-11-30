@@ -127,7 +127,7 @@ export function AssemblyCampaignBoard({
         ))}
       </div>
 
-      <div className="mt-5 grid gap-4 lg:h-[780px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)]">
+      <div className="mt-5 grid gap-4 lg:h-[780px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-[calc(100dvh-13rem)] tablet:min-h-[380px] tablet:grid-cols-[minmax(0,1fr)_340px]">
         <CampaignMap
           kind="assembly"
           state={game.state}

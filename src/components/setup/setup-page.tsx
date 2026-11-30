@@ -289,7 +289,7 @@ export function SetupPage() {
   }
 
   return (
-    <main className="mx-auto max-w-[1280px] px-6 py-8">
+    <main className="mx-auto max-w-[1280px] px-6 py-8 tablet:px-4 tablet:py-4">
       <Dialog
         open={guardOpen && (running?.length ?? 0) > 0}
         onOpenChange={(open) => {
@@ -351,7 +351,7 @@ export function SetupPage() {
         </DialogContent>
       </Dialog>
       {/* Stepper */}
-      <ol className="mb-8 flex flex-wrap items-center gap-3" aria-label="Setup steps">
+      <ol className="mb-8 flex flex-wrap items-center gap-3 tablet:mb-4" aria-label="Setup steps">
         {STEPS.map((label, i) => {
           const n = i + 1;
           const reachable = n === 1 || (n === 2 && step1Done) || (n === 3 && step1Done && party !== "");
@@ -362,7 +362,7 @@ export function SetupPage() {
                 type="button"
                 disabled={!reachable || seatsReady}
                 onClick={() => goStep(n)}
-                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed ${
+                className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition tablet:min-h-11 disabled:cursor-not-allowed ${
                   step === n ? "border-brand bg-brand/10 text-foreground" : "border-border text-muted-foreground"
                 }`}
               >
@@ -396,7 +396,7 @@ export function SetupPage() {
             <h1 className="font-heading text-2xl font-semibold">Step 1 · Choose the election</h1>
             <p className="mt-1 text-muted-foreground">Pick the election you want to contest. You can change this only before the campaign starts.</p>
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2 tablet:gap-3">
             <ElectionCard
               selected={kind === "lok-sabha"}
               onSelect={() => chooseKind("lok-sabha")}
@@ -431,7 +431,7 @@ export function SetupPage() {
                   setAlliance("");
                   setOthers([]);
                 }}
-                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
+                className="mt-1 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand tablet:py-3"
               >
                 <option value="">Choose a state / UT</option>
                 {STATES.map((item) => (
@@ -471,21 +471,21 @@ export function SetupPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search party…"
-                className="w-full rounded-lg border border-border bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand"
+                className="w-full rounded-lg border border-border bg-background py-2.5 pl-9 pr-3 text-sm outline-none focus:border-brand tablet:py-3"
               />
             </div>
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as "strength" | "name")}
-              className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm"
+              className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm tablet:py-3"
               aria-label="Sort parties"
             >
               <option value="strength">Sort: Strength</option>
               <option value="name">Sort: Name</option>
             </select>
           </div>
-          <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr] tablet:grid-cols-[2.2fr_1fr]">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 tablet:grid-cols-3">
               {available.map((id) => {
                 const strength = strengthOf(id, kind === "assembly" ? state : "");
                 return (
@@ -514,7 +514,7 @@ export function SetupPage() {
             </div>
             <PartyDetails party={party} kind={kind ?? "lok-sabha"} state={state} />
           </div>
-          <div className="flex justify-between">
+          <div className="flex justify-between tablet:sticky tablet:bottom-2 tablet:z-30 tablet:rounded-2xl tablet:border tablet:border-border tablet:bg-card tablet:p-2 tablet:backdrop-blur">
             <Button variant="outline" size="lg" onClick={() => setStep(1)}>
               <ArrowLeft /> Back
             </Button>
@@ -589,7 +589,7 @@ export function SetupPage() {
                           {lockedName ? ` · fixed, because ${partyName(party)} leads it` : ""}
                         </p>
                         {!lockedName ? (
-                          <button type="button" onClick={() => setNameChoice("own")} className="mt-1.5 text-xs font-medium text-brand underline underline-offset-4">Use a different name</button>
+                          <button type="button" onClick={() => setNameChoice("own")} className="mt-1.5 text-xs font-medium text-brand underline underline-offset-4 tablet:min-h-11 tablet:text-sm">Use a different name</button>
                         ) : null}
                       </div>
                     ) : (
@@ -597,7 +597,7 @@ export function SetupPage() {
                         {partnerBloc ? (
                           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm">
                             <span className="text-muted-foreground">{nameChoice === null ? `You invited ${partnerBloc === "N.D.A" ? "BJP" : "INC"}.` : "Using your own name."}</span>
-                            <button type="button" onClick={() => setNameChoice("bloc")} className="font-medium text-brand underline underline-offset-4">Use {partnerBloc} as the name</button>
+                            <button type="button" onClick={() => setNameChoice("bloc")} className="font-medium text-brand underline underline-offset-4 tablet:min-h-11 tablet:text-sm">Use {partnerBloc} as the name</button>
                           </div>
                         ) : null}
                         <input
@@ -609,7 +609,7 @@ export function SetupPage() {
                             if (partnerBloc) setNameChoice("own");
                           }}
                           placeholder="Enter your alliance name"
-                          className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand"
+                          className="w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-brand tablet:py-3"
                         />
                       </>
                     )}
@@ -623,7 +623,7 @@ export function SetupPage() {
                           <span className="size-4 rounded-full" style={{ background: customColor }} /> Choose a new colour
                         </button>
                         {colorMode === "custom" && (
-                          <input type="color" aria-label="Alliance colour" value={customColor} onChange={(e) => setCustomColor(e.target.value)} className="h-9 w-12 cursor-pointer rounded border border-border bg-background p-1" />
+                          <input type="color" aria-label="Alliance colour" value={customColor} onChange={(e) => setCustomColor(e.target.value)} className="h-9 w-12 cursor-pointer rounded border tablet:h-11 tablet:w-14 border-border bg-background p-1" />
                         )}
                       </div>
                       <p className="mt-1.5 text-xs text-muted-foreground">Used for your alliance on seat bars and maps.</p>
@@ -633,7 +633,7 @@ export function SetupPage() {
                         <span className="font-medium">Invite partner parties</span>
                         <span className="text-muted-foreground">{others.length} selected</span>
                       </div>
-                      <div className="grid max-h-72 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+                      <div className="grid max-h-72 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 tablet:max-h-none tablet:grid-cols-3">
                         {partnerPool.map((id) => {
                           const picked = others.includes(id);
                           const withMe = pairCompatibility(party, id, kind ?? "lok-sabha", state);
@@ -646,7 +646,7 @@ export function SetupPage() {
                               disabled={blocked}
                               onClick={() => togglePartner(id)}
                               title={blocked ? (!withMe.allowed ? withMe.warning : "Rival of an already selected partner") : withMe.warning}
-                              className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${picked ? "border-brand bg-brand/10" : "border-border hover:border-brand/60"}`}
+                              className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition tablet:min-h-11 disabled:cursor-not-allowed disabled:opacity-40 ${picked ? "border-brand bg-brand/10" : "border-border hover:border-brand/60"}`}
                             >
                               <span className="truncate">{partyName(id)}</span>
                               {picked ? <Check className="size-4 text-brand" /> : null}

@@ -127,7 +127,7 @@ export function SpeedControl({ speed, onChange }: { speed: Speed; onChange: (s: 
           type="button"
           aria-pressed={speed === s.id}
           onClick={() => onChange(s.id)}
-          className={`px-3 py-1.5 font-medium transition ${speed === s.id ? "bg-brand text-brand-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}
+          className={`px-3 py-1.5 font-medium transition tablet:min-h-11 tablet:px-4 ${speed === s.id ? "bg-brand text-brand-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`}
         >
           {s.label}
         </button>

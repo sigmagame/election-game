@@ -77,7 +77,7 @@ export function ExitPollDrawer({ poll, states, onClose }: { poll: ExitPoll; stat
 
   return (
     <div className="absolute inset-0 z-20 flex justify-end bg-black/40" onClick={onClose}>
-      <aside className="flex h-full w-full max-w-[600px] flex-col overflow-hidden border-l border-border bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <aside className="flex h-full w-full max-w-[600px] tablet:max-w-[90%] flex-col overflow-hidden border-l border-border bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 border-b border-border p-4">
           <div>
             <h3 className="font-heading text-lg font-bold">Exit poll</h3>

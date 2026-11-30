@@ -5,6 +5,10 @@
 
 @custom-variant dark (&:is(.dark *));
 /* Device layouts: <html data-device="desktop|tablet"> is set before first paint (see layout.tsx). */
+/* 10.1" tablets are 960 to 1280 px wide: the "lg" breakpoint starts at 960px so two-column layouts also apply there. */
+@theme {
+  --breakpoint-lg: 60rem;
+}
 @custom-variant tablet (:is([data-device="tablet"] &));
 @custom-variant desktop (:is([data-device="desktop"] &));
 
@@ -272,3 +276,12 @@ aside.bg-card {
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.5)) saturate(180%);
   backdrop-filter: blur(calc(var(--glass-blur) * 1.5)) saturate(180%);
 }
+
+/* Tablet: bigger, easier-to-drag range sliders */
+[data-device="tablet"] input[type="range"] { height: 28px; }
+[data-device="tablet"] input[type="range"]::-webkit-slider-thumb { width: 28px; height: 28px; }
+[data-device="tablet"] input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; }
+
+/* Tablet: every select and text-like field is at least 44px tall for touch */
+[data-device="tablet"] select,
+[data-device="tablet"] input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }

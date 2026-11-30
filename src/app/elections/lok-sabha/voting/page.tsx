@@ -91,7 +91,7 @@ export default function LokSabhaVotingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- completeCurrentPhase is recreated every render; the timer must follow the phase only
   }, [started, voting?.currentPhase, voting?.status, error, game, campaign, revealingPhase, speed]);
 
-  const wrap = "mx-auto max-w-[1280px] px-6 py-8";
+  const wrap = "mx-auto max-w-[1280px] px-6 py-8 tablet:px-4 tablet:py-3";
   const gate = (title: string, text: string, href: string, label: string) => (
     <main className={wrap}><section className="mx-auto max-w-xl rounded-xl border border-border bg-card p-8 text-center">
       <h1 className="font-heading text-xl font-semibold">{title}</h1>
@@ -153,7 +153,7 @@ export default function LokSabhaVotingPage() {
     />
     {error && <Notice tone="error">{error}</Notice>}
     <PhaseStrip phases={cards} />
-    <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+    <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr] tablet:grid-cols-[1.4fr_1fr]">
       <ElectionMap
         kind="lok-sabha"
         title="Polling map"

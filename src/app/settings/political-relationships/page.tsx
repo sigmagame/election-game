@@ -211,7 +211,7 @@ export default function PoliticalRelationshipsPage() {
                 {relationships.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
             </div>
-            <button onClick={resetCurrentScope} className="rounded-lg border border-destructive/40 px-4 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10">
+            <button onClick={resetCurrentScope} className="tablet:min-h-11 rounded-lg border border-destructive/40 px-4 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10">
               {scope === "national" ? "Reset national relationships" : `Reset ${selectedState} overrides`}
             </button>
           </div>

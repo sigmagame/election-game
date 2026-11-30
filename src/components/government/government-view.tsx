@@ -52,7 +52,7 @@ export function GovernmentView({
           <span className="inline-flex items-center gap-2 rounded-full border border-success/30 bg-success/10 px-3 py-1.5 text-xs font-semibold text-success">
             <CheckCircle2 className="size-4" /> Government formed
           </span>
-          <span className="rounded-full border border-border bg-muted px-3 py-1.5 text-sm text-foreground/80">
+          <span className="rounded-full border border-border bg-muted px-3 py-1.5 text-sm tablet:min-h-11 text-foreground/80">
             {blocSeats} of {totalSeats} seats · majority {majority}
           </span>
         </div>
@@ -88,7 +88,7 @@ export function GovernmentView({
         <p className="mt-1 text-right text-xs text-muted-foreground">Black line: majority mark ({majority})</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {sorted.map((p) => (
-            <li key={p.partyId} className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${p.partyId === highlightPartyId ? "border-brand bg-brand/10" : "border-border bg-background"}`}>
+            <li key={p.partyId} className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm tablet:min-h-11 ${p.partyId === highlightPartyId ? "border-brand bg-brand/10" : "border-border bg-background"}`}>
               <PartyMark id={p.partyId} size={20} />
               <span className="font-medium">{p.name}</span>
               <span className="tabular-nums text-muted-foreground">{p.seats}</span>
@@ -111,17 +111,17 @@ export function GovernmentView({
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by party">
-          <button onClick={() => setFilter("ALL")} className={`rounded-full border px-3 py-1.5 text-sm font-medium ${filter === "ALL" ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card hover:bg-muted"}`}>
+          <button onClick={() => setFilter("ALL")} className={`rounded-full border px-3 py-1.5 text-sm tablet:min-h-11 font-medium ${filter === "ALL" ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card hover:bg-muted"}`}>
             All · {ministries.length}
           </button>
           {sorted.filter((p) => counts[p.partyId]).map((p) => (
-            <button key={p.partyId} onClick={() => setFilter(filter === p.partyId ? "ALL" : p.partyId)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium ${filter === p.partyId ? "border-brand bg-brand/10" : "border-border bg-card hover:bg-muted"}`}>
+            <button key={p.partyId} onClick={() => setFilter(filter === p.partyId ? "ALL" : p.partyId)} className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm tablet:min-h-11 font-medium ${filter === p.partyId ? "border-brand bg-brand/10" : "border-border bg-card hover:bg-muted"}`}>
               <PartyMark id={p.partyId} size={16} /> {p.name} · {counts[p.partyId]}
             </button>
           ))}
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 tablet:grid-cols-3">
           {visible.map((m) => (
             <article key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card p-4" style={{ borderLeft: `4px solid ${partyColor(m.partyId)}` }}>
               <div className="min-w-0 flex-1">

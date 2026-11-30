@@ -323,6 +323,8 @@ export function AssemblySeatStep() {
                           <label htmlFor={`share-${region.id}-${id}`} className="text-sm font-semibold">{partyName(id)}</label>
                           <span className="text-lg font-bold tabular-nums">{shares[region.id]?.[id] ?? 0} <span className="text-xs font-normal text-muted-foreground">seats</span></span>
                         </div>
+                        <div className="flex items-center gap-2">
+                          <button type="button" aria-label={`Fewer seats for ${partyName(id)}`} disabled={setup.partyIds.length === 1} className="hidden size-11 shrink-0 place-items-center rounded-xl border border-border bg-muted text-xl tablet:grid" onClick={() => updateShare(region.id, id, Math.max(0, (shares[region.id]?.[id] ?? 0) - 1))}>−</button>
                         <input
                           id={`share-${region.id}-${id}`}
                           type="range"
@@ -335,6 +337,8 @@ export function AssemblySeatStep() {
                           className="h-2 w-full cursor-pointer accent-[var(--brand)]"
                           aria-label={`${partyName(id)} seat quota in ${region.name}`}
                         />
+                          <button type="button" aria-label={`More seats for ${partyName(id)}`} disabled={setup.partyIds.length === 1} className="hidden size-11 shrink-0 place-items-center rounded-xl border border-border bg-muted text-xl tablet:grid" onClick={() => updateShare(region.id, id, Math.min(total, (shares[region.id]?.[id] ?? 0) + 1))}>+</button>
+                        </div>
                         <div className="mt-1 flex justify-between text-xs text-muted-foreground"><span>0 seats</span><span>{total} available seats</span></div>
                       </div>
                     ))}
@@ -343,7 +347,7 @@ export function AssemblySeatStep() {
               );
             })}
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">{stateData.regions.map((r) => {
+          <div className="mt-4 flex flex-wrap gap-2 tablet:[&>button]:min-h-11">{stateData.regions.map((r) => {
             const sum = setup.partyIds.reduce((n,id) => n + (shares[r.id]?.[id] ?? 0),0);
             const good = sum === r.constituencyIds.length;
             return <button key={r.id} onClick={() => setActiveRegion(r.id)} className={`rounded-lg border px-3 py-2 text-sm ${activeRegion===r.id ? "border-brand bg-brand/10" : "border-border"}`}>{r.name} · {sum}/{r.constituencyIds.length} {good ? "✓" : "!"}</button>;
@@ -354,7 +358,7 @@ export function AssemblySeatStep() {
           <section className="mt-7 rounded-2xl border border-border bg-card p-5">
             <h2 className="text-lg font-bold">Other alliances in {currentRegion.name}</h2>
             <p className="mt-1 text-sm text-muted-foreground">Every other alliance contests all {currentRegion.constituencyIds.length} seats of this region and shares them among its parties by regional strength. Pick a region above to see its split; the state total is shown beside each party.</p>
-            <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3 tablet:grid-cols-3">
               {aiPlans.map(({ group, regions: planRegions, stateShares, isFallback }) => {
                 const here = planRegions.find((r) => r.regionId === currentRegion.id);
                 return (
@@ -392,12 +396,12 @@ export function AssemblySeatStep() {
               onClick={() => setActiveParty(id)}
               disabled={disabled}
               title={disabled ? `${partyName(id)} has no seats allocated in ${currentRegion?.name ?? "this region"}` : undefined}
-              className={`rounded-lg px-4 py-2 text-sm transition ${disabled ? "cursor-not-allowed bg-muted text-muted-foreground/60 opacity-50" : activeParty===id ? "bg-brand text-brand-foreground font-semibold" : "bg-muted hover:bg-accent"}`}
+              className={`rounded-lg px-4 py-2 text-sm transition tablet:min-h-11 ${disabled ? "cursor-not-allowed bg-muted text-muted-foreground/60 opacity-50" : activeParty===id ? "bg-brand text-brand-foreground font-semibold" : "bg-muted hover:bg-accent"}`}
             >
               {partyName(id)} · {selectedCount} / {quota}
             </button>;
           })}</div>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{regionSeats.map((seat) => {
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 tablet:max-h-[55vh] tablet:grid-cols-4 tablet:overflow-y-auto">{regionSeats.map((seat) => {
             const owner = currentSelection?.selections.find((s) => s.constituencyIds.includes(seat.id))?.partyId;
             const selected = selectedForParty.includes(seat.id);
             return <button key={seat.id} onClick={() => toggleSeat(seat.id)} disabled={partyQuota === 0 || Boolean(owner && owner!==activeParty) || (!selected && selectedForParty.length>=partyQuota)} className={`rounded-lg border p-3 text-left text-sm ${selected ? "border-brand bg-brand/10" : owner ? "border-border/50 bg-background opacity-50" : "border-border bg-background hover:border-brand/50"}`}><span className="block font-semibold">{seat.name}</span><span className="text-xs text-muted-foreground">{selected ? "Selected for this party" : owner ? `Allocated to ${partyName(owner)}` : "Available"}</span></button>;

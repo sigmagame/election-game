@@ -65,7 +65,7 @@ export function ResultsMaps({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:h-[720px] lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1fr)]">
+      <div className="mt-4 grid gap-4 lg:h-[720px] lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1fr)] tablet:h-[calc(100dvh-14rem)] tablet:min-h-[380px] tablet:grid-cols-[minmax(0,1fr)_280px]">
         <ElectionMap kind={kind} state={state} title="Winner by seat" fill={fill} label={label} zoomable fillHeight />
         <aside className="flex min-h-[320px] min-w-0 flex-col rounded-xl border border-border bg-card p-4 lg:min-h-0">
           <h3 className="shrink-0 text-sm font-semibold">Legend · seats won</h3>
