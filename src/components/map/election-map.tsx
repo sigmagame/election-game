@@ -43,6 +43,7 @@ export function ElectionMap({
   overlay,
   footer,
   belowHeader,
+  tall = false,
 }: {
   kind: "lok-sabha" | "assembly";
   state?: string;
@@ -59,6 +60,8 @@ export function ElectionMap({
   footer?: ReactNode;
   /** A row drawn between the header and the map (e.g. state chips). */
   belowHeader?: ReactNode;
+  /** Tablet only: a taller map box (used on the voting and counting pages). */
+  tall?: boolean;
 }) {
   const [data, setData] = useState<MapData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -143,13 +146,13 @@ export function ElectionMap({
       viewBox={crop ? crop.join(" ") : `0 0 ${data.viewBox[0]} ${data.viewBox[1]}`}
       role="img"
       aria-label={title}
-      className={zoomable ? "block h-full w-full" : "mx-auto block h-auto max-h-[620px] w-full tablet:max-h-[calc(100svh-16rem)]"}
+      className={zoomable ? "block h-full w-full" : tall ? "mx-auto block h-auto max-h-[620px] w-full tablet:h-full tablet:max-h-none tablet:min-h-0 tablet:flex-1" : "mx-auto block h-auto max-h-[620px] w-full tablet:max-h-[calc(100svh-16rem)]"}
     >
       <g ref={shapes}>
       {Object.entries(data.items).map(([id, it]) => (
         <g key={id} onPointerDown={(e) => { lastPointer.current = e.pointerType; }} onMouseMove={(e) => move(e, id)} onMouseEnter={(e) => move(e, id)} onClick={() => tap(id)} className={onSelect ? "cursor-pointer" : undefined}>
-          <path d={it.d} fill={fill(id)} stroke="var(--background)" strokeWidth={0.6} strokeLinejoin="round" style={{ transition: "fill 0.4s" }} />
-          {it.tiny ? <circle cx={it.c[0]} cy={it.c[1]} r={5} fill={fill(id)} stroke="var(--background)" strokeWidth={0.8} /> : null}
+          <path d={it.d} fill={fill(id)} stroke="var(--map-stroke)" strokeWidth={0.6} strokeLinejoin="round" style={{ strokeWidth: "var(--map-stroke-width)", transition: "fill 0.4s" }} />
+          {it.tiny ? <circle cx={it.c[0]} cy={it.c[1]} r={5} fill={fill(id)} stroke="var(--map-stroke)" strokeWidth={0.8} /> : null}
           {it.tiny ? <circle cx={it.c[0]} cy={it.c[1]} r={10} fill="transparent" className="hidden tablet:inline" /> : null}
         </g>
       ))}
@@ -158,7 +161,7 @@ export function ElectionMap({
   ) : null;
 
   return (
-    <div className={`relative rounded-xl border border-border bg-card p-4 ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden tablet:min-h-[540px]" : ""}`}>
+    <div className={`relative rounded-xl border border-border bg-card p-4 ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden tablet:min-h-[540px]" : tall ? "tablet:flex tablet:min-h-[760px] tablet:flex-col" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-heading text-base font-semibold">{title}</h2>
@@ -167,7 +170,7 @@ export function ElectionMap({
         {toolbar}
       </div>
       {belowHeader ? <div className="mt-3">{belowHeader}</div> : null}
-      <div ref={box} className={`relative mt-3 ${fillHeight ? "flex min-h-0 flex-1 flex-col" : ""}`} onMouseLeave={() => setHover(null)}>
+      <div ref={box} className={`relative mt-3 ${fillHeight ? "flex min-h-0 flex-1 flex-col" : tall ? "tablet:flex tablet:min-h-0 tablet:flex-1 tablet:flex-col" : ""}`} onMouseLeave={() => setHover(null)}>
         {failed ? (
           <p className="grid min-h-[260px] place-items-center text-center text-sm text-muted-foreground">
             The map for {state ?? "this election"} has not been added yet.

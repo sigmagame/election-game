@@ -171,7 +171,7 @@ export function AssemblyCampaignBoard({
         />
 
         <div className="flex min-h-0 min-w-0 flex-col gap-4">
-          <div className="flex min-h-0 flex-1 flex-col gap-4">
+          <div className="flex min-h-0 flex-1 flex-col gap-4 lg:overflow-y-auto">
             <section className="shrink-0 rounded-xl border border-border bg-card p-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 font-heading text-base font-semibold"><Newspaper className="size-4 text-brand" /> News alerts</h3>
@@ -211,7 +211,7 @@ export function AssemblyCampaignBoard({
               )}
             </section>
 
-            <section className="flex min-h-[280px] min-w-0 flex-1 flex-col rounded-xl border border-border bg-card p-4">
+            <section className="flex min-h-[280px] min-w-0 flex-1 flex-col rounded-xl border border-border bg-card p-4 lg:h-[340px] lg:flex-none tablet:h-[300px] tablet:min-h-0">
               <div className="flex shrink-0 items-center justify-between gap-2">
                 <h3 className="font-heading text-base font-semibold">Your campaign actions</h3>
                 <span className="text-xs text-muted-foreground">{campaign.actionsRemaining} left</span>
@@ -221,7 +221,7 @@ export function AssemblyCampaignBoard({
                   {regions.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.constituencyIds.length} seats)</option>)}
                 </select>
               </label>
-              <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1 tablet:max-h-[340px]">
+              <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
                 <ul className="space-y-2">
                   {CAMPAIGN_ACTIONS.map((a) => (
                     <li key={a.id} className="flex items-center gap-3 rounded-lg border border-border bg-background p-2.5">

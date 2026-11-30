@@ -158,6 +158,7 @@ export default function AssemblyVotingPage() {
           kind="assembly"
           state={game.state}
           title="Polling map"
+          tall
           fill={(id) => (revealed.has(id) ? "var(--success)" : regionOf.get(id) === pollingIndex ? "var(--brand)" : "var(--muted)")}
           label={(id) => {
             const t = turnoutById.get(id);

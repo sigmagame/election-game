@@ -288,3 +288,7 @@ aside.bg-card {
 
 /* Tablet: scale the whole layout down (everything sized in rem) so a 10.1" screen shows the desktop design in a compact form. */
 html[data-device="tablet"] { font-size: 14px; }
+
+/* Map outlines: black in light mode so the map shows on a light card, background-coloured in dark mode. */
+:root { --map-stroke: #000; --map-stroke-width: 0.9; }
+.dark { --map-stroke: var(--background); --map-stroke-width: 0.6; }

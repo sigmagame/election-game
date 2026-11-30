@@ -157,6 +157,7 @@ export default function LokSabhaVotingPage() {
       <ElectionMap
         kind="lok-sabha"
         title="Polling map"
+        tall
         fill={mapFill}
         label={mapLabel}
         legend={[{ color: "var(--success)", label: "Polled" }, { color: "var(--brand)", label: "Polling now" }, { color: "var(--muted)", label: "Pending" }]}

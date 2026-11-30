@@ -297,7 +297,8 @@ export function CountingBoard(props: CountingBoardProps) {
           kind={kind}
           state={state}
           title="Counting map"
-          subtitle="Click a seat to open it below"
+          tall
+          subtitle="Click a seat to find it in the list"
           fill={mapFill}
           label={(id) => { const i = indexById.get(id); return i === undefined ? id : seatLine(counts[i], views[i]); }}
           onSelect={(id) => { const i = indexById.get(id); if (i === undefined) return; setGroupName(counts[i].group); setSeatId(id); setFilter("all"); }}
