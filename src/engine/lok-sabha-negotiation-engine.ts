@@ -1,5 +1,5 @@
 import type { AssemblyGameSave } from "@/engine/assembly-game-engine";
-import { DEPUTY_CM_POINTS, DEPUTY_COUNT, DEPUTY_POINTS, MINISTER_COUNT, MINISTER_POINTS, TOTAL_POINTS_WITH_DEPUTIES } from "@/engine/assembly-cabinet-engine";
+import { DEPUTY_CM_POINTS, DEPUTY_COUNT, DEPUTY_POINTS, MINISTER_COUNT, MINISTER_POINTS, TOTAL_POINTS_WITH_DEPUTIES, parseStatePosts } from "@/engine/assembly-cabinet-engine";
 import { DEPUTY_PM_POINTS, MINISTRY_POINTS as UNION_POINTS, TOTAL_UNION_POINTS } from "@/engine/lok-sabha-cabinet-engine";
 import type { AssemblyVotingSave } from "@/engine/assembly-voting-engine";
 import type { LokSabhaGameSave, SeatContestantAllocation } from "@/types/lok-sabha-game";
@@ -2011,6 +2011,25 @@ export function submitNegotiationOffer(
     )
   )
     throw new Error(`${bloc.name} has already agreed to this arrangement.`);
+  if (rules.kind === "ASSEMBLY" && arrangement === "JOIN") {
+    // The cabinet has only so many posts: deals already agreed take theirs first.
+    const offered = parseStatePosts(terms);
+    if (offered) {
+      let ministers = offered.ministers;
+      let deputies = offered.deputies;
+      for (const o of save.offers) {
+        const posts = o.status === "ACCEPTED" && o.arrangement === "JOIN" ? parseStatePosts(o.terms) : null;
+        if (posts) {
+          ministers += posts.ministers;
+          deputies += posts.deputies;
+        }
+      }
+      if (ministers > MINISTER_COUNT - 1 || deputies > DEPUTY_COUNT)
+        throw new Error(
+          `Not enough posts left: with the deals already agreed, this would promise ${ministers} Ministers (the cabinet keeps at least one for the Chief Minister's party out of ${MINISTER_COUNT}) and ${deputies} Deputy Ministers (only ${DEPUTY_COUNT} exist).`,
+        );
+    }
+  }
   const created = createNegotiationOffer(save, bloc, arrangement, terms);
   const index = created.offers.length - 1;
   const offer = created.offers[index];

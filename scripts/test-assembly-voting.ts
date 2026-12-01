@@ -31,6 +31,7 @@ import type {
 } from "@/engine/assembly-seat-allocation-engine";
 import {
   ASSEMBLY_MINISTRIES,
+  MINISTER_POSTS,
   TOTAL_MINISTRY_POINTS,
   autoAllocateMinistries,
   buildCabinetParties,
@@ -363,8 +364,8 @@ for (const stateData of states) {
   assert.equal(validateCabinet(full).ok, true, `${game.state}: auto-allocation must be valid`);
   assert.equal(
     new Set(assignments.map((a) => a.ministryId)).size,
-    ASSEMBLY_MINISTRIES.length,
-    `${game.state}: every ministry exactly once`,
+    MINISTER_POSTS.length,
+    `${game.state}: every minister post exactly once`,
   );
   const spent = cabinetPointsUsed(full);
   for (const party of cabinet.parties)

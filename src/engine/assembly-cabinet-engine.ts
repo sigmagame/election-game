@@ -37,6 +37,16 @@ export interface CabinetParty {
   seats: number;
   /** Ministry points this party may hold. Always even; the entitlements of all parties add up to the total. */
   entitlement: number;
+  /**
+   * Posts a negotiated deal promised this party. It gets exactly these Ministers and Deputy Ministers
+   * (the Ministers are its whole entitlement), and no deputy beyond the promised ones.
+   */
+  negotiated?: NegotiatedPosts;
+}
+
+export interface NegotiatedPosts {
+  ministers: number;
+  deputies: number;
 }
 
 export interface CabinetAssignment {
@@ -108,6 +118,47 @@ export function deputyRoom(entitlement: number, totalPoints: number = TOTAL_MINI
   return Math.ceil((DEPUTY_COUNT * entitlement) / totalPoints);
 }
 
+/** Deputy posts a party may hold: exactly the deputies it was promised, else its share of the points. */
+export function partyDeputyRoom(party: CabinetParty, totalPoints: number = TOTAL_MINISTRY_POINTS): number {
+  return party.negotiated ? party.negotiated.deputies : deputyRoom(party.entitlement, totalPoints);
+}
+
+type NegotiationOfferLike = {
+  id: string;
+  status: string;
+  arrangement: string;
+  terms: string;
+  playerAsks?: boolean;
+  targetPartyIds: string[];
+};
+
+/** The Ministers and Deputy Ministers in an offer's terms, or null when it carries no state package. */
+export function parseStatePosts(terms: string): NegotiatedPosts | null {
+  const match = terms.match(/(\d+) Ministers?; (\d+) Deputy Ministers?/i);
+  return match ? { ministers: Number(match[1]), deputies: Number(match[2]) } : null;
+}
+
+/**
+ * The posts each party was promised in accepted JOIN deals, as exact counts. When a party has several
+ * deals, the richest one counts. Deputy Chief Minister is handled separately.
+ */
+export function negotiatedAssemblyTerms(
+  save: { offers: NegotiationOfferLike[] },
+  playerPartyId: string,
+): Record<string, NegotiatedPosts> {
+  const promised: Record<string, NegotiatedPosts> = {};
+  const worth = (posts: NegotiatedPosts) => posts.ministers * MINISTER_POINTS + posts.deputies * DEPUTY_POINTS;
+  for (const offer of save.offers) {
+    if (offer.status !== "ACCEPTED" || offer.arrangement !== "JOIN") continue;
+    const posts = parseStatePosts(offer.terms);
+    if (!posts || (posts.ministers === 0 && posts.deputies === 0)) continue;
+    const recipient =
+      offer.id.startsWith("INCOMING-") || offer.playerAsks ? playerPartyId : (offer.targetPartyIds[0] ?? playerPartyId);
+    if (!promised[recipient] || worth(posts) > worth(promised[recipient])) promised[recipient] = posts;
+  }
+  return promised;
+}
+
 function largestRemainder(total: number, weights: Array<{ partyId: string; seats: number }>) {
   const sum = weights.reduce((n, party) => n + party.seats, 0);
   const shares: Record<string, number> = Object.fromEntries(
@@ -139,22 +190,52 @@ export function buildCabinetParties(
   partySeats: Record<string, number>,
   totalPoints: number = TOTAL_MINISTRY_POINTS,
   withDeputyPoints = false,
+  promised: Record<string, NegotiatedPosts> = {},
 ): CabinetParty[] {
   // Ministers cost 4, so points move in steps of 4 (steps of 2 only if Deputy Ministers were in the pool).
   const step = withDeputyPoints ? DEPUTY_POINTS : MINISTER_POINTS;
   const parties = Object.entries(partySeats)
     .filter(([, seats]) => seats > 0)
-    .map(([partyId, seats]) => ({ partyId, seats, entitlement: 0 }))
+    .map(([partyId, seats]) => ({ partyId, seats, entitlement: 0 }) as CabinetParty)
     .sort((a, b) => b.seats - a.seats || a.partyId.localeCompare(b.partyId));
   if (!parties.length) return [];
-  const units = Math.floor(totalPoints / step);
-  const floor = Math.min(MINISTER_POINTS / step, Math.floor(units / parties.length));
-  const funded = Math.min(parties.length, units);
+
+  // Pass 1: parties with a negotiated deal get exactly the Ministers they were promised. Every other party keeps
+  // at least one Minister's worth of points, so a deal can never take the last posts from an ally.
+  const dealt = parties.filter((party) => (promised[party.partyId]?.ministers ?? 0) > 0);
+  const others = parties.filter((party) => !dealt.includes(party));
+  let spare = Math.floor(totalPoints / step) * step - others.length * MINISTER_POINTS;
+  let reservedPoints = 0;
+  for (const party of dealt) {
+    const wanted = promised[party.partyId].ministers * MINISTER_POINTS;
+    const given = Math.max(MINISTER_POINTS, Math.min(wanted, spare - (dealt.length - dealt.indexOf(party) - 1) * MINISTER_POINTS));
+    party.entitlement = given;
+    party.negotiated = { ministers: given / MINISTER_POINTS, deputies: promised[party.partyId].deputies };
+    spare -= given;
+    reservedPoints += given;
+  }
+  // Parties promised only deputies get them, but their Ministers follow seat share like everyone else.
+  for (const party of others) {
+    const deals = promised[party.partyId];
+    if (deals && deals.deputies > 0) party.negotiated = { ministers: 0, deputies: deals.deputies };
+  }
+
+  // Pass 2: everyone else shares the remaining points by seat share (each guaranteed one Minister).
+  const pool = Math.floor((totalPoints - reservedPoints) / step) * step;
+  const units = Math.floor(pool / step);
+  if (!others.length) {
+    // Every party has a deal: the points the deals left over still have to be spent, by seat share.
+    const shares = largestRemainder(Math.floor(pool / step), dealt);
+    for (const party of dealt) party.entitlement += (shares[party.partyId] ?? 0) * step;
+    return parties;
+  }
+  const floor = Math.min(MINISTER_POINTS / step, Math.floor(units / others.length));
+  const funded = Math.min(others.length, units);
   const base = floor > 0 ? floor : 1;
-  parties.slice(0, floor > 0 ? parties.length : funded).forEach((party) => {
+  others.slice(0, floor > 0 ? others.length : funded).forEach((party) => {
     party.entitlement = base;
   });
-  const holders = parties.filter((party) => party.entitlement > 0);
+  const holders = others.filter((party) => party.entitlement > 0);
   const shares = largestRemainder(units - base * holders.length, holders);
   holders.forEach((party) => {
     party.entitlement = (party.entitlement + (shares[party.partyId] ?? 0)) * step;
@@ -249,6 +330,7 @@ export function createAssemblyCabinet(
   gameId: string,
   outcome: AssemblyGovernmentOutcome,
   negotiatedDeputyCmPartyId: string | null = null,
+  promised: Record<string, NegotiatedPosts> = {},
 ): AssemblyCabinetSave {
   if (!outcome.rulingGroup || !outcome.chiefMinisterPartyId) {
     throw new Error("A cabinet can be formed only by a group that holds a majority.");
@@ -259,7 +341,7 @@ export function createAssemblyCabinet(
     groupName: outcome.rulingGroup.name,
     chiefMinisterPartyId: outcome.chiefMinisterPartyId,
     totalPoints: TOTAL_MINISTRY_POINTS,
-    parties: buildCabinetParties(outcome.rulingGroup.partySeats),
+    parties: buildCabinetParties(outcome.rulingGroup.partySeats, TOTAL_MINISTRY_POINTS, false, promised),
     assignments: [],
     autoAllocated: false,
     confirmed: false,
@@ -270,19 +352,51 @@ export function createAssemblyCabinet(
 }
 
 /**
- * AI governments: each Deputy Minister goes to the party that holds the Minister of its ministry, as far as
- * that party's room allows.
+ * Gives every party the Deputy Ministers a negotiated deal promised it (and only those). Deputies it already
+ * holds count; the rest come from the free posts, those attached to its own ministries first.
+ */
+export function assignPromisedDeputies(
+  parties: CabinetParty[],
+  assignments: CabinetAssignment[],
+): CabinetAssignment[] {
+  const next = [...assignments];
+  for (const party of parties) {
+    const promised = party.negotiated?.deputies ?? 0;
+    let held = next.filter((item) => item.partyId === party.partyId && item.ministryId >= DEPUTY_ID_BASE).length;
+    if (held >= promised) continue;
+    const free = DEPUTY_POSTS.filter((post) => !next.some((item) => item.ministryId === post.id)).sort(
+      (a, b) =>
+        Number(next.some((item) => item.ministryId === b.ministryId && item.partyId === party.partyId)) -
+          Number(next.some((item) => item.ministryId === a.ministryId && item.partyId === party.partyId)) || a.id - b.id,
+    );
+    for (const post of free) {
+      if (held >= promised) break;
+      next.push({ ministryId: post.id, partyId: party.partyId });
+      held += 1;
+    }
+  }
+  return next;
+}
+
+/**
+ * AI governments: promised deputies first, then each Deputy Minister goes to the party that holds the Minister
+ * of its ministry, as far as that party's room allows.
  */
 export function autoAssignDeputies(
   parties: CabinetParty[],
   assignments: CabinetAssignment[],
 ): CabinetAssignment[] {
+  const kept = assignPromisedDeputies(
+    parties,
+    assignments.filter((item) => item.ministryId < DEPUTY_ID_BASE),
+  );
   const held = new Map<string, number>();
-  const kept = assignments.filter((item) => item.ministryId < DEPUTY_ID_BASE);
+  for (const item of kept) if (item.ministryId >= DEPUTY_ID_BASE) held.set(item.partyId, (held.get(item.partyId) ?? 0) + 1);
   for (const deputy of DEPUTY_POSTS) {
+    if (kept.some((item) => item.ministryId === deputy.id)) continue;
     const parent = kept.find((item) => item.ministryId === deputy.ministryId);
     const party = parties.find((item) => item.partyId === parent?.partyId);
-    if (!party || (held.get(party.partyId) ?? 0) >= deputyRoom(party.entitlement)) continue;
+    if (!party || party.negotiated || (held.get(party.partyId) ?? 0) >= partyDeputyRoom(party)) continue;
     held.set(party.partyId, (held.get(party.partyId) ?? 0) + 1);
     kept.push({ ministryId: deputy.id, partyId: party.partyId });
   }
@@ -307,6 +421,8 @@ export interface CabinetValidation {
   overBudgetPartyIds: string[];
   partiesWithoutMinistry: string[];
   overDeputyRoomPartyIds: string[];
+  /** Parties short of the Ministers or Deputy Ministers a negotiated deal promised them. */
+  unmetPromisePartyIds: string[];
 }
 
 export function validateCabinet(save: AssemblyCabinetSave): CabinetValidation {
@@ -324,11 +440,26 @@ export function validateCabinet(save: AssemblyCabinetSave): CabinetValidation {
     .filter((party) => !save.assignments.some((item) => item.partyId === party.partyId && item.ministryId < DEPUTY_ID_BASE))
     .map((party) => party.partyId);
   const overDeputyRoomPartyIds = save.parties
-    .filter((party) => save.assignments.filter((item) => item.partyId === party.partyId && item.ministryId >= DEPUTY_ID_BASE).length > deputyRoom(party.entitlement))
+    .filter((party) => save.assignments.filter((item) => item.partyId === party.partyId && item.ministryId >= DEPUTY_ID_BASE).length > partyDeputyRoom(party))
+    .map((party) => party.partyId);
+  const unmetPromisePartyIds = save.parties
+    .filter((party) => {
+      if (!party.negotiated) return false;
+      const mine = save.assignments.filter((item) => item.partyId === party.partyId);
+      return (
+        mine.filter((item) => item.ministryId < DEPUTY_ID_BASE).length < party.negotiated.ministers ||
+        mine.filter((item) => item.ministryId >= DEPUTY_ID_BASE).length < party.negotiated.deputies
+      );
+    })
     .map((party) => party.partyId);
   return {
     ok:
-      !unassignedMinistryIds.length && !overBudgetPartyIds.length && !partiesWithoutMinistry.length && !overDeputyRoomPartyIds.length,
+      !unassignedMinistryIds.length &&
+      !overBudgetPartyIds.length &&
+      !partiesWithoutMinistry.length &&
+      !overDeputyRoomPartyIds.length &&
+      !unmetPromisePartyIds.length,
+    unmetPromisePartyIds,
     unassignedMinistryIds,
     overBudgetPartyIds,
     partiesWithoutMinistry,

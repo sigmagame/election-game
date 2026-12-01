@@ -748,10 +748,10 @@ test("outside support never merges or renames anything", () => {
   assert.ok(!(s.partyAssignments ?? {}).BJD, "outside supporters are not members");
 });
 
-test("state cabinet packages use Key / Big / Small ministries and scale to the 42 cabinet points", () => {
+test("state cabinet packages use Ministers (4 points) and Deputy Ministers (2 points) only", () => {
   const p = buildPortfolioPackage(12, "ASSEMBLY");
-  assert.equal(p.independent + p.regular, 0);
-  assert.equal(p.key * 3 + p.big * 2 + p.small, 12);
+  assert.equal(p.key + p.independent + p.regular, 0);
+  assert.equal(p.big * 4 + p.small * 2, 12);
   const text = portfolioPackageText(p, true, "Deputy Chief Minister", "ASSEMBLY");
   assert.match(text, /Ministry package/);
   assert.match(text, /Deputy Chief Minister post: Yes/);

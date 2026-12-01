@@ -14,10 +14,12 @@ import {
   MINISTER_POSTS,
   TOTAL_MINISTRY_POINTS,
   autoAllocateMinistries,
+  assignPromisedDeputies,
   autoAssignDeputies,
   cabinetPointsUsed,
   createAssemblyCabinet,
-  deputyRoom,
+  negotiatedAssemblyTerms,
+  partyDeputyRoom,
   loadAssemblyCabinet,
   saveAssemblyCabinet,
   validateCabinet,
@@ -85,7 +87,7 @@ export default function AssemblyCabinetPage() {
         setNegotiatedDcm(Boolean(dcm));
         let existing = loadAssemblyCabinet(saved.gameId, result.rulingGroup.name);
         if (!existing) {
-          existing = createAssemblyCabinet(saved.gameId, result, dcm);
+          existing = createAssemblyCabinet(saved.gameId, result, dcm, negotiatedAssemblyTerms(loadNegotiationSave(saved.gameId, "ASSEMBLY"), saved.playerPartyId));
           // When the player's group is in opposition there is nothing for the player to decide:
           // the ruling parties share the ministries among themselves.
           if (!result.playerInGovernment) {
@@ -152,7 +154,10 @@ export default function AssemblyCabinetPage() {
   const ruling = outcome.rulingGroup;
   const rulingLabel = outcome.playerInGovernment && ruling.name === outcome.playerGroupName ? ruling.name : allianceShort(ruling.name);
   const needsDcmAnswer = !cabinet.deputyCmDecided && outcome.playerInGovernment && !cabinet.confirmed;
-  const roomOf = (partyId: string) => deputyRoom(cabinet.parties.find((party) => party.partyId === partyId)?.entitlement ?? 0);
+  const roomOf = (partyId: string) => {
+    const party = cabinet.parties.find((item) => item.partyId === partyId);
+    return party ? partyDeputyRoom(party) : 0;
+  };
 
   function update(next: AssemblyCabinetSave) {
     setCabinet(saveAssemblyCabinet(next));
@@ -169,8 +174,8 @@ export default function AssemblyCabinetPage() {
       return left < post.points ? `${nm(partyId)} has ${left} of its ${party.entitlement} points left, but ${post.name} costs ${post.points}.` : null;
     }
     const held = (deputiesHeld[partyId] ?? 0) - (current ? 1 : 0);
-    const room = deputyRoom(party.entitlement);
-    return held >= room ? `${nm(partyId)} may hold at most ${room} deputy minister${room === 1 ? "" : "s"} and already holds ${held}.` : null;
+    const room = partyDeputyRoom(party);
+    return held >= room ? `${nm(partyId)} ${party.negotiated ? "was promised" : "may hold at most"} ${room} deputy minister${room === 1 ? "" : "s"} and already holds ${held}.` : null;
   }
 
   function assign(post: AssemblyMinistry, partyId: string) {
@@ -199,7 +204,9 @@ export default function AssemblyCabinetPage() {
       return;
     }
     const parentParty = holderOf.get(post.ministryId) ?? "";
-    const pick = [parentParty, ...cabinet.parties.map((party) => party.partyId)].find((id) => id && !blockReason(post, id));
+    // Parties still owed a promised deputy come first, then the party that holds the minister of this ministry.
+    const owed = cabinet.parties.filter((party) => (party.negotiated?.deputies ?? 0) > (deputiesHeld[party.partyId] ?? 0)).map((party) => party.partyId);
+    const pick = [...owed, parentParty, ...cabinet.parties.map((party) => party.partyId)].find((id) => id && !blockReason(post, id));
     if (pick) assign(post, pick);
     else setWarnings((current) => ({ ...current, [post.id]: "No party has room for another deputy minister." }));
   }
@@ -210,8 +217,8 @@ export default function AssemblyCabinetPage() {
       const ministers = autoAllocateMinistries(cabinet.parties);
       const deputies = cabinet.assignments.filter((item) => item.ministryId >= 100);
       setWarnings({});
-      setNotice("The ministers are shared out by seat strength. Add deputy ministers in their tab, and change anything before confirming.");
-      update({ ...cabinet, assignments: [...ministers, ...deputies], confirmed: false });
+      setNotice(cabinet.parties.some((party) => party.negotiated) ? "Negotiated posts are given first as promised; the remaining ministers are shared by seat strength. Other deputy ministers are optional: add them in their tab or leave them unassigned." : "The ministers are shared out by seat strength. Add deputy ministers in their tab, and change anything before confirming.");
+      update({ ...cabinet, assignments: assignPromisedDeputies(cabinet.parties, [...ministers, ...deputies]), confirmed: false });
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : "Unable to allocate ministries automatically.");
     }
@@ -303,6 +310,10 @@ export default function AssemblyCabinetPage() {
     ...validation.partiesWithoutMinistry.map((id) => ({ ok: false, text: `${nm(id)} still needs a minister post.` })),
     ...validation.overBudgetPartyIds.map((id) => ({ ok: false, text: `${nm(id)} is over its points.` })),
     ...validation.overDeputyRoomPartyIds.map((id) => ({ ok: false, text: `${nm(id)} holds more deputy ministers than it may.` })),
+    ...validation.unmetPromisePartyIds.map((id) => {
+      const deal = cabinet.parties.find((party) => party.partyId === id)?.negotiated;
+      return { ok: false, text: `${nm(id)} was promised ${deal?.ministers ?? 0} minister${deal?.ministers === 1 ? "" : "s"} and ${deal?.deputies ?? 0} deputy minister${deal?.deputies === 1 ? "" : "s"} in negotiation.` };
+    }),
   ];
 
   return (
@@ -360,7 +371,9 @@ export default function AssemblyCabinetPage() {
                 <b className="truncate text-sm">{nm(party.partyId)}</b>
                 <span className="ml-auto text-xs text-muted-foreground">{party.seats} seats</span>
               </span>
-              <span className="text-xs text-muted-foreground">Deputies allowed: {roomOf(party.partyId)}</span>
+              <span className="text-xs text-muted-foreground">
+                {party.negotiated ? `Promised: ${party.negotiated.ministers ? `${party.negotiated.ministers} minister${party.negotiated.ministers === 1 ? "" : "s"} + ` : ""}${party.negotiated.deputies} deputy` : `Deputies allowed: ${roomOf(party.partyId)}`}
+              </span>
               <span className="h-1.5 w-full rounded-full bg-muted"><span className={`block h-full rounded-full ${bad ? "bg-destructive" : ok ? "bg-success" : "bg-brand"}`} style={{ width: `${pct}%` }} /></span>
               <span className="flex justify-between text-xs">
                 <span className={`font-semibold ${bad ? "text-destructive" : ok ? "text-success" : ""}`}>{pts} / {party.entitlement} pts</span>
