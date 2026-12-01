@@ -555,9 +555,13 @@ export function SetupPage() {
                 ).map((key) => {
                   const baseCheck = key === "NDA" || key === "INDIA" ? predefinedCompatibility(party, key) : { allowed: true, warning: "" };
                   const fixedOut = lockedAlliance !== "" && key !== lockedAlliance;
+                  // A state where only two parties contest has nobody left to form an alliance with.
+                  const noPartners = key === "Create New Alliance" && kind === "assembly" && partnerPool.length <= 1;
                   const check = fixedOut
                     ? { allowed: false, warning: `${partyName(party)} leads ${lockedAlliance === "NDA" ? "the N.D.A" : "the I.N.D.I.A"}, so its alliance is fixed.` }
-                    : baseCheck;
+                    : noPartners
+                      ? { allowed: false, warning: `Only two parties contest in ${state}, so there is no other party to form an alliance with.` }
+                      : baseCheck;
                   return (
                     <button
                       key={key}
