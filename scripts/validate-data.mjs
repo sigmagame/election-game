@@ -112,21 +112,108 @@ try {
     "Union ministry IDs are unique"
   );
 
-  // 4. State ministries
+  // 4. State ministries (a flat list; each post has a minister and a deputy)
   const stateData = loadJSON("state-ministries.json");
-  const stateMinistries = stateData.categories.flatMap(
-    (category) => category.ministries
+  const stateMinistries = stateData.ministries;
+
+  check(
+    Array.isArray(stateMinistries) &&
+      stateMinistries.length === stateData.totalMinisters,
+    `State Government list holds ${stateData.totalMinisters} ministries`
   );
 
   check(
-    stateMinistries.length === 26 &&
-      stateData.totalMinistries === 26,
-    "State Government contains 26 ministries"
-  );
-
-  check(
-    new Set(stateMinistries.map((item) => item.id)).size === 26,
+    new Set(stateMinistries.map((item) => item.id)).size === stateMinistries.length,
     "State ministry IDs are unique"
+  );
+
+  check(
+    stateMinistries.filter((item) => item.deputy).length === stateData.totalDeputies,
+    `State Government has ${stateData.totalDeputies} deputy posts`
+  );
+
+  // 5. Lok Sabha constituencies, polling phases and counting segments
+  const lsData = loadJSON("lok-sabha-constituencies-2024.json");
+  const lsSeats = lsData.constituencies;
+  const lsIds = new Set(lsSeats.map((seat) => seat.id));
+
+  check(lsSeats.length === 543 && lsIds.size === 543, "543 Lok Sabha constituencies with unique IDs");
+  check(
+    lsSeats.every((seat) => Number.isFinite(seat.registeredElectors) && seat.registeredElectors > 0),
+    "Every Lok Sabha seat has a registered electors count"
+  );
+  check(
+    !lsSeats.some((seat) => /nct of delhi/i.test(`${seat.state} ${seat.id}`)),
+    'Delhi is named "Delhi", never "NCT of Delhi"'
+  );
+
+  const schedule = loadJSON("lok-sabha-voting-phase-schedule.json");
+  const scheduled = schedule.phases.flatMap((phase) => phase.regions.flatMap((region) => region.constituencyIds));
+  check(
+    scheduled.length === 543 && new Set(scheduled).size === 543 && scheduled.every((id) => lsIds.has(id)),
+    "Every Lok Sabha seat is scheduled in exactly one polling phase"
+  );
+  check(
+    schedule.phases.every((phase) => phase.constituencyCount === phase.regions.reduce((sum, region) => sum + region.constituencyIds.length, 0)),
+    "Each polling phase count equals its listed seats"
+  );
+
+  const segments = loadJSON("lok-sabha-segments-2024.json");
+  const segmentIds = Object.keys(segments);
+  check(segmentIds.every((id) => lsIds.has(id)), "Every counting-segment entry belongs to a Lok Sabha seat");
+  check(
+    segmentIds.every((id) => segments[id].length > 0 && segments[id].every((n) => Number.isInteger(n) && n > 0)),
+    "Every counting segment has a positive whole number of polling stations"
+  );
+
+  // 6. Assembly constituencies and regions
+  const acData = loadJSON("assembly-constituencies-2024.json");
+  const acSeats = acData.constituencies;
+  const acIds = new Set(acSeats.map((seat) => seat.id));
+
+  check(acSeats.length === 4123 && acIds.size === 4123, "4,123 assembly constituencies with unique IDs");
+  check(
+    !acSeats.some((seat) => /nct of delhi/i.test(`${seat.state} ${seat.id}`)),
+    'No assembly seat uses the old "NCT of Delhi" name'
+  );
+
+  const regionData = loadJSON("assembly-regions-2024.json");
+  const regionIds = [];
+  for (const state of regionData.states) {
+    for (const region of state.regions) {
+      check(
+        region.constituencyCount === region.constituencyIds.length,
+        `${state.state} · ${region.name}: count ${region.constituencyCount} matches its list`
+      );
+      regionIds.push(...region.constituencyIds);
+    }
+  }
+  check(
+    regionIds.length === 4123 && new Set(regionIds).size === 4123 && regionIds.every((id) => acIds.has(id)),
+    "Every assembly seat sits in exactly one region"
+  );
+
+  // 7. Map shapes. Sikkim Sangha is deliberately drawn as no shape.
+  const NO_SHAPE_BY_CHOICE = new Set(["ac-sikkim-sangha-sikkim"]);
+  const nationMap = loadJSON(path.join("maps", "india-constituencies.json"));
+  check(
+    lsSeats.every((seat) => nationMap.items[seat.id]) && Object.keys(nationMap.items).length === 543,
+    "The nation map has a shape for each of the 543 Lok Sabha seats"
+  );
+
+  const assemblyMapIds = new Set();
+  for (const state of regionData.states) {
+    const stateMap = loadJSON(path.join("maps", "assembly", `${state.stateId}.json`));
+    Object.keys(stateMap.items).forEach((id) => assemblyMapIds.add(id));
+  }
+  const unmapped = [...acIds].filter((id) => !assemblyMapIds.has(id) && !NO_SHAPE_BY_CHOICE.has(id));
+  check(
+    unmapped.length === 0,
+    `Every assembly seat has a map shape${unmapped.length ? ` (missing: ${unmapped.slice(0, 5).join(", ")})` : ""}`
+  );
+  check(
+    [...assemblyMapIds].every((id) => acIds.has(id)),
+    "Every assembly map shape belongs to a known seat"
   );
 
   // Validate party alignment rules
