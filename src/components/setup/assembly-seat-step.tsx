@@ -67,7 +67,11 @@ function getLinkedPartyShares(
   return result;
 }
 
-/** Fisher-Yates shuffle. Only called from event handlers, never during render. */
+/**
+ * Fisher-Yates shuffle for the "random seats" button. Only called from event handlers, never during render.
+ * Plain Math.random on purpose: pressing the button again should give a new split. Everything that happens
+ * after the game starts is seeded from the game ID instead.
+ */
 function shuffleIds(ids: string[]) {
   const shuffled = [...ids];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {

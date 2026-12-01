@@ -112,7 +112,7 @@ export function CampaignBoard({
         ))}
       </div>
 
-      <div className="mt-5 grid gap-4 lg:h-[780px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-auto tablet:min-h-0 tablet:grid-rows-none tablet:items-start tablet:grid-cols-[minmax(0,1fr)_minmax(300px,32%)]">
+      <div className="mt-5 grid gap-4 lg:h-[880px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-auto tablet:min-h-0 tablet:grid-rows-none tablet:items-start tablet:grid-cols-[minmax(0,1fr)_minmax(300px,32%)]">
         <CampaignMap
           kind="lok-sabha"
           title="Who leads where"
@@ -219,7 +219,7 @@ export function CampaignBoard({
         />
 
         <div className="flex min-h-0 min-w-0 flex-col gap-4">
-          <div className="flex min-h-0 flex-1 flex-col gap-4 lg:overflow-y-auto">
+          <div className="flex min-h-0 flex-1 flex-col gap-4">
           <section className="shrink-0 rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 font-heading text-base font-semibold"><Newspaper className="size-4 text-brand" /> News alerts</h3>
@@ -253,13 +253,14 @@ export function CampaignBoard({
             ) : (
               <>
                 <h3 className="font-heading text-base font-semibold">Ready to complete Week {week}?</h3>
-                <Button className="mt-3 w-full bg-brand text-brand-foreground hover:bg-brand/90 disabled:bg-muted disabled:text-muted-foreground" disabled={pending.length > 0} onClick={onCompleteWeek}>Complete Week</Button>
-                <p className="mt-2 text-xs text-muted-foreground">You can complete the week with any number of actions, including zero.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Complete the week with any number of actions, including zero. The weekly summary opens after that.</p>
+                  <Button variant="outline" className="mt-3 w-full bg-background" disabled>View weekly summary</Button>
+                  <Button className="mt-2 w-full bg-brand text-brand-foreground hover:bg-brand/90 disabled:bg-muted disabled:text-muted-foreground" disabled={pending.length > 0} onClick={onCompleteWeek}>Complete Week</Button>
               </>
             )}
           </section>
 
-          <section className="flex min-h-[280px] min-w-0 flex-1 flex-col rounded-xl border border-border bg-card p-4 lg:h-[340px] lg:flex-none tablet:h-[300px] tablet:min-h-0">
+          <section className="flex min-h-[200px] min-w-0 flex-1 flex-col rounded-xl border border-border bg-card p-4 tablet:flex-none tablet:h-[400px] tablet:min-h-0">
             <div className="flex shrink-0 items-center justify-between gap-2">
               <h3 className="font-heading text-base font-semibold">Your campaign actions</h3>
               <span className="flex items-center gap-1.5 text-xs text-muted-foreground">{campaign.actionsRemaining} left
@@ -271,7 +272,7 @@ export function CampaignBoard({
                 {eligibleActionStates.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </label>
-            <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
+            <div className="scroll-rail mt-3 min-h-0 flex-1 overflow-y-auto pr-2">
             <ul className="space-y-2">
               {CAMPAIGN_ACTIONS.map((a) => (
                 <li key={a.id} className="flex items-center gap-3 rounded-lg border border-border bg-background p-2.5">

@@ -292,3 +292,20 @@ html[data-device="tablet"] { font-size: 14px; }
 /* Map outlines: black in light mode so the map shows on a light card, background-coloured in dark mode. */
 :root { --map-stroke: #000; --map-stroke-width: 0.9; }
 .dark { --map-stroke: var(--background); --map-stroke-width: 0.6; }
+
+/* A visible scroll rail (track and thumb) for a list that scrolls inside its card, such as the campaign actions. */
+.scroll-rail {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand) color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+.scroll-rail::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-rail::-webkit-scrollbar-track {
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-radius: 9999px;
+}
+.scroll-rail::-webkit-scrollbar-thumb {
+  background: var(--brand);
+  border-radius: 9999px;
+}
