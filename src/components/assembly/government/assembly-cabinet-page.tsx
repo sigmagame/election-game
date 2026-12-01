@@ -316,6 +316,38 @@ export default function AssemblyCabinetPage() {
     }),
   ];
 
+  const partyCards = () => cabinet.parties.map((party) => {
+          const pts = used[party.partyId] ?? 0;
+          const ministers = ministersHeld[party.partyId] ?? 0;
+          const deputies = deputiesHeld[party.partyId] ?? 0;
+          const bad = pts > party.entitlement || deputies > roomOf(party.partyId);
+          const ok = !bad && pts >= party.entitlement && ministers > 0;
+          const pct = Math.min(100, party.entitlement ? (pts / party.entitlement) * 100 : 0);
+          return (
+            <button
+              key={party.partyId}
+              type="button"
+              onClick={() => setFilter((current) => (current === party.partyId ? "" : party.partyId))}
+              aria-pressed={filter === party.partyId}
+              className={`flex flex-col gap-1.5 rounded-xl border p-3 text-left transition hover:opacity-90 ${bad ? "border-destructive/60 bg-destructive/10" : ok ? "border-success/50 bg-success/10" : "border-border bg-card"} ${filter === party.partyId ? "ring-2 ring-brand" : ""}`}
+            >
+              <span className="flex items-center gap-2">
+                <PartyMark id={party.partyId} size={22} />
+                <b className="truncate text-sm">{nm(party.partyId)}</b>
+                <span className="ml-auto text-xs text-muted-foreground">{party.seats} seats</span>
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {party.negotiated ? `Promised: ${party.negotiated.ministers ? `${party.negotiated.ministers} minister${party.negotiated.ministers === 1 ? "" : "s"} + ` : ""}${party.negotiated.deputies} deputy` : `Deputies allowed: ${roomOf(party.partyId)}`}
+              </span>
+              <span className="h-1.5 w-full rounded-full bg-muted"><span className={`block h-full rounded-full ${bad ? "bg-destructive" : ok ? "bg-success" : "bg-brand"}`} style={{ width: `${pct}%` }} /></span>
+              <span className="flex justify-between text-xs">
+                <span className={`font-semibold ${bad ? "text-destructive" : ok ? "text-success" : ""}`}>{pts} / {party.entitlement} pts</span>
+                <span className="text-muted-foreground">{ministers} minister{ministers === 1 ? "" : "s"}{deputies ? ` · ${deputies} deputy` : ""}</span>
+              </span>
+            </button>
+          );
+        });
+
   return (
     <main className="mx-auto max-w-[1280px] px-6 py-8">
       <Dialog open={needsDcmAnswer}>
@@ -350,38 +382,8 @@ export default function AssemblyCabinetPage() {
         </p>
       </header>
 
-      <section aria-label="Parties in government" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 tablet:grid-cols-5">
-        {cabinet.parties.map((party) => {
-          const pts = used[party.partyId] ?? 0;
-          const ministers = ministersHeld[party.partyId] ?? 0;
-          const deputies = deputiesHeld[party.partyId] ?? 0;
-          const bad = pts > party.entitlement || deputies > roomOf(party.partyId);
-          const ok = !bad && pts >= party.entitlement && ministers > 0;
-          const pct = Math.min(100, party.entitlement ? (pts / party.entitlement) * 100 : 0);
-          return (
-            <button
-              key={party.partyId}
-              type="button"
-              onClick={() => setFilter((current) => (current === party.partyId ? "" : party.partyId))}
-              aria-pressed={filter === party.partyId}
-              className={`flex flex-col gap-1.5 rounded-xl border p-3 text-left transition hover:opacity-90 ${bad ? "border-destructive/60 bg-destructive/10" : ok ? "border-success/50 bg-success/10" : "border-border bg-card"} ${filter === party.partyId ? "ring-2 ring-brand" : ""}`}
-            >
-              <span className="flex items-center gap-2">
-                <PartyMark id={party.partyId} size={22} />
-                <b className="truncate text-sm">{nm(party.partyId)}</b>
-                <span className="ml-auto text-xs text-muted-foreground">{party.seats} seats</span>
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {party.negotiated ? `Promised: ${party.negotiated.ministers ? `${party.negotiated.ministers} minister${party.negotiated.ministers === 1 ? "" : "s"} + ` : ""}${party.negotiated.deputies} deputy` : `Deputies allowed: ${roomOf(party.partyId)}`}
-              </span>
-              <span className="h-1.5 w-full rounded-full bg-muted"><span className={`block h-full rounded-full ${bad ? "bg-destructive" : ok ? "bg-success" : "bg-brand"}`} style={{ width: `${pct}%` }} /></span>
-              <span className="flex justify-between text-xs">
-                <span className={`font-semibold ${bad ? "text-destructive" : ok ? "text-success" : ""}`}>{pts} / {party.entitlement} pts</span>
-                <span className="text-muted-foreground">{ministers} minister{ministers === 1 ? "" : "s"}{deputies ? ` · ${deputies} deputy` : ""}</span>
-              </span>
-            </button>
-          );
-        })}
+            <section aria-label="Parties in government" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 tablet:hidden">
+        {partyCards()}
       </section>
       {filter && (
         <p className="mt-3 text-sm text-muted-foreground">
@@ -390,7 +392,7 @@ export default function AssemblyCabinetPage() {
         </p>
       )}
 
-      <div className="mt-5 flex flex-wrap items-start gap-5">
+      <div className="mt-5 flex flex-wrap items-start gap-5 tablet:flex-nowrap">
         <section className="min-w-0 flex-[999_1_620px] rounded-2xl border border-border bg-card p-5">
           <div role="tablist" className="flex gap-2 overflow-x-auto border-b border-border pb-3">
             {(["MINISTER", "DEPUTY"] as const).map((kind) => {
@@ -419,7 +421,7 @@ export default function AssemblyCabinetPage() {
               ))}
             </div>
           )}
-          <div className="mt-3 tablet:grid tablet:grid-cols-2 tablet:gap-x-6">
+          <div className="mt-3 tablet:[@media(min-width:1100px)]:grid tablet:[@media(min-width:1100px)]:grid-cols-2 tablet:[@media(min-width:1100px)]:gap-x-6">
             {posts.length === 0 && <p className="py-6 text-sm text-muted-foreground">No posts to show here{filter ? ` for ${nm(filter)}` : ""}.</p>}
             {posts.map((post) => {
               const current = holderOf.get(post.id) ?? "";
@@ -462,8 +464,8 @@ export default function AssemblyCabinetPage() {
           </div>
         </section>
 
-        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
-          <section className="rounded-2xl border border-border bg-card p-5">
+        <aside className={ASIDE_CLASS}>
+          <section className="rounded-2xl border border-border bg-card p-5 tablet:sticky tablet:top-0 tablet:z-10 tablet:p-3">
             <div className="flex flex-wrap gap-2">
               <button onClick={confirm} disabled={!validation.ok} className="min-h-11 flex-[1_1_140px] rounded-lg bg-success px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Confirm cabinet</button>
               <button onClick={autoAllocate} className="min-h-11 flex-[1_1_110px] rounded-lg border border-brand px-4 text-sm font-semibold text-brand hover:bg-brand/10">Auto-allocate</button>
@@ -516,6 +518,10 @@ export default function AssemblyCabinetPage() {
             </label>
             {negotiatedDcm && <p className="mt-2 text-xs text-success">Agreed in negotiation, locked.</p>}
           </section>
+          <section aria-label="Parties in government" className="hidden flex-col gap-2 rounded-2xl border border-border bg-card p-3 tablet:flex">
+            <h2 className="font-heading text-base font-semibold">Parties</h2>
+            {partyCards()}
+          </section>
         </aside>
       </div>
 
@@ -523,6 +529,10 @@ export default function AssemblyCabinetPage() {
     </main>
   );
 }
+
+/** The right-hand rail on tablets: always on screen beside the list, so Confirm never needs a scroll. */
+const ASIDE_CLASS =
+  "flex min-w-0 flex-[1_1_320px] flex-col gap-4 tablet:sticky tablet:top-2 tablet:max-h-[calc(100svh-1rem)] tablet:w-[300px] tablet:flex-none tablet:self-start tablet:overflow-y-auto tablet:[@media(min-height:701px)]:top-[4.75rem] tablet:[@media(min-height:701px)]:max-h-[calc(100svh-5.5rem)] tablet:[@media(min-width:1100px)]:w-[340px]";
 
 function Gate({ message, href }: { message: string; href: string }) {
   return (
