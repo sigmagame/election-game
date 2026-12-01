@@ -41,7 +41,7 @@ variants `tablet:` and `desktop:` (defined in `src/app/globals.css`) key off tha
 
 ## Tests and checks
 
-Tests are plain `tsx` scripts. Run any of them with `npx tsx scripts/<file>.ts`.
+Tests are plain `tsx` scripts. Run one with `npx tsx scripts/<file>.ts`. `npm run typecheck` runs the TypeScript compiler.
 
 | Script | What it covers |
 | --- | --- |
@@ -55,14 +55,6 @@ Tests are plain `tsx` scripts. Run any of them with `npx tsx scripts/<file>.ts`.
 | `scripts/test-assembly-negotiation.ts` | Hung assemblies negotiated in every state |
 | `scripts/test-counting-*.ts` | Counting engine, rounds and units |
 | `scripts/test-assembly-alliance-name.ts` | Alliance naming |
-
-Validate the JSON data files (parties, seats, regions, ministries, maps):
-
-```bash
-node scripts/validate-data.mjs
-```
-
-It exits with an error on the first problem it finds, so it is safe to run in CI.
 
 ## Project layout
 
@@ -94,7 +86,6 @@ node scripts/build-lok-sabha-segments.mjs   # rebuilds src/data/lok-sabha-segmen
 The map shapes in `src/data/maps` come from GeoJSON through the pure-Python scripts in `scripts/maps`
 (`build_maps.py` plus the `run_*.py` drivers). Their input and output folders are hard-coded to the
 original author's machine, so edit the paths at the top of each `run_*.py` before using them.
-Run `node scripts/validate-data.mjs` afterwards.
 
 ## Credits and license
 

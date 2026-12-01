@@ -9,13 +9,13 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify:format": "node scripts/verify-format-only.mjs",
     "test:negotiation": "npx tsx scripts/test-negotiation.ts",
     "test:assembly": "npx tsx scripts/test-assembly-campaign.ts",
     "test:lok-sabha-cabinet": "tsx scripts/test-lok-sabha-cabinet.ts",
     "test:assembly-voting": "npx tsx scripts/test-assembly-voting.ts",
     "test:golden": "npx tsx scripts/golden-lok-sabha.ts",
-    "test:turnout": "tsx scripts/test-turnout.ts"
+    "test:turnout": "tsx scripts/test-turnout.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

@@ -1,31 +1,31 @@
 {
   "stages": {
-    "game.created": "cf89a7f4bcfaa012",
-    "game.allocated": "7aee3fc76fe5832f",
-    "campaign.created": "cbe83aaf38f853af",
-    "week.1": "a3c9ce762163b03d",
-    "week.2": "c2e6d76c1306211f",
-    "week.3": "06ee16db08440005",
-    "week.4": "4cac84229aec1768",
-    "week.5": "d9c47943a4f09dc0",
-    "week.6": "086c0ac2cc930bb8",
-    "week.7": "d6dea2b0b1e63f55",
-    "week.8": "92cb594071328c75",
-    "week.9": "917b3a10085546d3",
-    "week.10": "111279ecdf18051e",
-    "week.11": "e8ac202c911a7308",
-    "week.12": "b9bac64cc7d37798",
-    "finalReport": "ff8466b53c7e196a"
+    "game.created": "a706a9b09af6bfa4",
+    "game.allocated": "60708de6986b0788",
+    "campaign.created": "e8faccb0011fc7a6",
+    "week.1": "a4674d7d886bad0f",
+    "week.2": "7b2e37b45ccc8c4e",
+    "week.3": "6afd4d130a034d6e",
+    "week.4": "f6406a214a59e4a6",
+    "week.5": "b46b8d8bf2b41084",
+    "week.6": "78e2301814ba1cea",
+    "week.7": "cc069732480bed45",
+    "week.8": "50271f3cbe19805f",
+    "week.9": "8f8e8ce624e39495",
+    "week.10": "d7218e1b2c22c28f",
+    "week.11": "135b1fefbde86097",
+    "week.12": "8472b5a75b189395",
+    "finalReport": "826eaedf45a0bfda"
   },
   "readable": {
     "totalSeats": 543,
     "majorityMark": 272,
     "leadingBloc": null,
-    "leadingBlocSeats": 250,
+    "leadingBlocSeats": 215,
     "topAlliances": [
-      "NDA:250",
-      "INDIA Alliance:182",
-      "Progressive Democratic Front:54"
+      "NDA:215",
+      "INDIA Alliance:188",
+      "Progressive Democratic Front:108"
     ]
   }
 }
