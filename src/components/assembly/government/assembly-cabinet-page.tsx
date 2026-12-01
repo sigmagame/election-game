@@ -416,7 +416,7 @@ export default function AssemblyCabinetPage() {
               {cabinet.parties.map((party) => (
                 <span key={party.partyId} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1">
                   <PartyMark id={party.partyId} size={14} />
-                  {nm(party.partyId)} · room for {Math.max(0, roomOf(party.partyId) - (deputiesHeld[party.partyId] ?? 0))} more
+                  {nm(party.partyId)} · room for {Math.min(DEPUTY_POSTS.length - deputyDone, Math.max(0, roomOf(party.partyId) - (deputiesHeld[party.partyId] ?? 0)))} more
                 </span>
               ))}
             </div>

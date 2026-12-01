@@ -322,7 +322,7 @@ export function CountingBoard(props: CountingBoardProps) {
               </div>
             ) : (
               <div className="mt-3 space-y-1.5 text-xs">
-                {allianceTally.slice(0, 4).map((r) => (
+                {allianceTally.slice(0, 8).map((r) => (
                   <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <span className="min-w-[4.5rem] font-semibold text-muted-foreground">{r.unit ? <UnitLabel unit={r.unit} /> : r.party}</span>
                     {(partiesOfUnit.get(r.id) ?? []).slice(0, 6).map(([party, n]) => (

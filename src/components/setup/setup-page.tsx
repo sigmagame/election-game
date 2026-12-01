@@ -208,6 +208,8 @@ export function SetupPage() {
   const predefined = alliance === "NDA" || alliance === "INDIA" ? alliance : "";
   const predefinedCheck = party && predefined ? predefinedCompatibility(party, predefined) : { allowed: true, warning: "" };
   // BJP and INC lead the N.D.A and I.N.D.I.A. As the player's party they fix the alliance name; as an invited partner they offer it.
+  // Lok Sabha: BJP always leads the N.D.A and INC the I.N.D.I.A, so their alliance is fixed.
+  const lockedAlliance: AllianceKey | "" = kind === "lok-sabha" ? (party === "BJP" ? "NDA" : party === "INC" ? "INDIA" : "") : "";
   const lockedName = kind === "assembly" ? (party === "BJP" ? "N.D.A" : party === "INC" ? "I.N.D.I.A" : "") : "";
   const partnerBloc = kind === "assembly" && !lockedName ? (others.includes("BJP") ? "N.D.A" : others.includes("INC") ? "I.N.D.I.A" : "") : "";
   const blocFull = (name: string) => (name === "N.D.A" ? "National Democratic Alliance" : "Indian National Developmental Inclusive Alliance");
@@ -215,6 +217,15 @@ export function SetupPage() {
   const nameNeeds = lockedName ? "" : partnerBloc && nameChoice === null ? `Choose ${partnerBloc} or your own alliance name` : effectiveName === "" ? "Enter an alliance name" : "";
   const customNeeds = isCustom ? (nameNeeds || (others.length === 0 ? "Select at least one partner party" : "")) : "";
   const canConfirm = alliance !== "" && predefinedCheck.allowed && !customNeeds;
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- BJP and INC start with their own alliance already chosen
+    if (lockedAlliance && alliance !== lockedAlliance) {
+      setAlliance(lockedAlliance);
+      setOthers([]);
+      setNameChoice(null);
+    }
+  }, [lockedAlliance, alliance]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- forgets the name choice once the inviting party is removed
@@ -542,7 +553,11 @@ export function SetupPage() {
                   ? (["NDA", "INDIA", "Create New Alliance", "Independent"] as AllianceKey[])
                   : (["Create New Alliance", "Independent"] as AllianceKey[])
                 ).map((key) => {
-                  const check = key === "NDA" || key === "INDIA" ? predefinedCompatibility(party, key) : { allowed: true, warning: "" };
+                  const baseCheck = key === "NDA" || key === "INDIA" ? predefinedCompatibility(party, key) : { allowed: true, warning: "" };
+                  const fixedOut = lockedAlliance !== "" && key !== lockedAlliance;
+                  const check = fixedOut
+                    ? { allowed: false, warning: `${partyName(party)} leads ${lockedAlliance === "NDA" ? "the N.D.A" : "the I.N.D.I.A"}, so its alliance is fixed.` }
+                    : baseCheck;
                   return (
                     <button
                       key={key}
