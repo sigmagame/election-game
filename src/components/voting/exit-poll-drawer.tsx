@@ -49,7 +49,7 @@ function StateSelect({ value, states, onChange }: { value: string; states: strin
   );
 }
 
-const unitColor = (u: ExitUnit) => partyColor(u.members[0] ?? u.name);
+const unitColor = (u: ExitUnit) => u.color;
 
 /** The exit poll shown after the last phase: four tabs, drawn over the map card. */
 export function ExitPollDrawer({ poll, states, onClose }: { poll: ExitPoll; states: string[]; onClose: () => void }) {

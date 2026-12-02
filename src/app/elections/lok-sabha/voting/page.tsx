@@ -63,6 +63,8 @@ export default function LokSabhaVotingPage() {
       results: voting.phaseResults.flatMap((p) => p.constituencyResults),
       groupsByState: game.stateAllianceGroups ?? {},
       playerAllianceName: game.alliance.name,
+      playerAllianceColor: game.alliance.color,
+      playerPartyId: game.playerPartyId,
       majority: majorityMark(schedule.totalConstituencies),
     });
   }, [game, voting]);

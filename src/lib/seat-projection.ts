@@ -106,6 +106,20 @@ export function blocKey(group: LocalGroup, playerAllianceName: string) {
   return { id: `BLOC:${key}`, name };
 }
 
+/** Every party in each alliance across all states, by alliance id, so one alliance has one colour even where only some members stand. */
+export function allianceMemberUnion(groupsByState: Record<string, LocalGroup[]>, playerAllianceName: string): Map<string, string[]> {
+  const union = new Map<string, Set<string>>();
+  for (const groups of Object.values(groupsByState))
+    for (const g of groups) {
+      if (g.type === "INDEPENDENT") continue;
+      const id = blocKey(g, playerAllianceName).id;
+      const set = union.get(id) ?? new Set<string>();
+      g.memberPartyIds.forEach((m) => set.add(m));
+      union.set(id, set);
+    }
+  return new Map([...union].map(([id, set]) => [id, [...set]]));
+}
+
 /**
  * National ranges, built from the bottom: every state is projected party by party, an alliance is
  * the sum of its members' ranges in each state it exists in, and a party's national range is the

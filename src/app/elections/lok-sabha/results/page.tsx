@@ -7,7 +7,7 @@ import { getVotingSchedule, LOK_SABHA_VOTING_SAVE_KEY } from "@/engine/lok-sabha
 import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
 import type { LokSabhaVotingSave, VotingConstituencyResult } from "@/types/lok-sabha-voting";
 import { ResultsMaps } from "@/components/results/results-maps";
-import { allianceColor, allianceShort, plainGroupName } from "@/lib/party-style";
+import { blocColor, allianceShort, plainGroupName } from "@/lib/party-style";
 import { AllianceName } from "@/components/alliance-name";
 import { PartyMark } from "@/components/party-mark";
 import { ResultsOverview, StatBox } from "@/components/results/results-overview";
@@ -119,7 +119,8 @@ export default function LokSabhaResultsPage() {
   const majority=Math.floor(schedule.totalConstituencies/2)+1;
   const topParty=summary.partyRows[0];
   const topAlliance=summary.allianceRows[0];
-  const groupList=summary.allianceRows.map(a=>{const parties=a.parties.map(id=>({name:partyNames[id]??id,seats:summary.seats[id]??0})).sort((x,y)=>y.seats-x.seats);return {name:a.name,seats:a.seatsWon,parties,color:allianceColor(parties,a.name===game.alliance.name?game.alliance.color:undefined)};});
+  const contested:Record<string,number>={};allResults.forEach(r=>Object.keys(r.partyVotes).forEach(id=>{contested[id]=(contested[id]??0)+1;}));
+  const groupList=summary.allianceRows.map(a=>{const parties=a.parties.map(id=>({name:partyNames[id]??id,seats:summary.seats[id]??0})).sort((x,y)=>y.seats-x.seats);return {name:a.name,seats:a.seatsWon,parties,color:blocColor(a.name,a.parties,{isPlayer:a.name===game.alliance.name,playerPartyId:game.playerPartyId,playerColor:game.alliance.color,contested})};});
   // The alliance each party most often won under, shown beside it in the party-map legend.
   const partyAlliance=new Map<string,string>();
   {const tally=new Map<string,Map<string,number>>();allResults.forEach(r=>{const m=tally.get(r.winnerPartyId)??new Map<string,number>();m.set(r.allianceName,(m.get(r.allianceName)??0)+1);tally.set(r.winnerPartyId,m);});tally.forEach((m,id)=>{partyAlliance.set(id,[...m.entries()].sort((a,b)=>b[1]-a[1])[0][0]);});}

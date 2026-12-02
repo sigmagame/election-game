@@ -22,6 +22,7 @@ import {
 } from "@/engine/counting-engine";
 import type { ExitUnit } from "@/lib/exit-poll";
 import { allianceFull, blocColor, partyColor } from "@/lib/party-style";
+import { allianceMemberUnion } from "@/lib/seat-projection";
 
 type Speed = "slow" | "normal" | "fast";
 const TICK_MS: Record<Speed, number> = { slow: 1800, normal: 1000, fast: 300 };
@@ -63,8 +64,14 @@ function UnitLabel({ unit, block = false }: { unit: CountUnit | Pick<ExitUnit, "
  * Colour of an alliance on the map and bars: the same rule as the results pages (BJP lends N.D.A its saffron,
  * INC lends I.N.D.I.A its colour). Only an alliance the player created takes the player's party colour.
  */
-const colorOfUnit = (unit: CountUnit, ctx: UnitContext) =>
-  unit.alliance ? blocColor(unit.name, unit.members, { isPlayer: unit.isPlayer, playerPartyId: ctx.playerPartyId }) : partyColor(unit.members[0] ?? unit.name);
+const memberCache = new WeakMap<UnitContext, Map<string, string[]>>();
+const allMembers = (ctx: UnitContext) => {
+  let m = memberCache.get(ctx);
+  if (!m) memberCache.set(ctx, (m = allianceMemberUnion(ctx.groupsByState, ctx.playerAllianceName)));
+  return m;
+};
+const colorOf = (unit: CountUnit, ctx: UnitContext) =>
+  unit.alliance ? blocColor(unit.name, allMembers(ctx).get(unit.id) ?? unit.members, { isPlayer: unit.isPlayer, playerPartyId: ctx.playerPartyId, playerColor: ctx.playerAllianceColor, contested: ctx.contested }) : partyColor(unit.members[0] ?? unit.name);
 
 export function CountingBoard(props: CountingBoardProps) {
   const { kind, state, gameId, seats, ctx, majority, exitUnits, resultsHref, votingHref, saveKey } = props;
@@ -115,26 +122,6 @@ export function CountingBoard(props: CountingBoardProps) {
   }, [clock, started, paused, finished, speed, last]);
 
   const unitCache = useMemo(() => new Map<string, CountUnit>(), [ctx]);
-  // One colour per alliance everywhere. N.D.A and I.N.D.I.A keep their national colours; the player's own alliance uses the
-  // colour the player chose (or their party's); any other front takes the colour of the member contesting the most seats.
-  const contested = useMemo(() => {
-    const seatsBy = new Map<string, number>();
-    counts.forEach((c) => c.parties.forEach((id) => seatsBy.set(id, (seatsBy.get(id) ?? 0) + 1)));
-    return seatsBy;
-  }, [counts]);
-  const blocColors = useMemo(() => new Map<string, string>(), [ctx, contested]);
-  const colorOf = (unit: CountUnit, c: UnitContext) => {
-    if (!unit.alliance || allianceFull(unit.name)) return colorOfUnit(unit, c);
-    if (unit.isPlayer) return c.playerAllianceColor || colorOfUnit(unit, c);
-    const key = unit.name.trim().toLowerCase();
-    let hex = blocColors.get(key);
-    if (!hex) {
-      const lead = unit.members.slice().sort((x, y) => (contested.get(y) ?? 0) - (contested.get(x) ?? 0))[0];
-      hex = partyColor(lead ?? unit.name);
-      blocColors.set(key, hex);
-    }
-    return hex;
-  };
   const unitFor = (state: string, party: string) => {
     const key = `${state}|${party}`;
     let u = unitCache.get(key);

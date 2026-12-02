@@ -30,10 +30,10 @@ export function useSeatProjection(game: LokSabhaGameSave, campaign: LokSabhaCamp
   const ranked = useMemo(
     () =>
       [
-        ...blocs.map((b) => ({ id: b.id, name: b.name, seats: b.seats, lo: b.lo, hi: b.hi, color: blocColor(b.name, b.members) })),
+        ...blocs.map((b) => ({ id: b.id, name: b.name, seats: b.seats, lo: b.lo, hi: b.hi, color: blocColor(b.name, b.members, { isPlayer: b.name === game.alliance.name, playerPartyId: game.playerPartyId, playerColor: game.alliance.color, contested: Object.fromEntries(Object.entries(national.parties).map(([k, v]) => [k, v.contested])) }) })),
         ...loneParties.map((p) => ({ id: p.partyId, name: p.partyId, seats: p.seats, lo: p.lo, hi: p.hi, color: partyColor(p.partyId) })),
       ].sort((a, b) => b.seats - a.seats || b.hi - a.hi),
-    [blocs, loneParties],
+    [blocs, loneParties, national, game],
   );
 
   // State projection: parties first, then added up for alliances.
@@ -121,7 +121,7 @@ export function AlliancesPollTab({ proj, report, total, seatsLabel = "seats" }: 
         return (
           <li key={a.id} className="rounded-lg border border-border p-3">
             <div className="flex items-start justify-between gap-2"><span className="font-semibold">{i + 1}. <AllianceName name={a.name} className="inline-block align-top" /></span><span className="text-sm tabular-nums">{rangeText(a)} {seatsLabel}</span></div>
-            <div className="mt-2"><RangeBar lo={a.lo} hi={a.hi} max={total} color={partyColor(a.members[0] ?? a.name)} thick /></div>
+            <div className="mt-2"><RangeBar lo={a.lo} hi={a.hi} max={total} color={proj.ranked.find((x) => x.id === a.id)?.color ?? partyColor(a.members[0] ?? a.name)} thick /></div>
             {row ? <p className="mt-1.5 text-xs text-muted-foreground">Vote share {pct(row.voteShare)}</p> : null}
             <div className="mt-1.5 flex flex-wrap gap-1.5">{a.members.map((m) => <span key={m} className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs"><PartyMark id={m} size={14} />{m}</span>)}</div>
           </li>

@@ -9,7 +9,7 @@ import type { CountingSeatInput, UnitContext } from "@/engine/counting-engine";
 import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
 import { loadAssemblyVoting, type AssemblyVotingSave } from "@/engine/assembly-voting-engine";
 import { countingPlanFor } from "@/lib/assembly-counting-rounds";
-import { buildExitPoll } from "@/lib/exit-poll";
+import { buildExitPoll, contestedSeats } from "@/lib/exit-poll";
 import { majorityMark } from "@/types/campaign-profile";
 
 export default function AssemblyCountingPage() {
@@ -47,13 +47,13 @@ export default function AssemblyCountingPage() {
     }));
   }, [game, results]);
   const ctx = useMemo<UnitContext | null>(
-    () => (game ? { groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.allianceName, playerPartyId: game.playerPartyId, playerAllianceColor: game.alliance?.color } : null),
-    [game],
+    () => (game ? { groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.allianceName, playerPartyId: game.playerPartyId, playerAllianceColor: game.alliance?.color, contested: contestedSeats(results) } : null),
+    [game, results],
   );
   const majority = game ? majorityMark(game.totalConstituencies) : 0;
   const exit = useMemo(() => {
     if (!game || !ctx || voting?.status !== "COMPLETED") return null;
-    return buildExitPoll({ gameId: game.gameId, results, groupsByState: ctx.groupsByState, playerAllianceName: ctx.playerAllianceName, majority });
+    return buildExitPoll({ gameId: game.gameId, results, groupsByState: ctx.groupsByState, playerAllianceName: ctx.playerAllianceName, playerAllianceColor: ctx.playerAllianceColor, playerPartyId: ctx.playerPartyId, contested: ctx.contested, majority });
   }, [game, ctx, voting, results, majority]);
 
   const wrap = "mx-auto max-w-[1280px] px-6 py-8";

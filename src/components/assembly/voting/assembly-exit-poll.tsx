@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { PollShareList, RangeBar } from "@/components/lok-sabha/campaign/poll-projection";
 import { UnitName, pct, unitLabel } from "@/components/assembly/campaign/assembly-poll";
 import { toCampaignGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
-import { EXIT_POLL_MARGIN, buildExitPoll, type ExitStatePoll, type ExitUnit } from "@/lib/exit-poll";
-import { blocColor, partyColor } from "@/lib/party-style";
+import { EXIT_POLL_MARGIN, buildExitPoll, contestedSeats, type ExitStatePoll, type ExitUnit } from "@/lib/exit-poll";
+import { partyColor } from "@/lib/party-style";
 import { rangeText } from "@/lib/seat-projection";
 import { majorityMark } from "@/types/campaign-profile";
 import type { VotingConstituencyResult } from "@/types/lok-sabha-voting";
@@ -80,8 +80,8 @@ export function AssemblyExitPollDrawer({ game, results, onClose }: { game: Assem
 
   // Same game, same exit poll: every seat is nudged by a seed built from the game and the seat, so regions add up to the state.
   const inputs = useMemo(
-    () => ({ gameId: game.gameId, groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.allianceName, majority: majorityMark(game.totalConstituencies) }),
-    [game],
+    () => ({ gameId: game.gameId, groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.allianceName, playerAllianceColor: game.alliance?.color, playerPartyId: game.playerPartyId, contested: contestedSeats(results), majority: majorityMark(game.totalConstituencies) }),
+    [game, results],
   );
   const poll = useMemo(() => buildExitPoll({ ...inputs, results }), [inputs, results]);
   const regionPolls = useMemo(() => {
@@ -165,7 +165,7 @@ export function AssemblyExitPollDrawer({ game, results, onClose }: { game: Assem
                 <p className="mt-3 font-heading text-2xl font-semibold leading-tight">{headline}</p>
                 <p className="mt-1.5 text-sm text-foreground/80">{subline}</p>
                 <div className="relative mt-4">
-                  <RangeBar lo={lead?.lo ?? 0} hi={lead?.hi ?? 0} max={total} color={lead ? blocColor(lead.name, lead.members, { isPlayer: mark(lead).isPlayer, playerPartyId: game.playerPartyId }) : "var(--muted)"} thick />
+                  <RangeBar lo={lead?.lo ?? 0} hi={lead?.hi ?? 0} max={total} color={lead ? lead.color : "var(--muted)"} thick />
                   <div className="absolute -top-1 h-6 w-0.5 bg-foreground" style={{ left: `${(majority / total) * 100}%` }} />
                 </div>
                 <div className="mt-1 flex justify-between text-xs text-muted-foreground"><span>0</span><span>{majority} majority</span><span>{total}</span></div>
@@ -178,7 +178,7 @@ export function AssemblyExitPollDrawer({ game, results, onClose }: { game: Assem
                       <span className="font-semibold">{i + 1}. <UnitName unit={mark(a)} className="inline-block align-top" />{mark(a).isPlayer ? <span className="ml-2 text-xs font-normal text-brand">You</span> : null}</span>
                       <span className="text-sm tabular-nums">{rangeText(a)} seats</span>
                     </div>
-                    <div className="mt-2"><RangeBar lo={a.lo} hi={a.hi} max={total} color={blocColor(a.name, a.members, { isPlayer: mark(a).isPlayer, playerPartyId: game.playerPartyId })} thick /></div>
+                    <div className="mt-2"><RangeBar lo={a.lo} hi={a.hi} max={total} color={a.color} thick /></div>
                     <p className="mt-1.5 text-xs text-muted-foreground">Vote share {pct(shareOf(a))}</p>
                     <MemberChips members={a.members} />
                   </li>

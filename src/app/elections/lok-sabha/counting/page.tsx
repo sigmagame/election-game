@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { CountingSeatInput, UnitContext } from "@/engine/counting-engine";
 import { loadLokSabhaGame } from "@/engine/lok-sabha-game-engine";
 import { LOK_SABHA_VOTING_SAVE_KEY } from "@/engine/lok-sabha-voting-engine";
-import { buildExitPoll } from "@/lib/exit-poll";
+import { buildExitPoll, contestedSeats } from "@/lib/exit-poll";
 import { countingPlanFor, segmentStationsFor } from "@/lib/lok-sabha-counting-rounds";
 import { majorityMark } from "@/types/campaign-profile";
 import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
@@ -48,13 +48,13 @@ export default function LokSabhaCountingPage() {
     }));
   }, [game, results]);
   const ctx = useMemo<UnitContext | null>(
-    () => (game ? { groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.alliance.name, playerPartyId: game.playerPartyId, playerAllianceColor: game.alliance.color } : null),
-    [game],
+    () => (game ? { groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.alliance.name, playerPartyId: game.playerPartyId, playerAllianceColor: game.alliance.color, contested: contestedSeats(results) } : null),
+    [game, results],
   );
   const majority = majorityMark(543);
   const exit = useMemo(() => {
     if (!game || !ctx || voting?.status !== "COMPLETED") return null;
-    return buildExitPoll({ gameId: game.gameId, results, groupsByState: ctx.groupsByState, playerAllianceName: ctx.playerAllianceName, majority });
+    return buildExitPoll({ gameId: game.gameId, results, groupsByState: ctx.groupsByState, playerAllianceName: ctx.playerAllianceName, playerAllianceColor: ctx.playerAllianceColor, playerPartyId: ctx.playerPartyId, contested: ctx.contested, majority });
   }, [game, ctx, voting, results, majority]);
 
   const wrap = "mx-auto max-w-[1280px] px-6 py-8";

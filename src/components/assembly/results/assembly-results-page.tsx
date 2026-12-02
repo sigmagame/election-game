@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { AllianceName } from "@/components/alliance-name";
 import { PartyMark } from "@/components/party-mark";
 import { ResultsMaps } from "@/components/results/results-maps";
-import { allianceColor, allianceFull, allianceShort } from "@/lib/party-style";
+import { blocColor, allianceFull, allianceShort } from "@/lib/party-style";
 import { ResultsOverview, StatBox } from "@/components/results/results-overview";
 import { Button } from "@/components/ui/button";
 import { getAssemblyMajority } from "@/engine/assembly-campaign-engine";
@@ -264,9 +264,11 @@ export default function AssemblyResultsPage() {
   /** The player's own group shows exactly as typed; rival groups use the short form (N.D.A, I.N.D.I.A). */
   const shown = (name: string) => (name === playerGroupName ? name : allianceShort(name));
   const groupName = (name: string) => (name === playerGroupName && !allianceFull(name) ? <span className="font-semibold">{name}</span> : <AllianceName name={name} className="font-semibold" />);
+  const contested: Record<string, number> = {};
+  voting?.results.forEach((r) => Object.keys(r.partyVotes).forEach((id) => { contested[id] = (contested[id] ?? 0) + 1; }));
   const groupList = data.allianceRows.map((a) => {
     const parties = a.parties.map((id) => ({ name: nameOf(id), seats: data.seatsWon[id] ?? 0 })).sort((x, y) => y.seats - x.seats);
-    return { name: a.name, seats: a.seats, parties, color: allianceColor(parties, a.name === playerGroupName ? game.alliance.color : undefined) };
+    return { name: a.name, seats: a.seats, parties, color: blocColor(a.name, a.parties, { isPlayer: a.name === playerGroupName, playerPartyId: game.playerPartyId, playerColor: game.alliance.color, contested }) };
   });
   // The alliance each party most often won under, shown beside it in the party-map legend.
   const partyAlliance = new Map<string, string>();

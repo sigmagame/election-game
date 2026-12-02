@@ -1,5 +1,6 @@
+import { blocColor, partyColor } from "@/lib/party-style";
 import { hashSeed, randomFor } from "@/engine/lok-sabha-voting-engine";
-import { blocKey, type LocalGroup } from "@/lib/seat-projection";
+import { allianceMemberUnion, blocKey, type LocalGroup } from "@/lib/seat-projection";
 import type { VotingConstituencyResult } from "@/types/lok-sabha-voting";
 
 /** Seat ranges in the exit poll are this share either side of the estimate (opinion polls use 10%). */
@@ -18,6 +19,8 @@ export interface ExitUnit {
   seats: number;
   lo: number;
   hi: number;
+  /** Its colour, the same on every screen (see blocColor). */
+  color: string;
 }
 
 export interface ExitStatePoll {
@@ -65,14 +68,28 @@ function gauss(rng: () => number) {
  * whoever leads after that, and seat totals get a plus or minus 5% range. Most seats are called
  * right; a few close ones are not. The same game always gives the same exit poll.
  */
+/** Seats each party contests across the whole election. */
+export function contestedSeats(results: VotingConstituencyResult[]): Record<string, number> {
+  const n: Record<string, number> = {};
+  for (const r of results) for (const id of Object.keys(r.partyVotes)) n[id] = (n[id] ?? 0) + 1;
+  return n;
+}
+
 export function buildExitPoll(opts: {
   gameId: string;
   results: VotingConstituencyResult[];
   groupsByState: Record<string, LocalGroup[]>;
   playerAllianceName: string;
   majority: number;
+  /** The colour the player picked for their own alliance. */
+  playerAllianceColor?: string;
+  playerPartyId?: string;
+  /** Seats each party contests in the whole election (defaults to these results). */
+  contested?: Record<string, number>;
 }): ExitPoll {
-  const { gameId, results, groupsByState, playerAllianceName, majority } = opts;
+  const { gameId, results, groupsByState, playerAllianceName, majority, playerAllianceColor, playerPartyId } = opts;
+  const contestedAll = opts.contested ?? contestedSeats(results);
+  const unionOf = allianceMemberUnion(groupsByState, playerAllianceName);
   const bias = new Map<string, number>();
   const stateBias = (state: string, party: string) => {
     const key = `${state}|${party}`;
@@ -125,8 +142,9 @@ export function buildExitPoll(opts: {
       const bloc = blocKey(g as LocalGroup, playerAllianceName);
       // Every seat has one candidate per alliance, so contested seats are the seats where any member stands.
       const cap = list.filter((s) => members.some((id) => id in s.weights)).length;
-      units.push({ id: bloc.id, name: bloc.name, members, alliance: true, seats: seatsWon, ...spread(seatsWon, cap) });
-      const agg = nationalBlocs.get(bloc.id) ?? { id: bloc.id, name: bloc.name, members: [], alliance: true, seats: 0, lo: 0, hi: 0 };
+      const color = blocColor(bloc.name, unionOf.get(bloc.id) ?? g.memberPartyIds, { isPlayer: g.isPlayerAlliance, playerPartyId, playerColor: playerAllianceColor, contested: contestedAll });
+      units.push({ id: bloc.id, name: bloc.name, members, alliance: true, seats: seatsWon, color, ...spread(seatsWon, cap) });
+      const agg = nationalBlocs.get(bloc.id) ?? { id: bloc.id, name: bloc.name, members: [], alliance: true, seats: 0, lo: 0, hi: 0, color };
       agg.seats += seatsWon;
       agg.members = [...new Set([...agg.members, ...members])];
       nationalBlocs.set(bloc.id, agg);
@@ -135,8 +153,8 @@ export function buildExitPoll(opts: {
     for (const id of Object.keys(contested)) {
       if (inGroup.has(id)) continue;
       const seatsWon = wins[id] ?? 0;
-      units.push({ id, name: id, members: [id], alliance: false, seats: seatsWon, ...spread(seatsWon, contested[id]) });
-      const agg = nationalLone.get(id) ?? { id, name: id, members: [id], alliance: false, seats: 0, lo: 0, hi: 0 };
+      units.push({ id, name: id, members: [id], alliance: false, seats: seatsWon, color: partyColor(id), ...spread(seatsWon, contested[id]) });
+      const agg = nationalLone.get(id) ?? { id, name: id, members: [id], alliance: false, seats: 0, lo: 0, hi: 0, color: partyColor(id) };
       agg.seats += seatsWon;
       nationalLone.set(id, agg);
       contestedNational.set(id, (contestedNational.get(id) ?? 0) + contested[id]);

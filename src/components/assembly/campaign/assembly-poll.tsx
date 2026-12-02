@@ -50,6 +50,7 @@ function unitsFor(
   shareOf: Record<string, number>,
   playerPartyId: string,
   exact: boolean,
+  playerColor?: string,
 ) {
   const raw = projectPartyRanges(rows, winnerBySeat);
   const ranges: Record<string, PartyRange> = exact ? Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, exactRange(v)])) : raw;
@@ -67,7 +68,7 @@ function unitsFor(
         seats: members.reduce((n, id) => n + (ranges[id]?.seats ?? 0), 0),
         lo: club.lo,
         hi: club.hi,
-        color: blocColor(g.name, members, { isPlayer: g.isPlayer, playerPartyId }),
+        color: blocColor(g.name, members, { isPlayer: g.isPlayer, playerPartyId, playerColor, contested: Object.fromEntries(Object.entries(ranges).map(([k, v]) => [k, v.contested])) }),
         voteShare: members.reduce((n, id) => n + (shareOf[id] ?? 0), 0),
       };
     }),
@@ -103,8 +104,8 @@ export function useAssemblyProjection(game: AssemblyGameSave, campaign: LokSabha
   }, [game]);
 
   const state = useMemo(
-    () => unitsFor(campaign.constituencySupport, winnerBySeat, groups, shareOf, game.playerPartyId, exact),
-    [campaign.constituencySupport, winnerBySeat, groups, shareOf, game.playerPartyId, exact],
+    () => unitsFor(campaign.constituencySupport, winnerBySeat, groups, shareOf, game.playerPartyId, exact, game.alliance.color),
+    [campaign.constituencySupport, winnerBySeat, groups, shareOf, game.playerPartyId, exact, game.alliance.color],
   );
   const regionRows = useMemo(
     () =>
