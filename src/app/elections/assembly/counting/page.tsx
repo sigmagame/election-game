@@ -47,7 +47,7 @@ export default function AssemblyCountingPage() {
     }));
   }, [game, results]);
   const ctx = useMemo<UnitContext | null>(
-    () => (game ? { groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.allianceName, playerPartyId: game.playerPartyId } : null),
+    () => (game ? { groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.allianceName, playerPartyId: game.playerPartyId, playerAllianceColor: game.alliance?.color } : null),
     [game],
   );
   const majority = game ? majorityMark(game.totalConstituencies) : 0;

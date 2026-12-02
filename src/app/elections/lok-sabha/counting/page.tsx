@@ -48,7 +48,7 @@ export default function LokSabhaCountingPage() {
     }));
   }, [game, results]);
   const ctx = useMemo<UnitContext | null>(
-    () => (game ? { groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.alliance.name, playerPartyId: game.playerPartyId } : null),
+    () => (game ? { groupsByState: game.stateAllianceGroups ?? {}, playerAllianceName: game.alliance.name, playerPartyId: game.playerPartyId, playerAllianceColor: game.alliance.color } : null),
     [game],
   );
   const majority = majorityMark(543);

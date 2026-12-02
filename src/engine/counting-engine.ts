@@ -225,6 +225,8 @@ export interface UnitContext {
   groupsByState: Record<string, LocalGroup[]>;
   playerAllianceName: string;
   playerPartyId: string;
+  /** The colour the player picked for their own alliance or front, if they chose a new one. */
+  playerAllianceColor?: string;
 }
 
 /** The unit a party stands in within a state: its alliance, or itself when it contests alone. */
