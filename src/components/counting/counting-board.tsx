@@ -63,7 +63,7 @@ function UnitLabel({ unit, block = false }: { unit: CountUnit | Pick<ExitUnit, "
  * Colour of an alliance on the map and bars: the same rule as the results pages (BJP lends N.D.A its saffron,
  * INC lends I.N.D.I.A its colour). Only an alliance the player created takes the player's party colour.
  */
-const colorOf = (unit: CountUnit, ctx: UnitContext) =>
+const colorOfUnit = (unit: CountUnit, ctx: UnitContext) =>
   unit.alliance ? blocColor(unit.name, unit.members, { isPlayer: unit.isPlayer, playerPartyId: ctx.playerPartyId }) : partyColor(unit.members[0] ?? unit.name);
 
 export function CountingBoard(props: CountingBoardProps) {
@@ -115,6 +115,18 @@ export function CountingBoard(props: CountingBoardProps) {
   }, [clock, started, paused, finished, speed, last]);
 
   const unitCache = useMemo(() => new Map<string, CountUnit>(), [ctx]);
+  // One colour per alliance everywhere: a front takes the colour of the first member seen, so it is the same in every state.
+  const blocColors = useMemo(() => new Map<string, string>(), [ctx]);
+  const colorOf = (unit: CountUnit, c: UnitContext) => {
+    if (!unit.alliance || allianceFull(unit.name)) return colorOfUnit(unit, c);
+    const key = unit.name.trim().toLowerCase();
+    let hex = blocColors.get(key);
+    if (!hex) {
+      hex = colorOfUnit(unit, c);
+      blocColors.set(key, hex);
+    }
+    return hex;
+  };
   const unitFor = (state: string, party: string) => {
     const key = `${state}|${party}`;
     let u = unitCache.get(key);

@@ -137,6 +137,8 @@ export interface AssemblyGovernmentOutcome {
   negotiated?: boolean;
   /** True when the government rules as a minority after a floor test. */
   minority?: boolean;
+  /** Parties that back the government from outside: they are not members and hold no ministries. */
+  outsideSupport?: { partyId: string; seats: number }[];
 }
 
 /**

@@ -15,7 +15,7 @@ export type GovLeader = { role: string; partyId: string; name: string; note: str
  * ministers with a party filter. Shared by the Lok Sabha and Assembly cabinet pages.
  */
 export function GovernmentView({
-  title, blocName, statusNote, totalSeats, majority, parties, leaders, ministries, ministriesTitle, ministriesNote, footer, highlightPartyId,
+  title, blocName, statusNote, totalSeats, majority, parties, outside = [], leaders, ministries, ministriesTitle, ministriesNote, footer, highlightPartyId,
 }: {
   title: string;
   blocName: string;
@@ -23,6 +23,8 @@ export function GovernmentView({
   totalSeats: number;
   majority: number;
   parties: GovParty[];
+  /** Parties backing the government from outside: shown in the coalition bar, never given ministries. */
+  outside?: GovParty[];
   leaders: GovLeader[];
   ministries: GovMinistry[];
   ministriesTitle: string;
@@ -34,6 +36,8 @@ export function GovernmentView({
   const [query, setQuery] = useState("");
   const blocSeats = parties.reduce((n, p) => n + p.seats, 0);
   const sorted = useMemo(() => [...parties].sort((a, b) => b.seats - a.seats), [parties]);
+  const outsideSorted = useMemo(() => [...outside].sort((a, b) => b.seats - a.seats), [outside]);
+  const outsideSeats = outside.reduce((n, p) => n + p.seats, 0);
   const counts = useMemo(() => {
     const map: Record<string, number> = {};
     for (const m of ministries) map[m.partyId] = (map[m.partyId] ?? 0) + 1;
@@ -77,21 +81,42 @@ export function GovernmentView({
       <section className="mt-6 rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-lg font-semibold">Coalition</h2>
-          <span className="text-sm text-muted-foreground">{blocSeats} seats</span>
+          <span className="text-sm text-muted-foreground">
+            {blocSeats} seats in government{outsideSeats ? ` · ${outsideSeats} outside support` : ""}
+          </span>
         </div>
         <div className="relative mt-4 flex h-7 overflow-hidden rounded-md bg-muted">
           {sorted.map((p) => (
             <div key={p.partyId} title={`${p.name}: ${p.seats}`} style={{ width: `${(p.seats / totalSeats) * 100}%`, background: partyColor(p.partyId) }} className="h-full border-r border-background/60 last:border-r-0" />
           ))}
+          {outsideSorted.map((p) => (
+            <div
+              key={`outside-${p.partyId}`}
+              title={`${p.name}: ${p.seats} (outside support)`}
+              style={{
+                width: `${(p.seats / totalSeats) * 100}%`,
+                backgroundImage: `repeating-linear-gradient(45deg, ${partyColor(p.partyId)} 0 6px, color-mix(in oklab, ${partyColor(p.partyId)} 40%, white) 6px 12px)`,
+              }}
+              className="h-full border-r border-background/60"
+            />
+          ))}
           <div className="absolute inset-y-0 w-[3px] bg-foreground/80" style={{ left: majorityLeft }} aria-hidden />
         </div>
-        <p className="mt-1 text-right text-xs text-muted-foreground">Black line: majority mark ({majority})</p>
+        <p className="mt-1 text-right text-xs text-muted-foreground">Black line: majority mark ({majority}){outsideSeats ? " · hatched: outside support" : ""}</p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {sorted.map((p) => (
             <li key={p.partyId} className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm tablet:min-h-11 ${p.partyId === highlightPartyId ? "border-brand bg-brand/10" : "border-border bg-background"}`}>
               <PartyMark id={p.partyId} size={20} />
               <span className="font-medium">{p.name}</span>
               <span className="tabular-nums text-muted-foreground">{p.seats}</span>
+            </li>
+          ))}
+          {outsideSorted.map((p) => (
+            <li key={`outside-${p.partyId}`} className="flex items-center gap-2 rounded-full border border-dashed px-3 py-1.5 text-sm tablet:min-h-11" style={{ borderColor: partyColor(p.partyId) }}>
+              <PartyMark id={p.partyId} size={20} />
+              <span className="font-medium">{p.name}</span>
+              <span className="tabular-nums text-muted-foreground">{p.seats}</span>
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[10.5px] font-bold text-foreground/70">Outside support</span>
             </li>
           ))}
         </ul>

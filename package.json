@@ -9,7 +9,7 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:negotiation": "npx tsx scripts/test-negotiation.ts",
+    "test:negotiation": "npx tsx scripts/test-negotiation.ts && npx tsx scripts/test-negotiation-rules.ts",
     "test:assembly": "npx tsx scripts/test-assembly-campaign.ts",
     "test:lok-sabha-cabinet": "tsx scripts/test-lok-sabha-cabinet.ts",
     "test:assembly-voting": "npx tsx scripts/test-assembly-voting.ts",

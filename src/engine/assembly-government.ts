@@ -36,6 +36,7 @@ export function applyNegotiationToOutcome(
     chiefMinisterPartyId: snapshot.primeMinisterPartyId ?? topParty ?? null,
     playerInGovernment,
     negotiated: true,
+    outsideSupport: (snapshot.outsideSupporters ?? []).filter((party) => !(party.partyId in partySeats)),
     minority: Boolean(snapshot.minority) || save.outcome?.kind === "MINORITY_GOVERNMENT",
   };
 }

@@ -267,6 +267,7 @@ export default function AssemblyCabinetPage() {
             majority={Math.floor(game.totalConstituencies / 2) + 1}
             highlightPartyId={game.playerPartyId}
             parties={cabinet.parties.map((party) => ({ partyId: party.partyId, name: nm(party.partyId), seats: party.seats }))}
+            outside={(outcome.outsideSupport ?? []).map((party) => ({ partyId: party.partyId, name: nm(party.partyId), seats: party.seats }))}
             leaders={[
               { role: "Chief Minister", partyId: cabinet.chiefMinisterPartyId, name: nm(cabinet.chiefMinisterPartyId), note: "Leader of the Government" },
               ...(cabinet.deputyChiefMinisterPartyId ? [{ role: "Deputy Chief Minister", partyId: cabinet.deputyChiefMinisterPartyId, name: nm(cabinet.deputyChiefMinisterPartyId), note: "Second Position in the Government" }] : []),

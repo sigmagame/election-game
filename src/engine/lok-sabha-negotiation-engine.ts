@@ -737,7 +737,7 @@ export function getNegotiationBlocTally(
         ? overview.playerPartyId
         : overview.rules.kind !== "ASSEMBLY" || holderSeats >= topSeats
         ? holder
-        : (group.parties.slice().sort(byName)[0]?.partyId ?? holder);
+        : (group.parties.slice().sort((a, b) => b.seats - a.seats || byName(a, b))[0]?.partyId ?? holder);
       return {
         ...group,
         name: blocNames[group.id] ?? group.name,
@@ -921,7 +921,7 @@ export function respondToNegotiationOffer(
     } else {
       const offeredPoints = portfolioPoints(counterTerms);
       const price = offer.joinPrice ?? joinAcceptancePoints(rulesOf(save));
-      if (offeredPoints >= price) {
+      if (offeredPoints >= satisfiedAt(price)) {
         offers[index] = {
           ...offer,
           terms: counterTerms.trim(),
@@ -949,6 +949,13 @@ export function respondToNegotiationOffer(
     }
   }
   const what = offer.arrangement === "JOIN" ? "offer to join" : "request for outside support";
+  if (offers[index].status === "ACCEPTED" && offer.arrangement === "JOIN") {
+    // Accepting must not promise more posts than the cabinet has: check this deal against the others.
+    const others = offers.filter((_, i) => i !== index);
+    const wanted = promisedPosts(offers[index].terms);
+    const shortage = wanted ? postShortage(wanted, others, rulesOf(save).kind) : null;
+    if (shortage) throw new Error(shortage);
+  }
   const after = offers[index];
   const events: NegotiationEvent[] = [...(save.events ?? [])];
   const say = (text: string, kind: NegotiationEventKind = "PLAYER") =>
@@ -1438,8 +1445,8 @@ export function runFloorTest(
 
 /**
  * What happens when the 14 days and the extension week end without a bloc at 272 seats. The largest
- * bloc is invited to form the government and must win a floor test; if it fails, the second largest
- * (with at least 80 seats) is invited. The result is one of:
+ * bloc is invited to form the government and must win a floor test; if it fails, the next largest blocs
+ * (each with at least 80 seats, scaled) are invited in turn. The result is one of:
  *  - FLOOR_TEST_MAJORITY: the vote carried with 272+ votes for it, so it has a working majority;
  *  - MINORITY_GOVERNMENT: it carried on abstentions with fewer than 272 votes for it;
  *  - HUNG_PARLIAMENT: no invited bloc could win, so there is no government and fresh elections follow.
@@ -1451,9 +1458,9 @@ export function resolveNegotiationDeadline(
 ): NegotiationSave {
   if (save.majoritySnapshot || save.outcome) return save;
   const tally = getNegotiationBlocTally(overview, save);
-  const invited = tally
-    .filter((bloc, index) => index === 0 || bloc.seats >= scaledSeats(80, overview))
-    .slice(0, 2);
+  // The largest bloc is invited first, then every other bloc, alliance or front with enough seats, in order of
+  // seats. Each gets a floor test; the first to carry forms the government, and only if all fail is it hung.
+  const invited = tally.filter((bloc, index) => index === 0 || bloc.seats >= scaledSeats(80, overview));
   const floorTests: FloorTestRecord[] = [];
   const events = [...(save.events ?? [])];
   const day = Math.min(save.day, overview.rules.totalDays);
@@ -1667,6 +1674,12 @@ export interface PortfolioPackage {
  * for a cabinet of 84 points and scaled to the cabinet actually being shared (the Union cabinet is
  * now 236 points), so TOTAL_PORTFOLIO_POINTS stays 84 as the scaling base.
  */
+/** A party is satisfied by a package worth at least this share of its price (rounded up). */
+export const SATISFACTION_SHARE = 0.8;
+export function satisfiedAt(price: number): number {
+  return Math.ceil(price * SATISFACTION_SHARE);
+}
+
 export const JOIN_ACCEPTANCE_POINTS = 10;
 export const TOTAL_PORTFOLIO_POINTS = 84;
 /** Points a party wants to join, scaled to the size of the cabinet being shared. */
@@ -1756,6 +1769,64 @@ export const UNION_PACKAGE_LIMITS = { key: 10, big: 24, small: 12, independent: 
 /** The most a state cabinet can hold: every Minister post and every Deputy Minister post. */
 const STATE_TIER_COUNTS = { key: 0, big: MINISTER_COUNT, small: DEPUTY_COUNT };
 export const STATE_PACKAGE_LIMITS = STATE_TIER_COUNTS;
+
+type PostSource = { status: string; arrangement: string; terms: string };
+const POST_TIERS_ORDER: Array<keyof PortfolioPackage> = ["key", "big", "small", "independent", "regular"];
+
+/** The posts a deal's terms promise, whatever the election: Union tiers, or Ministers and Deputy Ministers. */
+export function promisedPosts(terms: string): PortfolioPackage | undefined {
+  const union = parsePostCounts(terms);
+  if (union) return union;
+  const state = parseStatePosts(terms);
+  return state ? { key: 0, big: state.ministers, small: state.deputies, independent: 0, regular: 0 } : undefined;
+}
+
+/** Most posts of each kind that deals can promise. A state keeps one Minister post for the Chief Minister's party. */
+export function postLimits(kind: NegotiationElectionKind | undefined): PortfolioPackage {
+  return kind === "ASSEMBLY"
+    ? { key: 0, big: MINISTER_COUNT - 1, small: DEPUTY_COUNT, independent: 0, regular: 0 }
+    : { ...UNION_PACKAGE_LIMITS };
+}
+
+/** Posts already promised in agreed (accepted) join deals. */
+export function postsPromisedIn(offers: PostSource[]): PortfolioPackage {
+  const total: PortfolioPackage = { key: 0, big: 0, small: 0, independent: 0, regular: 0 };
+  for (const offer of offers) {
+    if (offer.status !== "ACCEPTED" || offer.arrangement !== "JOIN") continue;
+    const posts = promisedPosts(offer.terms);
+    if (posts) for (const tier of POST_TIERS_ORDER) total[tier] += posts[tier];
+  }
+  return total;
+}
+
+/** What is still free to promise: each limit minus the posts in agreed deals. */
+export function postsLeft(offers: PostSource[], kind: NegotiationElectionKind | undefined): PortfolioPackage {
+  const limits = postLimits(kind);
+  const promised = postsPromisedIn(offers);
+  const left = { ...limits };
+  for (const tier of POST_TIERS_ORDER) left[tier] = Math.max(0, limits[tier] - promised[tier]);
+  return left;
+}
+
+const POST_TIER_NAMES: Record<NegotiationElectionKind, Record<keyof PortfolioPackage, string>> = {
+  LOK_SABHA: { key: "Key", big: "Big", small: "Small", independent: "MoS (Independent Charge)", regular: "Minister of State" },
+  ASSEMBLY: { key: "Key", big: "Minister", small: "Deputy Minister", independent: "-", regular: "-" },
+};
+
+/** An error message when `asked` would take more of any post than is left, else null. */
+export function postShortage(
+  asked: PortfolioPackage,
+  offers: PostSource[],
+  kind: NegotiationElectionKind | undefined,
+): string | null {
+  const left = postsLeft(offers, kind);
+  const names = POST_TIER_NAMES[kind === "ASSEMBLY" ? "ASSEMBLY" : "LOK_SABHA"];
+  for (const tier of POST_TIERS_ORDER) {
+    if (asked[tier] > left[tier])
+      return `Not enough posts left: ${asked[tier]} ${names[tier]} post${asked[tier] === 1 ? "" : "s"} asked, but only ${left[tier]} ${left[tier] === 1 ? "is" : "are"} still free after the deals already agreed.`;
+  }
+  return null;
+}
 /** What a party counters with when a proposal falls short: exactly enough to join. */
 function aiCounterPackage(kind: NegotiationElectionKind | undefined): PortfolioPackage {
   if (kind !== "ASSEMBLY") return UNION_AI_COUNTER_PACKAGE;
@@ -2011,24 +2082,11 @@ export function submitNegotiationOffer(
     )
   )
     throw new Error(`${bloc.name} has already agreed to this arrangement.`);
-  if (rules.kind === "ASSEMBLY" && arrangement === "JOIN") {
+  if (arrangement === "JOIN") {
     // The cabinet has only so many posts: deals already agreed take theirs first.
-    const offered = parseStatePosts(terms);
-    if (offered) {
-      let ministers = offered.ministers;
-      let deputies = offered.deputies;
-      for (const o of save.offers) {
-        const posts = o.status === "ACCEPTED" && o.arrangement === "JOIN" ? parseStatePosts(o.terms) : null;
-        if (posts) {
-          ministers += posts.ministers;
-          deputies += posts.deputies;
-        }
-      }
-      if (ministers > MINISTER_COUNT - 1 || deputies > DEPUTY_COUNT)
-        throw new Error(
-          `Not enough posts left: with the deals already agreed, this would promise ${ministers} Ministers (the cabinet keeps at least one for the Chief Minister's party out of ${MINISTER_COUNT}) and ${deputies} Deputy Ministers (only ${DEPUTY_COUNT} exist).`,
-        );
-    }
+    const wanted = promisedPosts(terms);
+    const shortage = wanted ? postShortage(wanted, save.offers, rules.kind) : null;
+    if (shortage) throw new Error(shortage);
   }
   const created = createNegotiationOffer(save, bloc, arrangement, terms);
   const index = created.offers.length - 1;
@@ -2047,7 +2105,7 @@ export function submitNegotiationOffer(
         ? buildPortfolioPackage(price, rules.kind)
         : aiCounterPackage(rules.kind);
     decided =
-      offered >= price
+      offered >= satisfiedAt(price)
         ? {
             ...offer,
             joinPrice: price,
