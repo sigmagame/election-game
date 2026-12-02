@@ -65,11 +65,11 @@ export function ResultsMaps({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:h-[720px] lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1fr)] tablet:h-auto tablet:min-h-0 tablet:grid-rows-none tablet:items-start tablet:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="mt-4 grid gap-4 lg:h-[720px] lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1fr)] tablet:h-[560px] tablet:grid-rows-[minmax(0,1fr)] tablet:items-stretch tablet:grid-cols-[minmax(0,1fr)_280px]">
         <ElectionMap kind={kind} state={state} title="Winner by seat" fill={fill} label={label} zoomable fillHeight />
-        <aside className="flex min-h-[320px] min-w-0 flex-col rounded-xl border border-border bg-card p-4 lg:min-h-0">
+        <aside className="flex min-h-[320px] min-w-0 flex-col rounded-xl border border-border bg-card p-4 lg:min-h-0 tablet:min-h-0">
           <h3 className="shrink-0 text-sm font-semibold">Legend · seats won</h3>
-          <ul className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+          <ul className="scroll-rail mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-2">
             {sub === "alliance"
               ? groups.filter((g) => g.seats > 0).map((g) => (
                   <li key={g.name} className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2.5 text-sm">
