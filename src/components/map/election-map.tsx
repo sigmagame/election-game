@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 
-type MapItem = { d: string; c: [number, number]; tiny?: 1 };
+type MapItem = { d: string; c: [number, number]; tiny?: 1 | 2 };
 type MapData = { viewBox: [number, number]; items: Record<string, MapItem> };
 
 export type MapLegendItem = { color: string; label: string };
@@ -151,9 +151,18 @@ export function ElectionMap({
       <g ref={shapes}>
       {Object.entries(data.items).map(([id, it]) => (
         <g key={id} onPointerDown={(e) => { lastPointer.current = e.pointerType; }} onMouseMove={(e) => move(e, id)} onMouseEnter={(e) => move(e, id)} onClick={() => tap(id)} className={onSelect ? "cursor-pointer" : undefined}>
-          <path d={it.d} fill={fill(id)} stroke="var(--map-stroke)" strokeWidth={0.6} strokeLinejoin="round" style={{ strokeWidth: "var(--map-stroke-width)", transition: "fill 0.4s" }} />
-          {it.tiny ? <circle cx={it.c[0]} cy={it.c[1]} r={5} fill={fill(id)} stroke="var(--map-stroke)" strokeWidth={0.8} /> : null}
-          {it.tiny ? <circle cx={it.c[0]} cy={it.c[1]} r={10} fill="transparent" className="hidden tablet:inline" /> : null}
+          {it.tiny === 2 ? (
+            // An island group (Lakshadweep): every island is drawn and coloured, thickened so each one can be seen and tapped.
+            <>
+              <path d={it.d} fill="none" stroke="var(--map-stroke)" strokeWidth={3.4} strokeLinejoin="round" />
+              <path d={it.d} fill={fill(id)} stroke={fill(id)} strokeWidth={2.2} strokeLinejoin="round" style={{ transition: "fill 0.4s, stroke 0.4s" }} />
+              <path d={it.d} fill="none" stroke="transparent" strokeWidth={12} strokeLinejoin="round" pointerEvents="stroke" />
+            </>
+          ) : (
+            <path d={it.d} fill={fill(id)} stroke="var(--map-stroke)" strokeWidth={0.6} strokeLinejoin="round" style={{ strokeWidth: "var(--map-stroke-width)", transition: "fill 0.4s" }} />
+          )}
+          {it.tiny === 1 ? <circle cx={it.c[0]} cy={it.c[1]} r={5} fill={fill(id)} stroke="var(--map-stroke)" strokeWidth={0.8} /> : null}
+          {it.tiny === 1 ? <circle cx={it.c[0]} cy={it.c[1]} r={10} fill="transparent" className="hidden tablet:inline" /> : null}
         </g>
       ))}
       </g>
