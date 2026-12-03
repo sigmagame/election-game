@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import UseAnimations from "react-useanimations";
-import plusToX from "react-useanimations/lib/plusToX";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { AllianceName } from "@/components/alliance-name";
 import { ElectionMap } from "@/components/map/election-map";
 import { PartyMark } from "@/components/party-mark";
@@ -454,16 +452,17 @@ export function CountingBoard(props: CountingBoardProps) {
           <h2 className="font-heading text-base font-semibold">{props.groupTitle}</h2>
           <div className="flex items-center gap-3">
             {groupsOpen ? <span className="text-xs text-muted-foreground">Seats won and still leading for each group. Round shows the longest seat. Click a row to see its seats.</span> : <span className="text-xs text-muted-foreground">{groups.length} {props.groupNoun.toLowerCase()}{groups.length === 1 ? "" : "s"} hidden</span>}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               aria-expanded={groupsOpen}
               aria-label={groupsOpen ? "Minimize the results table" : "Expand the results table"}
               title={groupsOpen ? "Minimize" : "Expand"}
               onClick={() => setGroupsOpen((o) => !o)}
-              className="inline-grid size-9 shrink-0 place-items-center rounded-lg text-foreground hover:bg-muted tablet:size-11 [&>div]:!size-full [&_svg]:!size-full"
             >
-              <UseAnimations animation={plusToX} size={32} strokeColor="currentColor" reverse={groupsOpen} wrapperStyle={{ padding: 4 }} />
-            </button>
+              <Plus aria-hidden="true" className={`size-6 tablet:size-7 transition-transform duration-300 ease-out ${groupsOpen ? "rotate-45" : "rotate-0"}`} />
+            </Button>
           </div>
         </div>
         {groupsOpen ? (
