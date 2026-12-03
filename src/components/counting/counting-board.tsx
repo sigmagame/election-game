@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import UseAnimations from "react-useanimations";
+import plusToX from "react-useanimations/lib/plusToX";
+import { Search } from "lucide-react";
 import { AllianceName } from "@/components/alliance-name";
 import { ElectionMap } from "@/components/map/election-map";
 import { PartyMark } from "@/components/party-mark";
@@ -452,9 +454,15 @@ export function CountingBoard(props: CountingBoardProps) {
           <h2 className="font-heading text-base font-semibold">{props.groupTitle}</h2>
           <div className="flex items-center gap-3">
             {groupsOpen ? <span className="text-xs text-muted-foreground">Seats won and still leading for each group. Round shows the longest seat. Click a row to see its seats.</span> : <span className="text-xs text-muted-foreground">{groups.length} {props.groupNoun.toLowerCase()}{groups.length === 1 ? "" : "s"} hidden</span>}
-            <button type="button" aria-expanded={groupsOpen} onClick={() => setGroupsOpen((o) => !o)} className="inline-flex min-h-9 tablet:min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
-              {groupsOpen ? <ChevronUp aria-hidden="true" className="size-4" /> : <ChevronDown aria-hidden="true" className="size-4" />}
-              {groupsOpen ? "Minimize" : "Expand"}
+            <button
+              type="button"
+              aria-expanded={groupsOpen}
+              aria-label={groupsOpen ? "Minimize the results table" : "Expand the results table"}
+              title={groupsOpen ? "Minimize" : "Expand"}
+              onClick={() => setGroupsOpen((o) => !o)}
+              className="inline-grid size-9 shrink-0 place-items-center rounded-lg text-foreground hover:bg-muted tablet:size-11 [&>div]:!size-full [&_svg]:!size-full"
+            >
+              <UseAnimations animation={plusToX} size={32} strokeColor="currentColor" reverse={groupsOpen} wrapperStyle={{ padding: 4 }} />
             </button>
           </div>
         </div>
