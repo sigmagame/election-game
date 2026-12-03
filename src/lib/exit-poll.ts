@@ -75,6 +75,7 @@ export function contestedSeats(results: VotingConstituencyResult[]): Record<stri
   return n;
 }
 
+
 export function buildExitPoll(opts: {
   gameId: string;
   results: VotingConstituencyResult[];
