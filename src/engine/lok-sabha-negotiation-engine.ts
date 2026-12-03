@@ -451,6 +451,8 @@ export interface FloorTestRecord {
   votes: Array<{ partyId: string; seats: number; vote: FloorVote }>;
   /** The bloc's own members and formal outside supporters, who all vote for it. Not part of `votes`. */
   supporters?: Array<{ partyId: string; seats: number; vote: FloorVote }>;
+  /** Who sits with whom on the floor: each alliance, front or lone party and its parties. The tested bloc is first. */
+  groups?: Array<{ id: string; name: string; partyIds: string[] }>;
 }
 
 export interface NegotiationOutcome {
@@ -1429,6 +1431,15 @@ export function runFloorTest(
           : "ABSTAIN";
     votes.push({ partyId: row.partyId, seats: row.seats, vote });
   }
+  const groupMap = new Map<string, { id: string; name: string; partyIds: string[] }>();
+  groupMap.set(candidate.id, { id: candidate.id, name: candidate.name, partyIds: [...supporting] });
+  for (const item of votes) {
+    const group = groupOf(item.partyId);
+    const key = group ? group.id : item.partyId;
+    const entry = groupMap.get(key) ?? { id: key, name: group ? group.name : item.partyId, partyIds: [] };
+    entry.partyIds.push(item.partyId);
+    groupMap.set(key, entry);
+  }
   const sum = (kind: FloorVote) =>
     votes.filter((item) => item.vote === kind).reduce((n, item) => n + item.seats, 0);
   const forSeats = candidate.seats + sum("FOR");
@@ -1442,6 +1453,7 @@ export function runFloorTest(
     abstainSeats: sum("ABSTAIN"),
     passed: forSeats > againstSeats,
     votes,
+    groups: [...groupMap.values()],
     supporters: [...candidate.parties, ...candidate.outsideSupporters].map((party) => ({
       partyId: party.partyId,
       seats: party.seats,
@@ -1597,17 +1609,23 @@ export function advanceNegotiationDay(
   const majority = findMajority(next);
   next = { ...next, day: nextDay };
   if (majority) {
+    // Even a bloc with a majority faces the House: it goes through a floor test like any other government.
+    const record = runFloorTest(overview, next, majority);
     return persistNegotiationSave({
       ...next,
       completed: true,
       winningBlocId: majority.id,
       majoritySnapshot: snapshotOf(majority, false),
-      outcome: { kind: "MAJORITY", floorTests: [] },
+      outcome: { kind: "MAJORITY", floorTests: [record] },
       events: [
         ...(next.events ?? []),
         {
           day: save.day,
           text: `${majority.name} reached ${majority.seats} seats and will form the government.`,
+        },
+        {
+          day: save.day,
+          text: `Floor test for ${majority.name}: ${record.forSeats} for, ${record.againstSeats} against, ${record.abstainSeats} abstaining. ${record.passed ? "It carried." : "It failed."}`,
         },
       ].slice(-EVENT_LOG_LIMIT),
     });
@@ -1649,7 +1667,10 @@ export function recordMajorityWithoutNegotiation(
     ...existing,
     completed: true,
     winningBlocId: bloc.id,
-    outcome: { kind: "MAJORITY", floorTests: [] },
+    outcome: {
+      kind: "MAJORITY",
+      floorTests: tallyBloc ? [runFloorTest(overview, existing, tallyBloc)] : [],
+    },
     majoritySnapshot: {
       id: bloc.id,
       name: bloc.name,

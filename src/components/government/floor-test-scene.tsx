@@ -9,30 +9,33 @@ const VIEW_W = 640;
 const VIEW_H = 330;
 const VOTE_COLOR: Record<FloorVote, string> = { FOR: "#16a34a", AGAINST: "#dc2626", ABSTAIN: "#9ca3af" };
 const VOTE_WORD: Record<FloorVote, string> = { FOR: "Aye", AGAINST: "No", ABSTAIN: "Abstain" };
-const BLOC_MS = 4500;
+const KIND_MS = 1100;
 const HOLD_MS = 1800;
 
 type Dot = { x: number; y: number };
 
-/** Dots on concentric half-rings, ordered left to right so each party sits in one block. */
-function layoutDots(total: number): Dot[] {
-  const rings = total < 40 ? 3 : 5;
-  const radii = Array.from({ length: rings }, (_, i) => 150 + i * (140 / (rings - 1)));
+/** One dot per MP on concentric half-rings, ordered left to right so each party sits in one block. */
+function layoutDots(total: number): { dots: Dot[]; r: number } {
+  const inner = 95;
+  const outer = 295;
+  const perDot = Math.sqrt((Math.PI * (outer * outer - inner * inner)) / 2 / Math.max(1, total));
+  const rings = Math.max(2, Math.round((outer - inner) / perDot) + 1);
+  const radii = Array.from({ length: rings }, (_, i) => inner + (i * (outer - inner)) / (rings - 1));
   const sum = radii.reduce((a, b) => a + b, 0);
-  const counts = radii.map((r) => Math.max(2, Math.round((total * r) / sum)));
+  const counts = radii.map((rad) => Math.max(2, Math.round((total * rad) / sum)));
   counts[counts.length - 1] += total - counts.reduce((a, b) => a + b, 0);
   const cx = VIEW_W / 2;
   const cy = VIEW_H - 20;
   const dots: { a: number; r: number; x: number; y: number }[] = [];
-  radii.forEach((r, ri) => {
+  radii.forEach((rad, ri) => {
     const n = Math.max(2, counts[ri]);
     for (let i = 0; i < n; i++) {
       const a = Math.PI - (Math.PI * i) / (n - 1);
-      dots.push({ a, r, x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) });
+      dots.push({ a, r: rad, x: cx + rad * Math.cos(a), y: cy - rad * Math.sin(a) });
     }
   });
   dots.sort((p, q) => q.a - p.a || p.r - q.r);
-  return dots.slice(0, total);
+  return { dots: dots.slice(0, total), r: Math.min(9, Math.max(2.4, perDot * 0.36)) };
 }
 
 function blip(vote: FloorVote) {
@@ -61,18 +64,16 @@ function blip(vote: FloorVote) {
 export function FloorTestScene({
   tests,
   partyNames,
-  seatsPerDot,
   allianceShort,
   children,
 }: {
   tests: FloorTestRecord[];
   partyNames: Record<string, string>;
-  seatsPerDot: number;
   allianceShort: (name: string) => string;
   children?: ReactNode;
 }) {
   const [index, setIndex] = useState(0);
-  const [step, setStep] = useState(0);
+  const [cursor, setCursor] = useState(0);
   const [finished, setFinished] = useState(false);
   const [sound, setSound] = useState(false);
   const [table, setTable] = useState(false);
@@ -81,33 +82,64 @@ export function FloorTestScene({
   soundRef.current = sound;
 
   const test = tests[Math.min(index, tests.length - 1)];
-  const order = useMemo(() => [...(test.supporters ?? [{ partyId: test.blocId, seats: test.blocSeats, vote: "FOR" as FloorVote }]), ...test.votes].sort((a, b) => b.seats - a.seats || a.partyId.localeCompare(b.partyId)), [test]);
   const layout = useMemo(() => {
-    const sized = order.map((v) => ({ ...v, dots: Math.max(1, Math.round(v.seats / seatsPerDot)) }));
-    const total = sized.reduce((a, v) => a + v.dots, 0);
-    const dots = layoutDots(total);
-    let k = 0;
-    return {
-      dots,
-      groups: sized.map((v) => {
-        const own = dots.slice(k, k + v.dots);
-        k += v.dots;
-        const cx = own.reduce((a, d) => a + d.x, 0) / own.length;
-        const cy = own.reduce((a, d) => a + d.y, 0) / own.length;
-        return { ...v, own, cx, cy };
-      }),
-      total,
-    };
-  }, [order, seatsPerDot]);
+    // Everyone on the floor. Alliances and fronts sit and vote together: the tested bloc first, then the others, largest first.
+    const all = [...(test.supporters ?? [{ partyId: test.blocId, seats: test.blocSeats, vote: "FOR" as FloorVote }]), ...test.votes];
+    const byId = new Map(all.map((v) => [v.partyId, v]));
+    const recorded = test.groups ?? [
+      { id: test.blocId, name: test.blocName, partyIds: (test.supporters ?? [{ partyId: test.blocId }]).map((p) => p.partyId) },
+      ...test.votes.map((v) => ({ id: v.partyId, name: v.partyId, partyIds: [v.partyId] })),
+    ];
+    const placed = new Set<string>();
+    const blocsRaw = recorded
+      .map((g) => {
+        const parties = g.partyIds
+          .filter((id) => byId.has(id) && !placed.has(id))
+          .map((id) => { placed.add(id); return byId.get(id)!; })
+          .sort((x, y) => y.seats - x.seats || x.partyId.localeCompare(y.partyId));
+        return { id: g.id, name: g.name, parties, seats: parties.reduce((n, p) => n + p.seats, 0) };
+      })
+      .filter((g) => g.parties.length > 0);
+    all.filter((v) => !placed.has(v.partyId)).forEach((v) => blocsRaw.push({ id: v.partyId, name: v.partyId, parties: [v], seats: v.seats }));
+    blocsRaw.sort((x, y) => Number(y.id === test.blocId) - Number(x.id === test.blocId) || y.seats - x.seats);
 
-  const revealed = finished ? layout.groups.length : step;
-  const done = revealed >= layout.groups.length;
-  const tally = layout.groups.slice(0, revealed).reduce(
-    (acc, g) => ({ ...acc, [g.vote]: acc[g.vote] + g.seats }),
-    { FOR: 0, AGAINST: 0, ABSTAIN: 0 } as Record<FloorVote, number>,
-  );
-  const houseSeats = order.reduce((a, v) => a + v.seats, 0) || 1;
-  const current = !done && revealed > 0 ? layout.groups[revealed - 1] : null;
+    const flat = blocsRaw.flatMap((g) => g.parties.map((p) => ({ ...p, blocId: g.id })));
+    const total = flat.reduce((n, v) => n + Math.max(1, v.seats), 0);
+    const { dots, r } = layoutDots(total);
+    let k = 0;
+    const groups = flat.map((v) => {
+      const n = Math.max(1, v.seats);
+      const own = dots.slice(k, k + n);
+      k += n;
+      return { ...v, n, own, cx: own.reduce((a, d) => a + d.x, 0) / own.length, cy: own.reduce((a, d) => a + d.y, 0) / own.length };
+    });
+    const blocs = blocsRaw.map((g) => ({
+      id: g.id,
+      name: g.name,
+      label: g.id === test.blocId ? allianceShort(test.blocName) : g.parties.length > 1 ? allianceShort(g.name) : partyNames[g.parties[0].partyId] ?? g.parties[0].partyId,
+      together: g.parties.length > 1 && g.parties.every((p) => p.vote === g.parties[0].vote),
+      members: groups.map((p, i) => (p.blocId === g.id ? i : -1)).filter((i) => i >= 0),
+    }));
+    // The order of the count: every Aye at once, then every No, then every Abstain. Within a kind, bloc by bloc.
+    const sequence: { gi: number; di: number; vote: FloorVote; blocId: string }[] = [];
+    const kindStart: Record<FloorVote, number> = { FOR: -1, AGAINST: -1, ABSTAIN: -1 };
+    (["FOR", "AGAINST", "ABSTAIN"] as FloorVote[]).forEach((vote) => {
+      kindStart[vote] = sequence.length;
+      groups.forEach((g, gi) => { if (g.vote === vote) for (let di = 0; di < g.n; di++) sequence.push({ gi, di, vote, blocId: g.blocId }); });
+    });
+    return { groups, blocs, sequence, kindStart, total, r };
+  }, [test, partyNames, allianceShort]);
+
+  const total = layout.total;
+  const spoken = finished ? total : Math.min(cursor, total);
+  const done = spoken >= total;
+  const tally = { FOR: 0, AGAINST: 0, ABSTAIN: 0 } as Record<FloorVote, number>;
+  for (let i = 0; i < spoken; i++) tally[layout.sequence[i].vote] += 1;
+  // A kind lights up all at once, the moment its count starts; the counter then climbs.
+  const lit = (v: FloorVote) => spoken > layout.kindStart[v] && layout.sequence.some((m) => m.vote === v);
+  const votedIn = layout.groups.map((g) => (lit(g.vote) ? g.n : 0));
+  const houseSeats = total;
+  const current = !done && spoken > 0 ? { vote: layout.sequence[spoken - 1].vote } : null;
   const margin = Math.abs(test.forSeats - test.againstSeats);
 
   // Reduced motion, or a test already watched: show the final result straight away.
@@ -123,18 +155,21 @@ export function FloorTestScene({
     }
   }, [seenKey, tests.length]);
 
-  // Advance party by party, hold the result, then move to the next bloc.
+  // Ayes, then Noes, then Abstained: each kind lights up at once and its counter climbs. Then the result is held.
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || finished) return;
     const lastTest = index >= tests.length - 1;
-    if (!done) {
-      const wait = step === 0 ? 700 : Math.min(900, Math.max(250, BLOC_MS / Math.max(1, layout.groups.length)));
+    if (cursor < total) {
+      const here = layout.sequence[cursor].vote;
+      const size = layout.sequence.filter((m) => m.vote === here).length;
+      const step = Math.max(1, Math.ceil((size * 40) / KIND_MS));
+      const newKind = cursor === 0 || layout.sequence[cursor - 1].vote !== here;
       const t = window.setTimeout(() => {
-        const next = step + 1;
-        setStep(next);
-        const g = layout.groups[next - 1];
-        if (g && soundRef.current) blip(g.vote);
-      }, wait);
+        const end = layout.kindStart[here] + size;
+        const next = Math.min(end, newKind ? cursor + 1 : cursor + step);
+        setCursor(next);
+        if (newKind && soundRef.current) blip(here);
+      }, cursor === 0 ? 700 : newKind ? 450 : 40);
       return () => window.clearTimeout(t);
     }
     if (lastTest) {
@@ -142,13 +177,13 @@ export function FloorTestScene({
       try { window.sessionStorage.setItem(seenKey, "1"); } catch { /* storage is optional */ }
       return;
     }
-    const t = window.setTimeout(() => { setIndex(index + 1); setStep(0); }, HOLD_MS);
+    const t = window.setTimeout(() => { setIndex(index + 1); setCursor(0); }, HOLD_MS);
     return () => window.clearTimeout(t);
-  }, [index, step, done, reduced, tests.length, layout.groups, seenKey]);
+  }, [index, cursor, total, finished, reduced, tests.length, layout.sequence, layout.kindStart, seenKey]);
 
-  const skipBloc = () => setStep(layout.groups.length);
+  const skipBloc = () => setCursor(total);
   const skipAll = () => { setIndex(tests.length - 1); setFinished(true); try { window.sessionStorage.setItem(seenKey, "1"); } catch { /* optional */ } };
-  const replay = () => { setIndex(0); setStep(0); setFinished(false); };
+  const replay = () => { setIndex(0); setCursor(0); setFinished(false); };
   const word = (v: FloorVote) => VOTE_WORD[v];
   const nameOf = (id: string) => (id === test.blocId ? allianceShort(test.blocName) : partyNames[id] ?? id);
 
@@ -157,7 +192,7 @@ export function FloorTestScene({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="font-heading text-base font-bold">Floor test {Math.min(index + 1, tests.length)} of {tests.length} · {allianceShort(test.blocName)}</p>
-          <p className="text-xs text-muted-foreground">Passes when the Ayes outnumber the Noes · {test.blocSeats} seats in the bloc, {houseSeats} in the House · 1 dot = {seatsPerDot} seat{seatsPerDot === 1 ? "" : "s"}</p>
+          <p className="text-xs text-muted-foreground">Passes when the Ayes outnumber the Noes · {test.blocSeats} seats in the bloc, {houseSeats} in the House · 1 dot = 1 MP</p>
         </div>
         <div className="flex items-center gap-1.5">
           {finished ? (
@@ -177,18 +212,17 @@ export function FloorTestScene({
           <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} role="img" aria-label={`${allianceShort(test.blocName)} floor test: ${tally.FOR} ayes, ${tally.AGAINST} noes, ${tally.ABSTAIN} abstained`} className="block h-auto w-full">
             {layout.groups.map((g, gi) =>
               g.own.map((d, di) => {
-                const voted = gi < revealed;
+                const voted = lit(g.vote);
                 const color = partyColor(g.partyId);
                 return (
                   <circle
                     key={`${g.partyId}-${di}`}
                     cx={d.x}
                     cy={d.y}
-                    r={Math.min(10, Math.max(4.5, 7 * Math.sqrt(120 / layout.total)))}
+                    r={layout.r}
                     fill={voted ? color : "var(--card, #fff)"}
                     stroke={voted ? VOTE_COLOR[g.vote] : color}
-                    strokeWidth={voted ? 2.6 : 2}
-                    style={{ transition: "fill 0.35s, stroke 0.35s" }}
+                    strokeWidth={voted ? Math.max(1.2, layout.r * 0.32) : Math.max(1, layout.r * 0.26)}
                   />
                 );
               }),
@@ -196,10 +230,10 @@ export function FloorTestScene({
           </svg>
           {current ? (
             <span
-              className="pointer-events-none absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold text-white shadow"
-              style={{ left: `${(current.cx / VIEW_W) * 100}%`, top: `${(current.cy / VIEW_H) * 100 - 3}%`, background: VOTE_COLOR[current.vote] }}
+              className="pointer-events-none absolute left-1/2 top-[6%] -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-sm font-bold text-white shadow"
+              style={{ background: VOTE_COLOR[current.vote] }}
             >
-              {nameOf(current.partyId)}: “{current.vote === "FOR" ? "Aye!" : current.vote === "AGAINST" ? "No!" : "Abstain"}”
+              {current.vote === "FOR" ? "Ayes!" : current.vote === "AGAINST" ? "Noes!" : "Abstaining"}
             </span>
           ) : null}
           <p className="pointer-events-none absolute inset-x-0 bottom-0 text-center font-heading text-xs font-semibold text-muted-foreground">Speaker's chair</p>
@@ -220,17 +254,25 @@ export function FloorTestScene({
           </div>
           <p className="text-xs text-muted-foreground">Black line: half the house ({Math.ceil(houseSeats / 2)} of {houseSeats} seats)</p>
           <div className="flex flex-wrap gap-1.5 text-xs">
-            {layout.groups.map((g, gi) => (
-              <span key={g.partyId} className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 ${gi < revealed ? "bg-card" : "border-dashed opacity-70"}`}>
-                <i className="size-2.5 rounded-full" style={{ background: partyColor(g.partyId) }} />
-                {nameOf(g.partyId)} · {gi < revealed ? `${word(g.vote)} ${g.seats}` : gi === revealed ? "voting next" : `${g.seats} seats`}
+            {layout.blocs.map((bloc) => (
+              <span key={bloc.id} className="contents">
+                {bloc.members.length > 1 ? <span className="basis-full pt-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{bloc.label}</span> : null}
+                {bloc.members.map((gi) => {
+                  const g = layout.groups[gi];
+                  return (
+                    <span key={g.partyId} className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 ${votedIn[gi] > 0 ? "bg-card" : "border-dashed opacity-70"}`}>
+                      <i className="size-2.5 rounded-full" style={{ background: partyColor(g.partyId) }} />
+                      {nameOf(g.partyId)} · {votedIn[gi] >= g.n ? `${word(g.vote)} ${g.n}` : votedIn[gi] > 0 ? `${word(g.vote)} ${votedIn[gi]}/${g.n}` : `${g.n} seats`}
+                    </span>
+                  );
+                })}
               </span>
             ))}
           </div>
         </div>
       </div>
 
-      <p aria-live="polite" className="sr-only">{current ? `${nameOf(current.partyId)} votes ${word(current.vote)}, ${current.seats} seats.` : ""}</p>
+      <p aria-live="polite" className="sr-only">{current ? (current.vote === "FOR" ? "Ayes" : current.vote === "AGAINST" ? "Noes" : "Abstaining") : ""}</p>
       {done ? (
         <p className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${test.passed ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
           {test.passed ? "Carried" : "Failed"}: {test.forSeats} ayes to {test.againstSeats} noes, {test.abstainSeats} abstained{test.passed ? ` · ${margin} to spare` : ` · ${margin} short`}

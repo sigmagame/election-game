@@ -446,6 +446,21 @@ test("after the extension the result is a floor-test government, a minority gove
       for (let i = 0; i < 40 && !s.completed; i += 1) s = advanceWithAi(s, o);
       const kind = s.outcome!.kind;
       assert.ok(["MAJORITY", "FLOOR_TEST_MAJORITY", "MINORITY_GOVERNMENT", "HUNG_PARLIAMENT"].includes(kind));
+      if (kind === "MAJORITY") {
+        // Even a bloc that reaches the majority in the talks goes through a floor test, and carries it.
+        assert.equal(s.outcome!.floorTests.length, 1);
+        assert.ok(s.outcome!.floorTests[0].passed);
+      }
+      for (const t of s.outcome!.floorTests) {
+        // The record covers the whole House: the bloc's own parties plus everyone else.
+        const all = [...(t.supporters ?? []), ...t.votes].reduce((n, v) => n + v.seats, 0);
+        assert.equal(all, o.rules.totalSeats, "every seat in the House votes");
+        // Alliances vote together: every voting party sits in exactly one group, and the tested bloc is first.
+        const seated = (t.groups ?? []).flatMap((g) => g.partyIds);
+        assert.equal(new Set(seated).size, seated.length, "no party is in two groups");
+        for (const v of [...(t.supporters ?? []), ...t.votes]) assert.ok(seated.includes(v.partyId), `${v.partyId} sits in a group`);
+        assert.equal(t.groups?.[0]?.id, t.blocId);
+      }
       if (kind === "HUNG_PARLIAMENT") {
         assert.equal(s.majoritySnapshot, undefined);
         assert.ok(s.outcome!.floorTests.length >= 1 && s.outcome!.floorTests.every(t => !t.passed));
