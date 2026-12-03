@@ -1724,12 +1724,14 @@ export function tinyBestPackage(seats: number, pivotal: boolean, kind: Negotiati
  * bloc's seats, never less than two Small ministries and never more than the full join price. A party
  * with up to five seats asks for posts rather than points: the posts it is assured, Small ministries or,
  * if its seats decide the government, one Big ministry and Small ones. A larger party that decides the
- * government pays the full price.
+ * government pays the full price. In a State Assembly a party with up to five seats asks for the Ministers it is assured,
+ * and a larger party pays the full price.
  */
 export function partyJoinPrice(rules: NegotiationRules, partySeats: number, blocSeats: number): number {
   const full = joinAcceptancePoints(rules);
-  if (rules.kind === "ASSEMBLY") return full;
   const pivotal = decidesGovernment(rules, blocSeats, partySeats);
+  // A State party with up to five seats asks only for the Ministers it is assured; a larger one pays the full price.
+  if (rules.kind === "ASSEMBLY") return partySeats <= TINY_PARTY_SEATS ? portfolioPackageValue(tinyAssuredPackage(partySeats, pivotal, rules.kind), rules.kind) : full;
   if (partySeats <= TINY_PARTY_SEATS) return portfolioPackageValue(tinyAssuredPackage(partySeats, pivotal, rules.kind), rules.kind);
   if (pivotal) return full;
   const share = Math.round((rules.portfolioPoints * partySeats) / (blocSeats + partySeats));
