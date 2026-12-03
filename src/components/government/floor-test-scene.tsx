@@ -81,7 +81,7 @@ export function FloorTestScene({
   soundRef.current = sound;
 
   const test = tests[Math.min(index, tests.length - 1)];
-  const order = useMemo(() => test.votes.slice().sort((a, b) => b.seats - a.seats || a.partyId.localeCompare(b.partyId)), [test]);
+  const order = useMemo(() => [...(test.supporters ?? [{ partyId: test.blocId, seats: test.blocSeats, vote: "FOR" as FloorVote }]), ...test.votes].sort((a, b) => b.seats - a.seats || a.partyId.localeCompare(b.partyId)), [test]);
   const layout = useMemo(() => {
     const sized = order.map((v) => ({ ...v, dots: Math.max(1, Math.round(v.seats / seatsPerDot)) }));
     const total = sized.reduce((a, v) => a + v.dots, 0);
@@ -150,13 +150,14 @@ export function FloorTestScene({
   const skipAll = () => { setIndex(tests.length - 1); setFinished(true); try { window.sessionStorage.setItem(seenKey, "1"); } catch { /* optional */ } };
   const replay = () => { setIndex(0); setStep(0); setFinished(false); };
   const word = (v: FloorVote) => VOTE_WORD[v];
+  const nameOf = (id: string) => (id === test.blocId ? allianceShort(test.blocName) : partyNames[id] ?? id);
 
   return (
     <div className="mt-3 rounded-2xl border border-border bg-background p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="font-heading text-base font-bold">Floor test {Math.min(index + 1, tests.length)} of {tests.length} · {allianceShort(test.blocName)}</p>
-          <p className="text-xs text-muted-foreground">Passes when the Ayes outnumber the Noes · {test.blocSeats} seats in the bloc · 1 dot = {seatsPerDot} seat{seatsPerDot === 1 ? "" : "s"}</p>
+          <p className="text-xs text-muted-foreground">Passes when the Ayes outnumber the Noes · {test.blocSeats} seats in the bloc, {houseSeats} in the House · 1 dot = {seatsPerDot} seat{seatsPerDot === 1 ? "" : "s"}</p>
         </div>
         <div className="flex items-center gap-1.5">
           {finished ? (
@@ -198,7 +199,7 @@ export function FloorTestScene({
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold text-white shadow"
               style={{ left: `${(current.cx / VIEW_W) * 100}%`, top: `${(current.cy / VIEW_H) * 100 - 3}%`, background: VOTE_COLOR[current.vote] }}
             >
-              {(partyNames[current.partyId] ?? current.partyId)}: “{current.vote === "FOR" ? "Aye!" : current.vote === "AGAINST" ? "No!" : "Abstain"}”
+              {nameOf(current.partyId)}: “{current.vote === "FOR" ? "Aye!" : current.vote === "AGAINST" ? "No!" : "Abstain"}”
             </span>
           ) : null}
           <p className="pointer-events-none absolute inset-x-0 bottom-0 text-center font-heading text-xs font-semibold text-muted-foreground">Speaker's chair</p>
@@ -222,14 +223,14 @@ export function FloorTestScene({
             {layout.groups.map((g, gi) => (
               <span key={g.partyId} className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 ${gi < revealed ? "bg-card" : "border-dashed opacity-70"}`}>
                 <i className="size-2.5 rounded-full" style={{ background: partyColor(g.partyId) }} />
-                {partyNames[g.partyId] ?? g.partyId} · {gi < revealed ? `${word(g.vote)} ${g.seats}` : gi === revealed ? "voting next" : `${g.seats} seats`}
+                {nameOf(g.partyId)} · {gi < revealed ? `${word(g.vote)} ${g.seats}` : gi === revealed ? "voting next" : `${g.seats} seats`}
               </span>
             ))}
           </div>
         </div>
       </div>
 
-      <p aria-live="polite" className="sr-only">{current ? `${partyNames[current.partyId] ?? current.partyId} votes ${word(current.vote)}, ${current.seats} seats.` : ""}</p>
+      <p aria-live="polite" className="sr-only">{current ? `${nameOf(current.partyId)} votes ${word(current.vote)}, ${current.seats} seats.` : ""}</p>
       {done ? (
         <p className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${test.passed ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
           {test.passed ? "Carried" : "Failed"}: {test.forSeats} ayes to {test.againstSeats} noes, {test.abstainSeats} abstained{test.passed ? ` · ${margin} to spare` : ` · ${margin} short`}

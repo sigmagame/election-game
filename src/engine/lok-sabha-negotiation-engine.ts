@@ -449,6 +449,8 @@ export interface FloorTestRecord {
   abstainSeats: number;
   passed: boolean;
   votes: Array<{ partyId: string; seats: number; vote: FloorVote }>;
+  /** The bloc's own members and formal outside supporters, who all vote for it. Not part of `votes`. */
+  supporters?: Array<{ partyId: string; seats: number; vote: FloorVote }>;
 }
 
 export interface NegotiationOutcome {
@@ -1440,6 +1442,11 @@ export function runFloorTest(
     abstainSeats: sum("ABSTAIN"),
     passed: forSeats > againstSeats,
     votes,
+    supporters: [...candidate.parties, ...candidate.outsideSupporters].map((party) => ({
+      partyId: party.partyId,
+      seats: party.seats,
+      vote: "FOR" as FloorVote,
+    })),
   };
 }
 
