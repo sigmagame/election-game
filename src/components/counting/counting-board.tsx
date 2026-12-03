@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronDown, ChevronUp, Search } from "lucide-react";
 import { AllianceName } from "@/components/alliance-name";
 import { ElectionMap } from "@/components/map/election-map";
 import { PartyMark } from "@/components/party-mark";
@@ -96,6 +96,7 @@ export function CountingBoard(props: CountingBoardProps) {
   const [query, setQuery] = useState("");
   // Round-by-round detail opens in place of the seat list (via the → button), not below it.
   const [detailOpen, setDetailOpen] = useState(false);
+  const [groupsOpen, setGroupsOpen] = useState(true);
   const finished = clock >= last;
   // When counting ends, Pause and Skip to end fade out first, then the results button takes their place.
   const [resultsShown, setResultsShown] = useState(clock >= last);
@@ -329,7 +330,7 @@ export function CountingBoard(props: CountingBoardProps) {
               </div>
             ) : (
               <div className="mt-3 space-y-1.5 text-xs">
-                {allianceTally.slice(0, 8).map((r) => (
+                {allianceTally.slice(0, 10).map((r) => (
                   <div key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <span className="min-w-[4.5rem] font-semibold text-muted-foreground">{r.unit ? <UnitLabel unit={r.unit} /> : r.party}</span>
                     {(partiesOfUnit.get(r.id) ?? []).slice(0, 6).map(([party, n]) => (
@@ -355,7 +356,7 @@ export function CountingBoard(props: CountingBoardProps) {
           </div>
           {tally.length === 0 ? <p className="text-sm text-muted-foreground">Seats appear here once round 1 closes.</p> : (
             <ul className="min-h-0 max-h-[480px] flex-1 space-y-5 overflow-y-auto pr-1 lg:max-h-none">
-              {tally.slice(0, tallyBy === "party" ? 16 : 8).map((r) => {
+              {tally.slice(0, tallyBy === "party" ? 16 : 10).map((r) => {
                 const total = r.won + r.leading;
                 const color = r.unit ? colorOf(r.unit, ctx) : partyColor(r.party);
                 const parties = r.unit ? (partiesOfUnit.get(r.id) ?? []) : [];
@@ -395,7 +396,7 @@ export function CountingBoard(props: CountingBoardProps) {
           </div>
           {allianceTally.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Seats appear here once round 1 closes.</p> : (
             <ul className="mt-4 max-h-[420px] space-y-4 overflow-y-auto pr-1">
-              {allianceTally.slice(0, 8).map((r) => {
+              {allianceTally.slice(0, 10).map((r) => {
                 const total = r.won + r.leading;
                 const color = r.unit ? colorOf(r.unit, ctx) : partyColor(r.party);
                 return (
@@ -449,8 +450,15 @@ export function CountingBoard(props: CountingBoardProps) {
       <section className="rounded-xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-heading text-base font-semibold">{props.groupTitle}</h2>
-          <span className="text-xs text-muted-foreground">Seats won and still leading for each group. Round shows the longest seat. Click a row to see its seats.</span>
+          <div className="flex items-center gap-3">
+            {groupsOpen ? <span className="text-xs text-muted-foreground">Seats won and still leading for each group. Round shows the longest seat. Click a row to see its seats.</span> : <span className="text-xs text-muted-foreground">{groups.length} {props.groupNoun.toLowerCase()}{groups.length === 1 ? "" : "s"} hidden</span>}
+            <button type="button" aria-expanded={groupsOpen} onClick={() => setGroupsOpen((o) => !o)} className="inline-flex min-h-9 tablet:min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted">
+              {groupsOpen ? <ChevronUp aria-hidden="true" className="size-4" /> : <ChevronDown aria-hidden="true" className="size-4" />}
+              {groupsOpen ? "Minimize" : "Expand"}
+            </button>
+          </div>
         </div>
+        {groupsOpen ? (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
@@ -485,6 +493,7 @@ export function CountingBoard(props: CountingBoardProps) {
             </tbody>
           </table>
         </div>
+        ) : null}
       </section>
 
       {selected ? (
@@ -499,7 +508,18 @@ export function CountingBoard(props: CountingBoardProps) {
           ) : (
           <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-heading text-base font-semibold">{activeGroup.name} · seat by seat</h2>
+            <h2 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-heading text-base font-semibold">
+              <label className="sr-only" htmlFor="seat-group-select">Choose {props.groupNoun.toLowerCase()}</label>
+              <select
+                id="seat-group-select"
+                value={activeGroup.name}
+                onChange={(e) => { setGroupName(e.target.value); setSeatId(null); setFilter("all"); }}
+                className="h-10 max-w-[min(18rem,70vw)] truncate rounded-lg border border-border bg-muted px-3 font-heading text-base font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 tablet:h-11"
+              >
+                {groups.map((g) => <option key={g.name} value={g.name}>{g.name}</option>)}
+              </select>
+              <span>· seat by seat</span>
+            </h2>
             <div className="flex flex-wrap gap-1.5 text-sm">
               {chips.map(([id, label, n]) => (
                 <button key={id} type="button" onClick={() => setFilter(id)} className={`tablet:min-h-11 rounded-lg px-3 py-1.5 ${filter === id ? "bg-brand font-semibold text-brand-foreground" : "text-muted-foreground hover:bg-muted"}`}>
