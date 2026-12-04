@@ -231,10 +231,16 @@ export interface UnitContext {
   contested?: Record<string, number>;
 }
 
+/** The id of the player's own alliance or front, so every state's group of that front counts as the player's. */
+function blockIdOfPlayer(ctx: UnitContext): string | null {
+  const name = ctx.playerAllianceName?.trim();
+  return name ? blocKey({ isPlayerAlliance: true, name } as never, name).id : null;
+}
+
 /** The unit a party stands in within a state: its alliance, or itself when it contests alone. */
 export function unitOf(ctx: UnitContext, state: string, partyId: string): CountUnit {
   const group = (ctx.groupsByState[state] ?? []).find((g) => g.type !== "INDEPENDENT" && g.memberPartyIds.includes(partyId));
   if (!group) return { id: partyId, name: partyId, alliance: false, isPlayer: partyId === ctx.playerPartyId, members: [partyId] };
   const bloc = blocKey(group, ctx.playerAllianceName);
-  return { id: bloc.id, name: bloc.name, alliance: true, isPlayer: group.isPlayerAlliance, members: group.memberPartyIds };
+  return { id: bloc.id, name: bloc.name, alliance: true, isPlayer: group.isPlayerAlliance || bloc.id === blockIdOfPlayer(ctx), members: group.memberPartyIds };
 }

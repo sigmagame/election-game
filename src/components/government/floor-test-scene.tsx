@@ -214,9 +214,13 @@ export function FloorTestScene({
               g.own.map((d, di) => {
                 const voted = lit(g.vote);
                 const color = partyColor(g.partyId);
+                const mine = test.playerFront?.partyIds.includes(g.partyId);
                 return (
+                  <g key={`${g.partyId}-${di}`}>
+                    {mine ? (
+                      <circle cx={d.x} cy={d.y} r={layout.r * 1.55} fill="none" stroke="#f97316" strokeWidth={Math.max(0.8, layout.r * 0.22)} strokeDasharray={`${layout.r * 0.7} ${layout.r * 0.5}`} />
+                    ) : null}
                   <circle
-                    key={`${g.partyId}-${di}`}
                     cx={d.x}
                     cy={d.y}
                     r={layout.r}
@@ -224,6 +228,7 @@ export function FloorTestScene({
                     stroke={voted ? VOTE_COLOR[g.vote] : color}
                     strokeWidth={voted ? Math.max(1.2, layout.r * 0.32) : Math.max(1, layout.r * 0.26)}
                   />
+                  </g>
                 );
               }),
             )}
@@ -276,6 +281,7 @@ export function FloorTestScene({
       {done ? (
         <p className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${test.passed ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
           {test.passed ? "Carried" : "Failed"}: {test.forSeats} ayes to {test.againstSeats} noes, {test.abstainSeats} abstained{test.passed ? ` · ${margin} to spare` : ` · ${margin} short`}
+          {test.playerFront ? ` · Your front (${allianceShort(test.playerFront.name)}) voted ${test.playerFront.vote === "FOR" ? "Aye" : test.playerFront.vote === "AGAINST" ? "No" : "Abstain"}${test.playerFront.vote === "FOR" && test.passed ? ", backing the government from outside support" : ""}` : ""}
         </p>
       ) : null}
 

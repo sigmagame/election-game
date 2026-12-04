@@ -24,7 +24,7 @@ export function GameShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col text-foreground">
-      <header className="sticky top-0 z-40 pt-3 tablet:pt-1 tablet:[@media(max-height:700px)]:static">
+      <header className="relative z-40 pt-3 tablet:pt-1">
         <div className="mx-auto max-w-[1280px] px-6 tablet:px-4">
         <div className="glass-nav overflow-hidden rounded-2xl">
           <div className="flex flex-wrap items-center gap-3 px-4 py-3 tablet:flex-nowrap tablet:py-2 sm:px-5">

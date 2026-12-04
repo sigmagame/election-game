@@ -35,6 +35,8 @@ import {
   respondToNegotiationOffer,
   resolveNegotiationDeadline,
   runFloorTest,
+  submitPlayerFloorVote,
+  previewPlayerFloorVote,
   type NegotiationArrangement,
   type NegotiationOverview,
   type NegotiationSave,
@@ -949,6 +951,39 @@ test("tiny parties approach the leader asking for a post or two", () => {
   }
 });
 
+test("player leading a third front must vote in the floor test; an Aye is recorded as outside support", () => {
+  const o = overviewFor("YSRCP");
+  let s = advanceNegotiationDay(agreeIn(freshSave(), "BSP", "JOIN"), o);
+  assert.equal(playerBlocOf(o, s).parties.length, 2, "player leads a two-party front");
+  const stuck = resolveNegotiationDeadline({ ...s, day: 14, completed: true }, o);
+  const pending = stuck.pendingFloorVote;
+  assert.ok(pending, "the front is asked how it votes");
+  assert.ok(!stuck.outcome && !stuck.majoritySnapshot, "nothing is decided before the vote");
+  assert.equal(resolveNegotiationDeadline(stuck, o).pendingFloorVote?.blocId, pending.blocId, "asking again keeps waiting");
+  const preview = previewPlayerFloorVote(o, stuck, pending.blocId)!;
+  assert.ok(preview.options.FOR.forSeats > preview.options.ABSTAIN.forSeats, "an Aye adds the front's MPs");
+  const done = submitPlayerFloorVote(stuck, o, "FOR");
+  assert.ok(done.outcome && !done.pendingFloorVote, "the vote closes the talks");
+  const first = done.outcome.floorTests[0];
+  assert.deepEqual(first.playerFront?.vote, "FOR");
+  assert.equal(first.forSeats, preview.options.FOR.forSeats, "the preview matches the real count");
+  if (first.passed) {
+    const ids = (done.majoritySnapshot?.outsideSupporters ?? []).map((p) => p.partyId);
+    assert.ok(ids.includes("YSRCP") && ids.includes("BSP"), "the whole front is outside support");
+  }
+  let no = submitPlayerFloorVote(stuck, o, "AGAINST");
+  for (let i = 0; i < 3 && no.pendingFloorVote; i += 1) no = submitPlayerFloorVote(no, o, "AGAINST"); // each tested bloc asks once
+  assert.ok(no.outcome && !no.pendingFloorVote);
+  assert.equal(no.outcome.floorTests[0].playerFront?.vote, "AGAINST");
+  assert.ok(!(no.majoritySnapshot?.outsideSupporters ?? []).some((p) => p.partyId === "YSRCP"));
+});
+
+test("no vote is asked when the player's front already sits in or backs the bloc", () => {
+  const o = overviewFor("BJP");
+  const s = resolveNegotiationDeadline({ ...freshSave(), day: 14, completed: true }, o);
+  assert.ok(!s.pendingFloorVote);
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try {
@@ -956,7 +991,7 @@ for (const [name, fn] of tests) {
     console.log(`PASS  ${name}`);
   } catch (error) {
     failed += 1;
-    console.log(`FAIL  ${name}\n      ${error instanceof Error ? error.message.split("\n")[0] : error}`);
+    console.log(`FAIL  ${name}\n      ${error instanceof Error ? error.message.split("\n").slice(0,6).join(" | ") : error}`);
   }
 }
 console.log(`\n${tests.length - failed}/${tests.length} tests passed.`);

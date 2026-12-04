@@ -423,6 +423,10 @@ export interface NegotiationSave {
   };
   /** How the talks ended; set once they are closed. */
   outcome?: NegotiationOutcome;
+  /** The player's front's vote in other blocs' floor tests, by the tested bloc's id. */
+  floorVotes?: Record<string, FloorVote>;
+  /** A floor test is waiting for the player to decide how their front votes. */
+  pendingFloorVote?: { blocId: string; blocName: string; stage: "DEADLINE" | "MAJORITY" | "OUTRIGHT" };
   /** Lok Sabha: the first parties have already approached the player as leader of a bloc. */
   requestsSeeded?: boolean;
   /** What the other blocs and parties did each day (the AI negotiates too), newest last. */
@@ -453,6 +457,8 @@ export interface FloorTestRecord {
   supporters?: Array<{ partyId: string; seats: number; vote: FloorVote }>;
   /** Who sits with whom on the floor: each alliance, front or lone party and its parties. The tested bloc is first. */
   groups?: Array<{ id: string; name: string; partyIds: string[] }>;
+  /** Set when the player's own front voted in this floor test (it leads a front other than N.D.A or I.N.D.I.A). */
+  playerFront?: { name: string; partyIds: string[]; vote: FloorVote };
 }
 
 export interface NegotiationOutcome {
@@ -1384,6 +1390,7 @@ export function runFloorTest(
   save: NegotiationSave,
   candidate: NegotiationTallyBloc,
   tally = getNegotiationBlocTally(overview, save),
+  playerFront?: { name: string; partyIds: string[]; vote: FloorVote },
 ): FloorTestRecord {
   const supporting = new Set([
     ...candidate.parties.map((party) => party.partyId),
@@ -1418,7 +1425,10 @@ export function runFloorTest(
         group.parties.length > 1 &&
         group.seats >= scaledSeats(60, overview),
     );
-    const vote: FloorVote = inRivalAlliance
+    const ownFront = playerFront?.partyIds.includes(row.partyId);
+    const vote: FloorVote = ownFront && playerFront
+      ? playerFront.vote
+      : inRivalAlliance
       ? score >= FLOOR_CROSSOVER_SCORE
         ? "FOR"
         : score <= 0.05
@@ -1454,11 +1464,102 @@ export function runFloorTest(
     passed: forSeats > againstSeats,
     votes,
     groups: [...groupMap.values()],
+    ...(playerFront ? { playerFront } : {}),
     supporters: [...candidate.parties, ...candidate.outsideSupporters].map((party) => ({
       partyId: party.partyId,
       seats: party.seats,
       vote: "FOR" as FloorVote,
     })),
+  };
+}
+
+/**
+ * The player's own front, when it must vote in `candidate`'s floor test: the player leads an alliance or front of two or
+ * more parties that is not a N.D.A or I.N.D.I.A style bloc (those hold BJP or INC), and is not part of, or already
+ * backing, the bloc being tested.
+ */
+export function playerFrontFor(
+  tally: NegotiationTallyBloc[],
+  candidate: NegotiationTallyBloc,
+  playerPartyId: string,
+): { name: string; partyIds: string[]; seats: number } | null {
+  const mine = tally.find((bloc) => bloc.isPlayerBloc);
+  if (!mine || mine.id === candidate.id || mine.parties.length < 2) return null;
+  if (mine.parties.some((party) => party.partyId === "bjp" || party.partyId === "inc")) return null;
+  const backing = new Set([
+    ...candidate.parties.map((party) => party.partyId),
+    ...candidate.outsideSupporters.map((party) => party.partyId),
+  ]);
+  if (backing.has(playerPartyId)) return null;
+  return {
+    name: mine.name,
+    partyIds: mine.parties.map((party) => party.partyId),
+    seats: mine.parties.reduce((sum, party) => sum + party.seats, 0),
+  };
+}
+
+type FloorStep = { record: FloorTestRecord } | { pending: { blocId: string; blocName: string } };
+
+/** Runs one floor test, or stops to wait for the player's front to vote. */
+function floorTestStep(
+  overview: NegotiationOverview,
+  save: NegotiationSave,
+  bloc: NegotiationTallyBloc,
+  tally: NegotiationTallyBloc[],
+): FloorStep {
+  const front = playerFrontFor(tally, bloc, overview.playerPartyId);
+  if (!front) return { record: runFloorTest(overview, save, bloc, tally) };
+  const vote = save.floorVotes?.[bloc.id];
+  if (!vote) return { pending: { blocId: bloc.id, blocName: bloc.name } };
+  return { record: runFloorTest(overview, save, bloc, tally, { name: front.name, partyIds: front.partyIds, vote }) };
+}
+
+/** The player's front voting Aye on a bloc that carries makes it that bloc's outside support. */
+function withPlayerBacking(
+  snapshot: NonNullable<NegotiationSave["majoritySnapshot"]>,
+  record: FloorTestRecord,
+): NonNullable<NegotiationSave["majoritySnapshot"]> {
+  if (!record.passed || record.playerFront?.vote !== "FOR") return snapshot;
+  const known = new Set([
+    ...snapshot.parties.map((party) => party.partyId),
+    ...(snapshot.outsideSupporters ?? []).map((party) => party.partyId),
+  ]);
+  const added = record.playerFront.partyIds
+    .filter((id) => !known.has(id))
+    .map((partyId) => ({ partyId, seats: record.votes.find((item) => item.partyId === partyId)?.seats ?? 0 }))
+    .filter((party) => party.seats > 0);
+  if (!added.length) return snapshot;
+  return {
+    ...snapshot,
+    seats: snapshot.seats + added.reduce((sum, party) => sum + party.seats, 0),
+    outsideSupporters: [...(snapshot.outsideSupporters ?? []), ...added],
+  };
+}
+
+/** What each choice would do to `blocId`'s floor test, so the player can decide how their front votes. */
+export function previewPlayerFloorVote(
+  overview: NegotiationOverview,
+  save: NegotiationSave,
+  blocId: string,
+): {
+  front: { name: string; seats: number };
+  bloc: { name: string; seats: number };
+  withoutFront: { forSeats: number; againstSeats: number; abstainSeats: number };
+  options: Record<FloorVote, { passed: boolean; forSeats: number; againstSeats: number }>;
+} | null {
+  const tally = getNegotiationBlocTally(overview, save);
+  const bloc = tally.find((item) => item.id === blocId);
+  if (!bloc) return null;
+  const front = playerFrontFor(tally, bloc, overview.playerPartyId);
+  if (!front) return null;
+  const run = (vote: FloorVote) => runFloorTest(overview, save, bloc, tally, { name: front.name, partyIds: front.partyIds, vote });
+  const abstain = run("ABSTAIN");
+  const pick = (record: FloorTestRecord) => ({ passed: record.passed, forSeats: record.forSeats, againstSeats: record.againstSeats });
+  return {
+    front: { name: front.name, seats: front.seats },
+    bloc: { name: bloc.name, seats: bloc.seats },
+    withoutFront: { forSeats: abstain.forSeats, againstSeats: abstain.againstSeats, abstainSeats: abstain.abstainSeats - front.seats },
+    options: { FOR: pick(run("FOR")), AGAINST: pick(run("AGAINST")), ABSTAIN: pick(abstain) },
   };
 }
 
@@ -1485,7 +1586,10 @@ export function resolveNegotiationDeadline(
   const day = Math.min(save.day, overview.rules.totalDays);
   let winner: { bloc: NegotiationTallyBloc; record: FloorTestRecord } | null = null;
   for (const bloc of invited) {
-    const record = runFloorTest(overview, save, bloc, tally);
+    const step = floorTestStep(overview, save, bloc, tally);
+    if ("pending" in step)
+      return persistNegotiationSave({ ...save, completed: true, pendingFloorVote: { ...step.pending, stage: "DEADLINE" } });
+    const record = step.record;
     floorTests.push(record);
     events.push({
       day,
@@ -1517,7 +1621,7 @@ export function resolveNegotiationDeadline(
           ...backers.map((item) => ({ partyId: item.partyId, seats: item.seats })),
         ],
       }
-    : snapshotOf(bloc, true);
+    : withPlayerBacking(snapshotOf(bloc, true), record);
   events.push({
     day,
     text: formalMajority
@@ -1529,9 +1633,66 @@ export function resolveNegotiationDeadline(
     completed: true,
     winningBlocId: bloc.id,
     majoritySnapshot: snapshot,
+    pendingFloorVote: undefined,
     outcome: { kind: formalMajority ? "FLOOR_TEST_MAJORITY" : "MINORITY_GOVERNMENT", floorTests },
     events: events.slice(-EVENT_LOG_LIMIT),
   });
+}
+
+/** A bloc that reached the majority still goes through a floor test; waits for the player's front if it must vote. */
+function completeMajority(
+  save: NegotiationSave,
+  overview: NegotiationOverview,
+  majority: NegotiationTallyBloc,
+  day: number,
+): NegotiationSave {
+  const step = floorTestStep(overview, save, majority, getNegotiationBlocTally(overview, save));
+  if ("pending" in step)
+    return persistNegotiationSave({
+      ...save,
+      completed: true,
+      winningBlocId: majority.id,
+      pendingFloorVote: { ...step.pending, stage: "MAJORITY" },
+    });
+  const record = step.record;
+  return persistNegotiationSave({
+    ...save,
+    completed: true,
+    winningBlocId: majority.id,
+    pendingFloorVote: undefined,
+    majoritySnapshot: withPlayerBacking(snapshotOf(majority, false), record),
+    outcome: { kind: "MAJORITY", floorTests: [record] },
+    events: [
+      ...(save.events ?? []),
+      { day, text: `${majority.name} reached ${majority.seats} seats and will form the government.` },
+      {
+        day,
+        text: `Floor test for ${majority.name}: ${record.forSeats} for, ${record.againstSeats} against, ${record.abstainSeats} abstaining. ${record.passed ? "It carried." : "It failed."}`,
+      },
+    ].slice(-EVENT_LOG_LIMIT),
+  });
+}
+
+/** The player's front votes in the floor test that is waiting; the talks then carry on to the next test or the result. */
+export function submitPlayerFloorVote(
+  save: NegotiationSave,
+  overview: NegotiationOverview,
+  vote: FloorVote,
+): NegotiationSave {
+  const pending = save.pendingFloorVote;
+  if (!pending) return save;
+  const base: NegotiationSave = {
+    ...save,
+    floorVotes: { ...(save.floorVotes ?? {}), [pending.blocId]: vote },
+    pendingFloorVote: undefined,
+  };
+  if (pending.stage === "DEADLINE") return resolveNegotiationDeadline(base, overview);
+  if (pending.stage === "OUTRIGHT") {
+    persistNegotiationSave(base);
+    return recordMajorityWithoutNegotiation(base.gameId, overview) ?? base;
+  }
+  const bloc = getNegotiationBlocTally(overview, base).find((item) => item.id === pending.blocId);
+  return bloc ? completeMajority(base, overview, bloc, base.day) : persistNegotiationSave(base);
 }
 
 /**
@@ -1608,28 +1769,7 @@ export function advanceNegotiationDay(
   if (!findMajority(next) && options.ai !== false) next = runAiNegotiationDay(overview, next);
   const majority = findMajority(next);
   next = { ...next, day: nextDay };
-  if (majority) {
-    // Even a bloc with a majority faces the House: it goes through a floor test like any other government.
-    const record = runFloorTest(overview, next, majority);
-    return persistNegotiationSave({
-      ...next,
-      completed: true,
-      winningBlocId: majority.id,
-      majoritySnapshot: snapshotOf(majority, false),
-      outcome: { kind: "MAJORITY", floorTests: [record] },
-      events: [
-        ...(next.events ?? []),
-        {
-          day: save.day,
-          text: `${majority.name} reached ${majority.seats} seats and will form the government.`,
-        },
-        {
-          day: save.day,
-          text: `Floor test for ${majority.name}: ${record.forSeats} for, ${record.againstSeats} against, ${record.abstainSeats} abstaining. ${record.passed ? "It carried." : "It failed."}`,
-        },
-      ].slice(-EVENT_LOG_LIMIT),
-    });
-  }
+  if (majority) return completeMajority(next, overview, majority, save.day);
   if (finalDay)
     return resolveNegotiationDeadline({ ...next, day: rules.totalDays }, overview);
   if (save.day === rules.days)
@@ -1663,13 +1803,18 @@ export function recordMajorityWithoutNegotiation(
   const parties = bloc.partyIds
     .map((partyId) => ({ partyId, seats: seatsByParty.get(partyId) ?? 0 }))
     .filter((party) => party.seats > 0);
+  const step = tallyBloc ? floorTestStep(overview, existing, tallyBloc, getNegotiationBlocTally(overview, existing)) : null;
+  if (step && "pending" in step)
+    return persistNegotiationSave({ ...existing, pendingFloorVote: { ...step.pending, stage: "OUTRIGHT" } });
+  const record = step?.record;
   return persistNegotiationSave({
     ...existing,
     completed: true,
     winningBlocId: bloc.id,
+    pendingFloorVote: undefined,
     outcome: {
       kind: "MAJORITY",
-      floorTests: tallyBloc ? [runFloorTest(overview, existing, tallyBloc)] : [],
+      floorTests: record ? [record] : [],
     },
     majoritySnapshot: {
       id: bloc.id,
