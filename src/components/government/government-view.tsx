@@ -15,7 +15,7 @@ export type GovLeader = { role: string; partyId: string; name: string; note: str
  * ministers with a party filter. Shared by the Lok Sabha and Assembly cabinet pages.
  */
 export function GovernmentView({
-  title, blocName, statusNote, totalSeats, majority, parties, outside = [], leaders, ministries, ministriesTitle, ministriesNote, footer, highlightPartyId,
+  title, blocName, statusNote, totalSeats, majority, parties, outside = [], leaders, ministries, ministriesTitle, ministriesNote, footer, highlightPartyId, actions,
 }: {
   title: string;
   blocName: string;
@@ -31,6 +31,8 @@ export function GovernmentView({
   ministriesNote?: string;
   footer?: ReactNode;
   highlightPartyId?: string;
+  /** Buttons shown under the title. */
+  actions?: ReactNode;
 }) {
   const [filter, setFilter] = useState<string>("ALL");
   const [query, setQuery] = useState("");
@@ -61,6 +63,7 @@ export function GovernmentView({
           </span>
         </div>
         <h1 className="mt-5 font-heading text-3xl font-semibold sm:text-4xl">{title}</h1>
+        {actions ? <div className="mt-3">{actions}</div> : null}
         <p className="mt-1 text-lg text-muted-foreground"><AllianceName name={blocName} /></p>
         {statusNote ? <p className="mt-1 text-sm text-muted-foreground">{statusNote}</p> : null}
 

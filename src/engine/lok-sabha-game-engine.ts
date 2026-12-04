@@ -842,7 +842,8 @@ function buildStateAllianceGroups(
     for (const group of groups) {
       if (group.name !== absentConvener || group.isPlayerAlliance || group.memberPartyIds.includes(playerPartyId)) continue;
       const lead = [...group.memberPartyIds].sort((x, y) => strength(y) - strength(x) || x.localeCompare(y))[0];
-      group.name = `${lead}+`;
+      // One party left is not an alliance: it goes by its own name.
+      group.name = group.memberPartyIds.length < 2 ? getSoloCampaignGroupName(lead) : `${lead}+`;
       group.type = "AI_CUSTOM";
     }
   }
@@ -982,6 +983,15 @@ function migrateLegacySave(parsed: LegacyLokSabhaSave): LokSabhaGameSave {
   for (const state of Array.from(new Set(constituencies.map((item) => item.state)))) {
     statePartyParticipation[state] = getEligiblePartyIdsForState(state);
     const groups = buildStateAllianceGroups(state, statePartyParticipation[state], baseAlliance, optedOutPartyIds, baseAlliance.type === "PREDEFINED" ? (baseAlliance.id as LokSabhaAllianceChoice) : baseAlliance.type === "CUSTOM" ? "CUSTOM" : "Independent", multiStateAiFronts, mutuallySelectedConditionalPairs);
+    // In a State election an alliance name only exists for two or more parties: a lone party goes by its own name,
+    // except BJP and INC, which stay N.D.A and I.N.D.I.A. A custom front the player named keeps its name.
+    if (activeElectionType === "ASSEMBLY") {
+      for (const group of groups) {
+        if (group.memberPartyIds.length !== 1) continue;
+        if (group.isPlayerAlliance && group.type !== "INDEPENDENT") continue;
+        group.name = getSoloCampaignGroupName(group.memberPartyIds[0]);
+      }
+    }
     stateAllianceGroups[state] = groups;
     const playerGroup = groups.find((group) => group.isPlayerAlliance);
     if (playerGroup) playerSeatShares[state] = distributeByStrength(playerGroup.memberPartyIds, state, constituencies.filter((item) => item.state === state).length);

@@ -81,6 +81,14 @@ function shuffledWith<T>(items: T[], random: Random): T[] {
   return result;
 }
 
+/** A BJP or INC player who contests alone is still the N.D.A or I.N.D.I.A in name. */
+function reservedSoloName(setup: AssemblyGameSetup, allianceType: AssemblyAllianceType): string | null {
+  if (allianceType === "alliance") return null;
+  if (setup.playerPartyId === "BJP") return "NDA";
+  if (setup.playerPartyId === "INC") return "INDIA Alliance";
+  return null;
+}
+
 function allianceFromSetup(setup: AssemblyGameSetup): { allianceType: AssemblyAllianceType; alliance: LokSabhaGameAlliance } {
   const allianceType = setup.allianceType ?? (setup.partyIds.length > 1 ? "alliance" : "independent");
   const alliance: LokSabhaGameAlliance =
@@ -255,7 +263,7 @@ export function createAssemblyGame(args: {
     stateId: args.stateData.stateId,
     playerPartyId: args.setup.playerPartyId,
     allianceType: field.allianceType,
-    allianceName: args.setup.allianceName,
+    allianceName: reservedSoloName(args.setup, field.allianceType) ?? args.setup.allianceName,
     partyIds: [...args.setup.partyIds],
     alliance: field.alliance,
     allocation: args.allocation,

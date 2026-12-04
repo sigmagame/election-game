@@ -984,6 +984,21 @@ test("no vote is asked when the player's front already sits in or backs the bloc
   assert.ok(!s.pendingFloorVote);
 });
 
+test("the result carries the House seating: government, outside support, one main opposition, everyone once", () => {
+  const o = overviewFor("BJP");
+  const s = resolveNegotiationDeadline({ ...agree(freshSave(), "YSRCP", "OUTSIDE_SUPPORT"), day: 14, completed: true }, o);
+  const house = s.outcome?.house;
+  assert.ok(house, "a seating is saved with the result");
+  assert.equal(house.total, 543, "every seat is placed once");
+  const ids = house.blocs.flatMap((b) => b.parties.map((p) => p.partyId));
+  assert.equal(new Set(ids).size, ids.length, "no party appears twice");
+  assert.equal(house.blocs.filter((b) => b.side === "OPPOSITION").length, 1);
+  assert.equal(house.blocs[0].side, "GOVERNMENT");
+  const opp = house.blocs.find((b) => b.side === "OPPOSITION")!;
+  const size = (b: { parties: Array<{ seats: number }> }) => b.parties.reduce((n, p) => n + p.seats, 0);
+  for (const other of house.blocs.filter((b) => b.side === "OTHERS")) assert.ok(size(other) <= size(opp), "opposition is the largest remaining bloc");
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try {

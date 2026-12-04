@@ -464,6 +464,25 @@ export interface FloorTestRecord {
 export interface NegotiationOutcome {
   kind: NegotiationOutcomeKind;
   floorTests: FloorTestRecord[];
+  /** Who sits where in the House once the government is formed. */
+  house?: HouseSeating;
+}
+
+export type HouseSide = "GOVERNMENT" | "OUTSIDE" | "OPPOSITION" | "OTHERS";
+
+/** The House as it sits: government and its outside supporters on the right, the main opposition on the left. */
+export interface HouseSeating {
+  total: number;
+  majority: number;
+  playerPartyId: string;
+  governmentName: string;
+  governmentSeats: number;
+  blocs: Array<{
+    id: string;
+    name: string;
+    side: HouseSide;
+    parties: Array<{ partyId: string; seats: number }>;
+  }>;
 }
 
 export type NegotiationEventKind = "APPROACH" | "JOIN" | "OUTSIDE" | "DECLINE" | "PLAYER" | "INFO";
@@ -1474,6 +1493,50 @@ export function runFloorTest(
 }
 
 /**
+ * Who sits where: the governing bloc's parties, then the parties backing it from outside, the largest remaining bloc as
+ * the main opposition, and every other bloc or lone party between them.
+ */
+export function buildHouseSeating(overview: NegotiationOverview, save: NegotiationSave): HouseSeating | null {
+  const gov = save.majoritySnapshot;
+  if (!gov) return null;
+  const tally = getNegotiationBlocTally(overview, save);
+  const taken = new Set<string>();
+  const members = gov.parties.filter((party) => party.seats > 0);
+  members.forEach((party) => taken.add(party.partyId));
+  const outside = (gov.outsideSupporters ?? []).filter((party) => party.seats > 0 && !taken.has(party.partyId));
+  outside.forEach((party) => taken.add(party.partyId));
+  const rest = tally
+    .map((bloc) => ({
+      id: bloc.id,
+      name: bloc.name,
+      parties: [...bloc.parties, ...bloc.outsideSupporters.map((party) => ({ partyId: party.partyId, seats: party.seats }))]
+        .filter((party, index, all) => party.seats > 0 && !taken.has(party.partyId) && all.findIndex((x) => x.partyId === party.partyId) === index),
+    }))
+    .filter((bloc) => bloc.parties.length > 0);
+  // A party appears once even if two blocs list it.
+  const seen = new Set<string>();
+  const clean = rest
+    .map((bloc) => ({ ...bloc, parties: bloc.parties.filter((party) => (seen.has(party.partyId) ? false : (seen.add(party.partyId), true))) }))
+    .filter((bloc) => bloc.parties.length > 0);
+  const seatsOf = (bloc: { parties: Array<{ seats: number }> }) => bloc.parties.reduce((sum, party) => sum + party.seats, 0);
+  clean.sort((a, b) => seatsOf(b) - seatsOf(a));
+  const blocs: HouseSeating["blocs"] = [
+    { id: gov.id, name: gov.name, side: "GOVERNMENT", parties: members },
+    ...(outside.length ? [{ id: "OUTSIDE", name: "Outside support", side: "OUTSIDE" as const, parties: outside }] : []),
+    ...clean.map((bloc, index) => ({ ...bloc, side: (index === 0 ? "OPPOSITION" : "OTHERS") as HouseSide })),
+  ];
+  const total = blocs.reduce((sum, bloc) => sum + seatsOf(bloc), 0);
+  return {
+    total,
+    majority: overview.majorityMark,
+    playerPartyId: overview.playerPartyId,
+    governmentName: gov.name,
+    governmentSeats: gov.seats,
+    blocs,
+  };
+}
+
+/**
  * The player's own front, when it must vote in `candidate`'s floor test: the player leads an alliance or front of two or
  * more parties that is not a N.D.A or I.N.D.I.A style bloc (those hold BJP or INC), and is not part of, or already
  * backing, the bloc being tested.
@@ -1628,7 +1691,7 @@ export function resolveNegotiationDeadline(
       ? `${bloc.name} won the floor test with ${record.forSeats} votes and forms the government.`
       : `${bloc.name} survived the floor test on abstentions and forms a minority government.`,
   });
-  return persistNegotiationSave({
+  return persistWithHouse(overview, {
     ...save,
     completed: true,
     winningBlocId: bloc.id,
@@ -1637,6 +1700,12 @@ export function resolveNegotiationDeadline(
     outcome: { kind: formalMajority ? "FLOOR_TEST_MAJORITY" : "MINORITY_GOVERNMENT", floorTests },
     events: events.slice(-EVENT_LOG_LIMIT),
   });
+}
+
+/** Saves a decided result together with the House seating it produced. */
+function persistWithHouse(overview: NegotiationOverview, next: NegotiationSave): NegotiationSave {
+  const house = next.outcome ? buildHouseSeating(overview, next) : null;
+  return persistNegotiationSave(next.outcome && house ? { ...next, outcome: { ...next.outcome, house } } : next);
 }
 
 /** A bloc that reached the majority still goes through a floor test; waits for the player's front if it must vote. */
@@ -1655,7 +1724,7 @@ function completeMajority(
       pendingFloorVote: { ...step.pending, stage: "MAJORITY" },
     });
   const record = step.record;
-  return persistNegotiationSave({
+  return persistWithHouse(overview, {
     ...save,
     completed: true,
     winningBlocId: majority.id,
@@ -1807,7 +1876,7 @@ export function recordMajorityWithoutNegotiation(
   if (step && "pending" in step)
     return persistNegotiationSave({ ...existing, pendingFloorVote: { ...step.pending, stage: "OUTRIGHT" } });
   const record = step?.record;
-  return persistNegotiationSave({
+  return persistWithHouse(overview, {
     ...existing,
     completed: true,
     winningBlocId: bloc.id,

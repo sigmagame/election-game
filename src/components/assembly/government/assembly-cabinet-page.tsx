@@ -31,6 +31,7 @@ import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly-game-
 import { getEffectiveAssemblyOutcome } from "@/engine/assembly-government";
 import { loadAssemblyVoting, type AssemblyGovernmentOutcome } from "@/engine/assembly-voting-engine";
 import { loadNegotiationSave } from "@/engine/lok-sabha-negotiation-engine";
+import { HouseSeatingAuto } from "@/components/government/house-seating-auto";
 import partiesData from "@/data/parties.json";
 import { deleteGameData, markGameComplete } from "@/lib/game-progress";
 import { allianceShort } from "@/lib/party-style";
@@ -261,6 +262,7 @@ export default function AssemblyCabinetPage() {
         <div className="mt-4">
           <GovernmentView
             title={`Government of ${game.state}`}
+            actions={<HouseSeatingAuto election="ASSEMBLY" />}
             blocName={ruling.name}
             statusNote={cabinet.autoAllocated ? "The ruling parties shared the ministries by seat strength." : "Your ministry list is confirmed."}
             totalSeats={game.totalConstituencies}
@@ -381,6 +383,7 @@ export default function AssemblyCabinetPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           {rulingLabel} · {ruling.seats} seats · Share {TOTAL_MINISTRY_POINTS} points across {MINISTER_COUNT} ministers. Deputy ministers are added afterwards in the last tab.
         </p>
+        <div className="mt-3"><HouseSeatingAuto election="ASSEMBLY" /></div>
       </header>
 
             <section aria-label="Parties in government" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 tablet:hidden">
