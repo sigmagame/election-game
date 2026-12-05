@@ -2673,17 +2673,23 @@ export function blocWelcomes(
 }
 
 /**
- * The coalition an independent player has built from scratch (two or more parties led by the player),
- * so the page can offer to name it. Null while the player is alone or has joined someone else's bloc.
+ * The coalition the player belongs to that they may name, so the page can offer to rename it.
+ * Lok Sabha: only one an independent player built from scratch. State Assembly: any coalition of two or more
+ * parties the player sits in, including one formed by joining an existing alliance, except NDA and INDIA,
+ * which keep their names. `ownBuilt` is true when the player built it and leads it.
  */
 export function getPlayerCoalition(
   overview: NegotiationOverview,
   save?: NegotiationSave,
-): { id: string; name: string; parties: string[]; seats: number } | null {
-  if (overview.scenario !== "PLAYER_INDEPENDENT") return null;
+): { id: string; name: string; parties: string[]; seats: number; ownBuilt: boolean } | null {
   const origin = overview.partyRows.find((row) => row.partyId === overview.playerPartyId)?.allianceId;
+  const assembly = overview.rules.kind === "ASSEMBLY";
+  if (!assembly && overview.scenario !== "PLAYER_INDEPENDENT") return null;
   const bloc = getNegotiationBlocTally(overview, save).find(
-    (item) => item.isPlayerBloc && item.id === origin && item.parties.length > 1,
+    (item) =>
+      item.isPlayerBloc &&
+      item.parties.length > 1 &&
+      (assembly ? !isFlagshipBloc(item.name) : item.id === origin),
   );
   return bloc
     ? {
@@ -2691,6 +2697,7 @@ export function getPlayerCoalition(
         name: bloc.name,
         parties: bloc.parties.map((party) => party.partyId),
         seats: bloc.seats,
+        ownBuilt: overview.scenario === "PLAYER_INDEPENDENT" && bloc.id === origin,
       }
     : null;
 }

@@ -727,6 +727,28 @@ test("merging with NDA keeps the name NDA (and its Prime Minister) whatever the 
   assert.ok(!getNegotiationBlocTally(o, s).some(b => b.name === "Peoples Alliance"));
 });
 
+test("State Assembly: a coalition formed by joining an existing alliance can be renamed, except NDA and INDIA", () => {
+  const lok = overviewFor("YSRCP", MERGE_PLAN);
+  const o = { ...lok, rules: { ...lok.rules, kind: "ASSEMBLY" as const } } as NegotiationOverview;
+  // Joining Rival Front (a regional alliance): the coalition may take a new name.
+  let s = propose(freshSave(), o, "BLOC:Rival Front", ["TVK", "AITC"], "Rival Front", 70);
+  s = advanceNegotiationDay(s, o);
+  const co = getPlayerCoalition(o, s)!;
+  assert.ok(co, "the merged coalition is offered for renaming");
+  assert.equal(co.ownBuilt, false);
+  s = nameCoalition(s, o, "Regional Union");
+  assert.equal(playerBlocOf(o, s).name, "Regional Union");
+  assert.throws(() => nameCoalition(s, o, "INDIA"), /reserved/);
+  // Joining NDA: the name stays NDA and cannot be changed.
+  let t = propose(freshSave(), o, "BLOC:NDA", ["BJP", "TDP"], "NDA", 100);
+  t = advanceNegotiationDay(t, o);
+  assert.equal(getPlayerCoalition(o, t), null, "NDA keeps its name");
+  // Lok Sabha keeps its old rule: joining another bloc offers no renaming.
+  let u = propose(freshSave(), lok, "BLOC:Rival Front", ["TVK", "AITC"], "Rival Front", 70);
+  u = advanceNegotiationDay(u, lok);
+  assert.equal(getPlayerCoalition(lok, u), null);
+});
+
 test("two coalitions merge under the name of the one with more seats; a tie goes to the player's coalition", () => {
   const o = overviewFor("YSRCP", MERGE_PLAN);
   const rival = ["TVK", "AITC"];
