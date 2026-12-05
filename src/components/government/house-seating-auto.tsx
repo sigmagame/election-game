@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
 import { HouseSeatingButton } from "@/components/government/house-seating";
-import { TOTAL_POINTS_WITH_DEPUTIES } from "@/engine/assembly-cabinet-engine";
 import { loadAssemblyGame } from "@/engine/assembly-game-engine";
 import { loadAssemblyVoting } from "@/engine/assembly-voting-engine";
 import { loadLokSabhaGame } from "@/engine/lok-sabha-game-engine";
@@ -31,7 +30,7 @@ export function HouseSeatingAuto({ election }: { election: "LOK_SABHA" | "ASSEMB
       let overview = null;
       if (election === "ASSEMBLY") {
         const voting = loadAssemblyVoting(game.gameId);
-        if (voting) overview = buildAssemblyNegotiationOverview(game as never, voting, TOTAL_POINTS_WITH_DEPUTIES);
+        if (voting) overview = buildAssemblyNegotiationOverview(game as never, voting, 0);
       } else {
         const raw = window.localStorage.getItem(LOK_SABHA_VOTING_SAVE_KEY);
         if (raw) overview = buildNegotiationOverview(game as never, JSON.parse(raw) as LokSabhaVotingSave);

@@ -1,5 +1,5 @@
 import type { AssemblyGameSave } from "@/engine/assembly-game-engine";
-import { DEPUTY_CM_POINTS, DEPUTY_COUNT, DEPUTY_POINTS, MINISTER_COUNT, MINISTER_POINTS, TOTAL_POINTS_WITH_DEPUTIES, parseStatePosts } from "@/engine/assembly-cabinet-engine";
+import { DEPUTY_CM_POINTS, DEPUTY_COUNT, DEPUTY_POINTS, MINISTER_COUNT, MINISTER_POINTS, ministryProfile, parseStatePosts } from "@/engine/assembly-cabinet-engine";
 import { DEPUTY_PM_POINTS, MINISTRY_POINTS as UNION_POINTS, TOTAL_UNION_POINTS } from "@/engine/lok-sabha-cabinet-engine";
 import type { AssemblyVotingSave } from "@/engine/assembly-voting-engine";
 import type { LokSabhaGameSave, SeatContestantAllocation } from "@/types/lok-sabha-game";
@@ -29,6 +29,11 @@ export interface NegotiationRules {
   totalSeats: number;
   /** "Prime Minister" for Lok Sabha, "Chief Minister" for an Assembly. */
   headTitle: string;
+  /** State only: the legal ceiling on ministers, and the posts this cabinet really has inside it. */
+  ministryCap?: number;
+  ministryCapRule?: string;
+  maxMinisters?: number;
+  maxDeputies?: number;
   deputyTitle: string;
   /** Points to share between governing parties (the cabinet's ministry points). */
   portfolioPoints: number;
@@ -53,6 +58,7 @@ export function assemblyNegotiationRules(
   state: string,
   portfolioPoints: number,
 ): NegotiationRules {
+  const profile = ministryProfile(totalSeats, state);
   return {
     kind: "ASSEMBLY",
     majority: Math.floor(totalSeats / 2) + 1,
@@ -62,14 +68,18 @@ export function assemblyNegotiationRules(
     totalSeats,
     headTitle: "Chief Minister",
     deputyTitle: "Deputy Chief Minister",
-    portfolioPoints,
+    portfolioPoints: portfolioPoints > 0 ? portfolioPoints : profile.totalPointsWithDeputies,
     region: state,
+    ministryCap: profile.cap,
+    ministryCapRule: profile.rule,
+    maxMinisters: profile.ministerCount,
+    maxDeputies: profile.deputyCount,
   };
 }
 
 function defaultRules(kind?: NegotiationElectionKind): NegotiationRules {
   return kind === "ASSEMBLY"
-    ? assemblyNegotiationRules(234, "", TOTAL_POINTS_WITH_DEPUTIES)
+    ? assemblyNegotiationRules(234, "", 0)
     : LOK_SABHA_RULES;
 }
 /** The rules a save or overview plays by (Lok Sabha unless it says otherwise). */
@@ -451,8 +461,14 @@ export interface FloorTestRecord {
   forSeats: number;
   againstSeats: number;
   abstainSeats: number;
+  /** Members voting for or against. Abstainers and absentees are left out, as in the real House (Articles 100 and 189). */
+  votesCast?: number;
+  /** A simple majority of the members present and voting: more than half of `votesCast`. */
+  needed?: number;
+  /** Votes were level: the Speaker's casting vote decides, and by convention keeps the status quo (against the motion). */
+  tie?: boolean;
   passed: boolean;
-  votes: Array<{ partyId: string; seats: number; vote: FloorVote }>;
+  votes: Array<{ partyId: string; seats: number; vote: FloorVote; /** An outside supporter that broke ranks. */ outsideDefector?: boolean }>;
   /** The bloc's own members and formal outside supporters, who all vote for it. Not part of `votes`. */
   supporters?: Array<{ partyId: string; seats: number; vote: FloorVote }>;
   /** Who sits with whom on the floor: each alliance, front or lone party and its parties. The tested bloc is first. */
@@ -468,7 +484,8 @@ export interface NegotiationOutcome {
   house?: HouseSeating;
 }
 
-export type HouseSide = "GOVERNMENT" | "OUTSIDE" | "OPPOSITION" | "OTHERS";
+/** NEUTRAL: parties that abstained in the floor test. They sit between the opposition and the outside support. */
+export type HouseSide = "GOVERNMENT" | "OUTSIDE" | "NEUTRAL" | "OPPOSITION" | "OTHERS";
 
 /** The House as it sits: government and its outside supporters on the right, the main opposition on the left. */
 export interface HouseSeating {
@@ -821,6 +838,7 @@ export function respondToNegotiationOffer(
   offerId: string,
   action: "ACCEPT" | "REJECT" | "COUNTER",
   counterTerms = "",
+  overview?: NegotiationOverview,
 ): NegotiationSave {
   if (save.completed) throw new Error("Negotiations are already closed.");
   const index = save.offers.findIndex((offer) => offer.id === offerId);
@@ -879,7 +897,7 @@ export function respondToNegotiationOffer(
       if (offer.tiny && !withinTinyLimit(counterTerms, offer.tiny)) {
         const limit = tinyPostLimits(offer.tiny.seats).max;
         throw new Error(
-          `${offer.targetName} has ${offer.tiny.seats} seat${offer.tiny.seats === 1 ? "" : "s"}, so it can be offered at most ${limit} post${limit === 1 ? "" : "s"}${rulesOf(save).kind === "ASSEMBLY" ? " (Minister posts)" : offer.tiny.pivotal ? " (one of them a Big ministry)" : ", all Small ministries or lower"}, and not the ${rulesOf(save).deputyTitle} post.`,
+          `${offer.targetName} has ${offer.tiny.seats} seat${offer.tiny.seats === 1 ? "" : "s"}, so it can be offered at most ${limit} post${limit === 1 ? "" : "s"}${rulesOf(save, overview).kind === "ASSEMBLY" ? " (Minister posts)" : offer.tiny.pivotal ? " (one of them a Big ministry)" : ", all Small ministries or lower"}, and not the ${rulesOf(save, overview).deputyTitle} post.`,
         );
       }
       const asked = offer.askedPoints ?? portfolioPoints(offer.terms);
@@ -901,9 +919,9 @@ export function respondToNegotiationOffer(
           round: offer.round + 1,
           status: "COUNTERED",
           counterTerms: portfolioPackageText(
-            buildPortfolioPackage(next, rulesOf(save).kind),
+            buildPortfolioPackage(next, rulesOf(save, overview).kind, rulesOf(save, overview)),
             false,
-            rulesOf(save).deputyTitle,
+            rulesOf(save, overview).deputyTitle,
             save.kind,
           ),
           responseNote: `${offer.targetName} wants more than that, but will settle for ${next} points.`,
@@ -911,8 +929,8 @@ export function respondToNegotiationOffer(
         };
       }
     } else if (incoming) {
-      const asked = askedPoints(counterTerms, rulesOf(save));
-      const ceiling = incomingCeiling(offer, rulesOf(save));
+      const asked = askedPoints(counterTerms, rulesOf(save, overview));
+      const ceiling = incomingCeiling(offer, rulesOf(save, overview));
       if (asked <= ceiling && (!offer.tiny || withinTinyLimit(counterTerms, offer.tiny))) {
         offers[index] = {
           ...offer,
@@ -938,9 +956,9 @@ export function respondToNegotiationOffer(
           round: offer.round + 1,
           status: "COUNTERED",
           counterTerms: portfolioPackageText(
-            offer.tiny ? tinyBestPackage(offer.tiny.seats, offer.tiny.pivotal, rulesOf(save).kind) : buildPortfolioPackage(ceiling, save.kind),
+            offer.tiny ? tinyBestPackage(offer.tiny.seats, offer.tiny.pivotal, rulesOf(save, overview).kind) : buildPortfolioPackage(ceiling, save.kind, rulesOf(save, overview)),
             false,
-            rulesOf(save).deputyTitle,
+            rulesOf(save, overview).deputyTitle,
             save.kind,
           ),
           responseNote: `${offer.targetName} cannot meet that demand, but can improve its offer to ${ceiling} points.`,
@@ -949,7 +967,7 @@ export function respondToNegotiationOffer(
       }
     } else {
       const offeredPoints = portfolioPoints(counterTerms);
-      const price = offer.joinPrice ?? joinAcceptancePoints(rulesOf(save));
+      const price = offer.joinPrice ?? joinAcceptancePoints(rulesOf(save, overview));
       if (offeredPoints >= satisfiedAt(price)) {
         offers[index] = {
           ...offer,
@@ -965,9 +983,9 @@ export function respondToNegotiationOffer(
           round: offer.round + 1,
           status: "COUNTERED",
           counterTerms: portfolioPackageText(
-            price < joinAcceptancePoints(rulesOf(save)) ? buildPortfolioPackage(price, save.kind) : aiCounterPackage(save.kind),
+            price < joinAcceptancePoints(rulesOf(save, overview)) ? buildPortfolioPackage(price, save.kind, rulesOf(save, overview)) : aiCounterPackage(save.kind, rulesOf(save, overview)),
             false,
-            rulesOf(save).deputyTitle,
+            rulesOf(save, overview).deputyTitle,
             save.kind,
           ),
           responseNote:
@@ -982,7 +1000,7 @@ export function respondToNegotiationOffer(
     // Accepting must not promise more posts than the cabinet has: check this deal against the others.
     const others = offers.filter((_, i) => i !== index);
     const wanted = promisedPosts(offers[index].terms);
-    const shortage = wanted ? postShortage(wanted, others, rulesOf(save).kind) : null;
+    const shortage = wanted ? postShortage(wanted, others, rulesOf(save, overview).kind, rulesOf(save, overview)) : null;
     if (shortage) throw new Error(shortage);
   }
   const after = offers[index];
@@ -1396,13 +1414,17 @@ function runAiNegotiationDay(
 const FLOOR_SUPPORT_SCORE = 0.12;
 /** A party tied to a rival alliance needs a much warmer view of the candidate to cross over. */
 const FLOOR_CROSSOVER_SCORE = 0.3;
+/** Outside supporters: at or below these scores (against the government's own members) a supporter votes No or abstains. */
+const OUTSIDE_AGAINST_SCORE = -0.45;
+const OUTSIDE_ABSTAIN_SCORE = -0.2;
 
 /**
  * A vote of confidence on the floor of the House for `candidate`. The bloc's own members and formal
  * outside supporters vote for it. Every other party votes by how it sees the bloc's members, seat
  * weighted, with a seeded personal leaning: warm parties vote for, hostile ones against, and the rest
- * abstain. Members of a rival alliance (60+ seats) need to be much warmer to cross over. The bloc wins when
- * the votes for outnumber the votes against, so abstentions can carry a minority government through.
+ * abstain. Members of a rival alliance (60+ seats) need to be much warmer to cross over. As in the real House the
+ * motion needs a simple majority of the members present and voting, so abstentions can carry a minority government
+ * through. On a tie the Speaker's casting vote keeps the status quo and the motion fails.
  */
 export function runFloorTest(
   overview: NegotiationOverview,
@@ -1411,10 +1433,8 @@ export function runFloorTest(
   tally = getNegotiationBlocTally(overview, save),
   playerFront?: { name: string; partyIds: string[]; vote: FloorVote },
 ): FloorTestRecord {
-  const supporting = new Set([
-    ...candidate.parties.map((party) => party.partyId),
-    ...candidate.outsideSupporters.map((party) => party.partyId),
-  ]);
+  const members = new Set(candidate.parties.map((party) => party.partyId));
+  const supporting = new Set([...members, ...candidate.outsideSupporters.map((party) => party.partyId)]);
   const groupOf = (partyId: string) =>
     tally.find(
       (bloc) =>
@@ -1423,8 +1443,10 @@ export function runFloorTest(
     );
   const weight = candidate.parties.reduce((sum, member) => sum + member.seats, 0) || 1;
   const votes: FloorTestRecord["votes"] = [];
+  const defectors = new Set<string>();
   for (const row of overview.partyRows) {
-    if (supporting.has(row.partyId)) continue;
+    if (members.has(row.partyId)) continue;
+    const isOutsider = supporting.has(row.partyId);
     const relation =
       candidate.parties.reduce((sum, member) => {
         const resolved = getPoliticalRelationship(
@@ -1445,6 +1467,19 @@ export function runFloorTest(
         group.seats >= scaledSeats(60, overview),
     );
     const ownFront = playerFront?.partyIds.includes(row.partyId);
+    if (isOutsider) {
+      // An outside supporter joined through its front's agreement. A party that is a rival of the government's members
+      // can still break ranks on the floor: a strong rival votes No, a rival abstains, everyone else keeps its word.
+      const own = (randomFor(hashSeed(`${save.gameId}:outside:${row.partyId}:${candidate.id}`))() - 0.5) * 0.2;
+      const outsideScore = relation + own;
+      const outsideVote: FloorVote =
+        outsideScore <= OUTSIDE_AGAINST_SCORE ? "AGAINST" : outsideScore <= OUTSIDE_ABSTAIN_SCORE ? "ABSTAIN" : "FOR";
+      if (outsideVote !== "FOR") {
+        defectors.add(row.partyId);
+        votes.push({ partyId: row.partyId, seats: row.seats, vote: outsideVote, outsideDefector: true });
+      }
+      continue;
+    }
     const vote: FloorVote = ownFront && playerFront
       ? playerFront.vote
       : inRivalAlliance
@@ -1461,7 +1496,7 @@ export function runFloorTest(
     votes.push({ partyId: row.partyId, seats: row.seats, vote });
   }
   const groupMap = new Map<string, { id: string; name: string; partyIds: string[] }>();
-  groupMap.set(candidate.id, { id: candidate.id, name: candidate.name, partyIds: [...supporting] });
+  groupMap.set(candidate.id, { id: candidate.id, name: candidate.name, partyIds: [...supporting].filter((id) => !defectors.has(id)) });
   for (const item of votes) {
     const group = groupOf(item.partyId);
     const key = group ? group.id : item.partyId;
@@ -1471,7 +1506,11 @@ export function runFloorTest(
   }
   const sum = (kind: FloorVote) =>
     votes.filter((item) => item.vote === kind).reduce((n, item) => n + item.seats, 0);
-  const forSeats = candidate.seats + sum("FOR");
+  const memberSeats = candidate.parties.reduce((n, party) => n + party.seats, 0);
+  const loyalOutside = candidate.outsideSupporters
+    .filter((party) => !defectors.has(party.partyId))
+    .reduce((n, party) => n + party.seats, 0);
+  const forSeats = memberSeats + loyalOutside + sum("FOR");
   const againstSeats = sum("AGAINST");
   return {
     blocId: candidate.id,
@@ -1480,11 +1519,14 @@ export function runFloorTest(
     forSeats,
     againstSeats,
     abstainSeats: sum("ABSTAIN"),
+    votesCast: forSeats + againstSeats,
+    needed: Math.floor((forSeats + againstSeats) / 2) + 1,
+    tie: forSeats === againstSeats,
     passed: forSeats > againstSeats,
     votes,
     groups: [...groupMap.values()],
     ...(playerFront ? { playerFront } : {}),
-    supporters: [...candidate.parties, ...candidate.outsideSupporters].map((party) => ({
+    supporters: [...candidate.parties, ...candidate.outsideSupporters.filter((party) => !defectors.has(party.partyId))].map((party) => ({
       partyId: party.partyId,
       seats: party.seats,
       vote: "FOR" as FloorVote,
@@ -1493,8 +1535,8 @@ export function runFloorTest(
 }
 
 /**
- * Who sits where: the governing bloc's parties, then the parties backing it from outside, the largest remaining bloc as
- * the main opposition, and every other bloc or lone party between them.
+ * Who sits where, left to right from the Speaker: the Main Opposition (the biggest bloc that voted against), the rest of
+ * the Opposition, the neutral parties that abstained, the outside supporters, and the government.
  */
 export function buildHouseSeating(overview: NegotiationOverview, save: NegotiationSave): HouseSeating | null {
   const gov = save.majoritySnapshot;
@@ -1503,8 +1545,17 @@ export function buildHouseSeating(overview: NegotiationOverview, save: Negotiati
   const taken = new Set<string>();
   const members = gov.parties.filter((party) => party.seats > 0);
   members.forEach((party) => taken.add(party.partyId));
+  // How each party voted when the government's floor test was held. Parties that abstained sit between the opposition
+  // and the outside support; parties that voted Aye without being formal supporters sit with the outside support.
+  const record = save.outcome?.floorTests.find((item) => item.blocId === gov.id) ?? save.outcome?.floorTests.at(-1);
+  const voteOf = (partyId: string): FloorVote => record?.votes.find((item) => item.partyId === partyId)?.vote ?? "AGAINST";
   const outside = (gov.outsideSupporters ?? []).filter((party) => party.seats > 0 && !taken.has(party.partyId));
   outside.forEach((party) => taken.add(party.partyId));
+  for (const row of overview.partyRows) {
+    if (taken.has(row.partyId) || row.seats <= 0 || voteOf(row.partyId) !== "FOR") continue;
+    outside.push({ partyId: row.partyId, seats: row.seats });
+    taken.add(row.partyId);
+  }
   const rest = tally
     .map((bloc) => ({
       id: bloc.id,
@@ -1519,11 +1570,24 @@ export function buildHouseSeating(overview: NegotiationOverview, save: Negotiati
     .map((bloc) => ({ ...bloc, parties: bloc.parties.filter((party) => (seen.has(party.partyId) ? false : (seen.add(party.partyId), true))) }))
     .filter((bloc) => bloc.parties.length > 0);
   const seatsOf = (bloc: { parties: Array<{ seats: number }> }) => bloc.parties.reduce((sum, party) => sum + party.seats, 0);
-  clean.sort((a, b) => seatsOf(b) - seatsOf(a));
+  // A bloc whose parties voted differently splits across the House.
+  const against: typeof clean = [];
+  const neutral: typeof clean = [];
+  for (const bloc of clean) {
+    const no = bloc.parties.filter((party) => voteOf(party.partyId) !== "ABSTAIN");
+    const abstained = bloc.parties.filter((party) => voteOf(party.partyId) === "ABSTAIN");
+    if (no.length) against.push({ ...bloc, parties: no });
+    if (abstained.length) neutral.push({ ...bloc, id: no.length ? `${bloc.id}:ABSTAIN` : bloc.id, parties: abstained });
+  }
+  against.sort((a, b) => seatsOf(b) - seatsOf(a));
+  neutral.sort((a, b) => seatsOf(b) - seatsOf(a));
+  // The Main Opposition is the biggest bloc among those who voted against. If nobody did, the biggest bloc left.
+  if (!against.length && neutral.length) against.push(neutral.shift()!);
   const blocs: HouseSeating["blocs"] = [
     { id: gov.id, name: gov.name, side: "GOVERNMENT", parties: members },
     ...(outside.length ? [{ id: "OUTSIDE", name: "Outside support", side: "OUTSIDE" as const, parties: outside }] : []),
-    ...clean.map((bloc, index) => ({ ...bloc, side: (index === 0 ? "OPPOSITION" : "OTHERS") as HouseSide })),
+    ...against.map((bloc, index) => ({ ...bloc, side: (index === 0 ? "OPPOSITION" : "OTHERS") as HouseSide })),
+    ...neutral.map((bloc) => ({ ...bloc, side: "NEUTRAL" as HouseSide })),
   ];
   const total = blocs.reduce((sum, bloc) => sum + seatsOf(bloc), 0);
   return {
@@ -1597,6 +1661,18 @@ function withPlayerBacking(
     seats: snapshot.seats + added.reduce((sum, party) => sum + party.seats, 0),
     outsideSupporters: [...(snapshot.outsideSupporters ?? []), ...added],
   };
+}
+
+/** Outside supporters that voted No or abstained are not backing the government: they leave its support and its seats. */
+function withoutDefectors(
+  snapshot: NonNullable<NegotiationSave["majoritySnapshot"]>,
+  record: FloorTestRecord,
+): NonNullable<NegotiationSave["majoritySnapshot"]> {
+  const out = new Set(record.votes.filter((item) => item.outsideDefector).map((item) => item.partyId));
+  if (!out.size) return snapshot;
+  const kept = (snapshot.outsideSupporters ?? []).filter((party) => !out.has(party.partyId));
+  const lost = (snapshot.outsideSupporters ?? []).filter((party) => out.has(party.partyId)).reduce((n, party) => n + party.seats, 0);
+  return { ...snapshot, seats: snapshot.seats - lost, outsideSupporters: kept };
 }
 
 /** What each choice would do to `blocId`'s floor test, so the player can decide how their front votes. */
@@ -1680,11 +1756,11 @@ export function resolveNegotiationDeadline(
         ...snapshotOf(bloc, false),
         seats: record.forSeats,
         outsideSupporters: [
-          ...bloc.outsideSupporters,
+          ...bloc.outsideSupporters.filter((party) => !record.votes.some((item) => item.outsideDefector && item.partyId === party.partyId)),
           ...backers.map((item) => ({ partyId: item.partyId, seats: item.seats })),
         ],
       }
-    : withPlayerBacking(snapshotOf(bloc, true), record);
+    : withPlayerBacking(withoutDefectors(snapshotOf(bloc, true), record), record);
   events.push({
     day,
     text: formalMajority
@@ -1729,8 +1805,8 @@ function completeMajority(
     completed: true,
     winningBlocId: majority.id,
     pendingFloorVote: undefined,
-    majoritySnapshot: withPlayerBacking(snapshotOf(majority, false), record),
-    outcome: { kind: "MAJORITY", floorTests: [record] },
+    majoritySnapshot: withPlayerBacking(withoutDefectors(snapshotOf(majority, false), record), record),
+    outcome: { kind: record.forSeats >= overview.rules.majority ? "MAJORITY" : "MINORITY_GOVERNMENT", floorTests: [record] },
     events: [
       ...(save.events ?? []),
       { day, text: `${majority.name} reached ${majority.seats} seats and will form the government.` },
@@ -2026,9 +2102,15 @@ export function promisedPosts(terms: string): PortfolioPackage | undefined {
 }
 
 /** Most posts of each kind that deals can promise. A state keeps one Minister post for the Chief Minister's party. */
-export function postLimits(kind: NegotiationElectionKind | undefined): PortfolioPackage {
+export function postLimits(kind: NegotiationElectionKind | undefined, rules?: NegotiationRules): PortfolioPackage {
   return kind === "ASSEMBLY"
-    ? { key: 0, big: MINISTER_COUNT - 1, small: DEPUTY_COUNT, independent: 0, regular: 0 }
+    ? {
+        key: 0,
+        big: (rules?.maxMinisters ?? MINISTER_COUNT) - 1,
+        small: rules?.maxDeputies ?? DEPUTY_COUNT,
+        independent: 0,
+        regular: 0,
+      }
     : { ...UNION_PACKAGE_LIMITS };
 }
 
@@ -2044,8 +2126,8 @@ export function postsPromisedIn(offers: PostSource[]): PortfolioPackage {
 }
 
 /** What is still free to promise: each limit minus the posts in agreed deals. */
-export function postsLeft(offers: PostSource[], kind: NegotiationElectionKind | undefined): PortfolioPackage {
-  const limits = postLimits(kind);
+export function postsLeft(offers: PostSource[], kind: NegotiationElectionKind | undefined, rules?: NegotiationRules): PortfolioPackage {
+  const limits = postLimits(kind, rules);
   const promised = postsPromisedIn(offers);
   const left = { ...limits };
   for (const tier of POST_TIERS_ORDER) left[tier] = Math.max(0, limits[tier] - promised[tier]);
@@ -2062,8 +2144,9 @@ export function postShortage(
   asked: PortfolioPackage,
   offers: PostSource[],
   kind: NegotiationElectionKind | undefined,
+  rules?: NegotiationRules,
 ): string | null {
-  const left = postsLeft(offers, kind);
+  const left = postsLeft(offers, kind, rules);
   const names = POST_TIER_NAMES[kind === "ASSEMBLY" ? "ASSEMBLY" : "LOK_SABHA"];
   for (const tier of POST_TIERS_ORDER) {
     if (asked[tier] > left[tier])
@@ -2072,10 +2155,10 @@ export function postShortage(
   return null;
 }
 /** What a party counters with when a proposal falls short: exactly enough to join. */
-function aiCounterPackage(kind: NegotiationElectionKind | undefined): PortfolioPackage {
+function aiCounterPackage(kind: NegotiationElectionKind | undefined, rules?: NegotiationRules): PortfolioPackage {
   if (kind !== "ASSEMBLY") return UNION_AI_COUNTER_PACKAGE;
-  const need = joinAcceptancePoints(defaultRules("ASSEMBLY"));
-  return buildPortfolioPackage(need, "ASSEMBLY");
+  const need = joinAcceptancePoints(rules ?? defaultRules("ASSEMBLY"));
+  return buildPortfolioPackage(need, "ASSEMBLY", rules);
 }
 
 export function portfolioPackageValue(p: PortfolioPackage, kind: NegotiationElectionKind = "LOK_SABHA"): number {
@@ -2104,16 +2187,19 @@ export function portfolioPoints(terms: string): number {
 export function buildPortfolioPackage(
   points: number,
   kind: NegotiationElectionKind = "LOK_SABHA",
+  rules?: NegotiationRules,
 ): PortfolioPackage {
   let left = Math.max(0, Math.round(points));
   if (kind === "ASSEMBLY") {
     // Ministers (4 points) and Deputy Ministers (2 points); points move in steps of 2, so an odd figure rounds down.
     let units = Math.floor(left / DEPUTY_POINTS);
-    const deputies = Math.min(STATE_TIER_COUNTS.small, Math.floor(units * 0.3));
+    const maxDeputies = rules?.maxDeputies ?? STATE_TIER_COUNTS.small;
+    const maxMinisters = rules?.maxMinisters ?? STATE_TIER_COUNTS.big;
+    const deputies = Math.min(maxDeputies, Math.floor(units * 0.3));
     units -= deputies;
-    const ministers = Math.min(STATE_TIER_COUNTS.big, Math.floor(units / 2));
+    const ministers = Math.min(maxMinisters, Math.floor(units / 2));
     units -= ministers * 2;
-    const extraDeputies = Math.min(STATE_TIER_COUNTS.small - deputies, units);
+    const extraDeputies = Math.min(maxDeputies - deputies, units);
     return { key: 0, big: ministers, small: deputies + extraDeputies, independent: 0, regular: 0 };
   }
   const L = UNION_PACKAGE_LIMITS;
@@ -2329,7 +2415,7 @@ export function submitNegotiationOffer(
   if (arrangement === "JOIN") {
     // The cabinet has only so many posts: deals already agreed take theirs first.
     const wanted = promisedPosts(terms);
-    const shortage = wanted ? postShortage(wanted, save.offers, rules.kind) : null;
+    const shortage = wanted ? postShortage(wanted, save.offers, rules.kind, rules) : null;
     if (shortage) throw new Error(shortage);
   }
   const created = createNegotiationOffer(save, bloc, arrangement, terms);
@@ -2346,8 +2432,8 @@ export function submitNegotiationOffer(
     const price = wholeBloc ? joinAcceptancePoints(rules) : partyJoinPrice(rules, bloc.seats, mineSeats);
     const counter =
       !wholeBloc && price < joinAcceptancePoints(rules)
-        ? buildPortfolioPackage(price, rules.kind)
-        : aiCounterPackage(rules.kind);
+        ? buildPortfolioPackage(price, rules.kind, rules)
+        : aiCounterPackage(rules.kind, rules);
     decided =
       offered >= satisfiedAt(price)
         ? {
@@ -2500,7 +2586,7 @@ function submitAskToAlliance(
           tiny,
           status: "COUNTERED",
           counterTerms: portfolioPackageText(
-            best ?? buildPortfolioPackage(ceiling, rules.kind),
+            best ?? buildPortfolioPackage(ceiling, rules.kind, rules),
             false,
             rules.deputyTitle,
             rules.kind,
@@ -2605,7 +2691,7 @@ export function createPartyRequests(
     // A tiny party asks for a post or two; a larger one asks for its share, never below the join price.
     const askPackage = tiny
       ? tinyAssuredPackage(party.seats, tiny.pivotal, rules.kind)
-      : buildPortfolioPackage(Math.min(Math.round(40 * scale), Math.max(price, share)), rules.kind);
+      : buildPortfolioPackage(Math.min(Math.round(40 * scale), Math.max(price, share)), rules.kind, rules);
     const ask = portfolioPackageValue(askPackage, rules.kind);
     offers = [
       ...offers,
@@ -2817,7 +2903,7 @@ function buildIncomingOffer(
     status: "OFFERED",
     terms:
       (arrangement === "JOIN"
-        ? `${bloc.name} (${bloc.seats} seats) invites your party to formally join its alliance/front. ${portfolioPackageText(buildPortfolioPackage(points, overview.rules.kind), false, overview.rules.deputyTitle, overview.rules.kind)}`
+        ? `${bloc.name} (${bloc.seats} seats) invites your party to formally join its alliance/front. ${portfolioPackageText(buildPortfolioPackage(points, overview.rules.kind, overview.rules), false, overview.rules.deputyTitle, overview.rules.kind)}`
         : `${bloc.name} (${bloc.seats} seats) asks your party for outside support without formal membership. No ministry or MoS positions are included.`) +
       caveat,
     createdAt: now,

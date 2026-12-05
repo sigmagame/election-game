@@ -69,6 +69,8 @@ export interface AssemblyCabinetSave {
   deputyChiefMinisterPartyId: string | null;
   /** False until the player has answered whether to appoint a Deputy Chief Minister. */
   deputyCmDecided: boolean;
+  /** The election this cabinet is for, which fixes its legal size. Older saves have none and use every post. */
+  limits?: { totalSeats: number; state: string };
   updatedAt: string;
 }
 
@@ -105,22 +107,104 @@ export const DEPUTY_COUNT = ASSEMBLY_MINISTRIES.filter((post) => post.kind === "
 /** The cabinet proper: every Minister. Its points are what the parties share. */
 export const MINISTER_POSTS = ASSEMBLY_MINISTRIES.filter((post) => post.kind === "MINISTER");
 export const DEPUTY_POSTS = ASSEMBLY_MINISTRIES.filter((post) => post.kind === "DEPUTY");
+const MINISTER_POSTS_ALL = MINISTER_POSTS;
+const DEPUTY_POSTS_ALL = DEPUTY_POSTS;
 export const TOTAL_MINISTRY_POINTS = MINISTER_POSTS.reduce((sum, ministry) => sum + ministry.points, 0);
 
 /** Every post's points together, Deputies included. Negotiation packages are still priced against this. */
 export const TOTAL_POINTS_WITH_DEPUTIES = ASSEMBLY_MINISTRIES.reduce((sum, post) => sum + post.points, 0);
 
 /**
+ * The most ministers a government may have, the Chief Minister included, and the law behind it. A State's Council of
+ * Ministers is at most 15% of its Assembly (Article 164(1A)), never fewer than 12. Delhi (Article 239AA) and Jammu and
+ * Kashmir are held to 10% of the House. Puducherry's cabinet is six.
+ */
+export function ministryCap(totalSeats: number, state: string): { cap: number; rule: string } {
+  const name = state.trim().toLowerCase();
+  if (name === "delhi") return { cap: Math.floor(totalSeats * 0.1), rule: "10% of the Assembly (Article 239AA)" };
+  if (name === "jammu and kashmir" || name === "jammu & kashmir")
+    return { cap: Math.floor(totalSeats * 0.1), rule: "10% of the Assembly" };
+  if (name === "puducherry") return { cap: 6, rule: "a six-member cabinet" };
+  return { cap: Math.max(12, Math.floor(totalSeats * 0.15)), rule: "15% of the Assembly, at least 12 (Article 164(1A))" };
+}
+
+export interface MinistryProfile {
+  /** The legal ceiling on ministers, Chief Minister included. */
+  cap: number;
+  rule: string;
+  /** Posts this game's cabinet really has: Ministers and Deputy Ministers together never pass the cap. */
+  ministerCount: number;
+  deputyCount: number;
+  ministries: AssemblyMinistry[];
+  ministerPosts: AssemblyMinistry[];
+  deputyPosts: AssemblyMinistry[];
+  /** Points the ruling parties share (Ministers only). */
+  totalMinisterPoints: number;
+  /** Every post's points, Deputies included. */
+  totalPointsWithDeputies: number;
+}
+
+function profileFrom(cap: number, rule: string, ministers: AssemblyMinistry[], deputies: AssemblyMinistry[]): MinistryProfile {
+  return {
+    cap,
+    rule,
+    ministerCount: ministers.length,
+    deputyCount: deputies.length,
+    ministries: [...ministers, ...deputies],
+    ministerPosts: ministers,
+    deputyPosts: deputies,
+    totalMinisterPoints: ministers.reduce((sum, post) => sum + post.points, 0),
+    totalPointsWithDeputies: [...ministers, ...deputies].reduce((sum, post) => sum + post.points, 0),
+  };
+}
+
+/** Every post the game has, with no legal cap applied. Used by saves that predate the cap. */
+export const FULL_MINISTRY_PROFILE: MinistryProfile = profileFrom(
+  ASSEMBLY_MINISTRIES.length,
+  "no cap",
+  ASSEMBLY_MINISTRIES.filter((post) => post.kind === "MINISTER"),
+  ASSEMBLY_MINISTRIES.filter((post) => post.kind === "DEPUTY"),
+);
+
+/**
+ * The cabinet a state of this size can have. Ministers and Deputy Ministers share the legal cap, about one Deputy in
+ * six posts. The most senior ministries (the start of the list) are kept first, and Deputies go with them.
+ */
+export function ministryProfile(totalSeats: number, state: string): MinistryProfile {
+  const { cap, rule } = ministryCap(totalSeats, state);
+  const total = Math.min(cap, ASSEMBLY_MINISTRIES.length);
+  const eligible = DEPUTY_POSTS_ALL.map((post) => post.ministryId);
+  let ministers = Math.min(MINISTER_COUNT, total - Math.max(1, Math.round(total / 6)));
+  const reachable = eligible.filter((id) => id <= ministers).length;
+  const deputies = Math.min(Math.max(1, Math.round(total / 6)), reachable, DEPUTY_COUNT);
+  ministers = Math.min(MINISTER_COUNT, total - deputies);
+  return profileFrom(
+    cap,
+    rule,
+    MINISTER_POSTS_ALL.slice(0, ministers),
+    DEPUTY_POSTS_ALL.filter((post) => post.ministryId <= ministers).slice(0, deputies),
+  );
+}
+
+/**
  * How many optional Deputy Minister posts a party may hold: its share of the points, rounded up, so the
  * limits always cover every deputy post between the parties.
  */
-export function deputyRoom(entitlement: number, totalPoints: number = TOTAL_MINISTRY_POINTS): number {
-  return Math.ceil((DEPUTY_COUNT * entitlement) / totalPoints);
+export function deputyRoom(
+  entitlement: number,
+  totalPoints: number = TOTAL_MINISTRY_POINTS,
+  deputyCount: number = DEPUTY_COUNT,
+): number {
+  return Math.ceil((deputyCount * entitlement) / totalPoints);
 }
 
 /** Deputy posts a party may hold: exactly the deputies it was promised, else its share of the points. */
-export function partyDeputyRoom(party: CabinetParty, totalPoints: number = TOTAL_MINISTRY_POINTS): number {
-  return party.negotiated ? party.negotiated.deputies : deputyRoom(party.entitlement, totalPoints);
+export function partyDeputyRoom(
+  party: CabinetParty,
+  totalPoints: number = TOTAL_MINISTRY_POINTS,
+  deputyCount: number = DEPUTY_COUNT,
+): number {
+  return party.negotiated ? party.negotiated.deputies : deputyRoom(party.entitlement, totalPoints, deputyCount);
 }
 
 type NegotiationOfferLike = {
@@ -200,10 +284,14 @@ export function buildCabinetParties(
     .sort((a, b) => b.seats - a.seats || a.partyId.localeCompare(b.partyId));
   if (!parties.length) return [];
 
+  // A small cabinet (Delhi, Puducherry) can seat fewer ministers than there are ruling parties: the largest parties
+  // hold the Ministers and the rest keep no points.
+  const holders0 = parties.slice(0, Math.max(1, Math.floor(totalPoints / MINISTER_POINTS)));
+
   // Pass 1: parties with a negotiated deal get exactly the Ministers they were promised. Every other party keeps
   // at least one Minister's worth of points, so a deal can never take the last posts from an ally.
-  const dealt = parties.filter((party) => (promised[party.partyId]?.ministers ?? 0) > 0);
-  const others = parties.filter((party) => !dealt.includes(party));
+  const dealt = holders0.filter((party) => (promised[party.partyId]?.ministers ?? 0) > 0);
+  const others = holders0.filter((party) => !dealt.includes(party));
   let spare = Math.floor(totalPoints / step) * step - others.length * MINISTER_POINTS;
   let reservedPoints = 0;
   for (const party of dealt) {
@@ -331,7 +419,9 @@ export function createAssemblyCabinet(
   outcome: AssemblyGovernmentOutcome,
   negotiatedDeputyCmPartyId: string | null = null,
   promised: Record<string, NegotiatedPosts> = {},
+  limits?: { totalSeats: number; state: string },
 ): AssemblyCabinetSave {
+  const profile = limits ? ministryProfile(limits.totalSeats, limits.state) : FULL_MINISTRY_PROFILE;
   if (!outcome.rulingGroup || !outcome.chiefMinisterPartyId) {
     throw new Error("A cabinet can be formed only by a group that holds a majority.");
   }
@@ -340,13 +430,14 @@ export function createAssemblyCabinet(
     gameId,
     groupName: outcome.rulingGroup.name,
     chiefMinisterPartyId: outcome.chiefMinisterPartyId,
-    totalPoints: TOTAL_MINISTRY_POINTS,
-    parties: buildCabinetParties(outcome.rulingGroup.partySeats, TOTAL_MINISTRY_POINTS, false, promised),
+    totalPoints: profile.totalMinisterPoints,
+    parties: buildCabinetParties(outcome.rulingGroup.partySeats, profile.totalMinisterPoints, false, promised),
     assignments: [],
     autoAllocated: false,
     confirmed: false,
     deputyChiefMinisterPartyId: negotiatedDeputyCmPartyId,
     deputyCmDecided: Boolean(negotiatedDeputyCmPartyId),
+    ...(limits ? { limits } : {}),
     updatedAt: new Date().toISOString(),
   };
 }
@@ -358,13 +449,14 @@ export function createAssemblyCabinet(
 export function assignPromisedDeputies(
   parties: CabinetParty[],
   assignments: CabinetAssignment[],
+  profile: MinistryProfile = FULL_MINISTRY_PROFILE,
 ): CabinetAssignment[] {
   const next = [...assignments];
   for (const party of parties) {
     const promised = party.negotiated?.deputies ?? 0;
     let held = next.filter((item) => item.partyId === party.partyId && item.ministryId >= DEPUTY_ID_BASE).length;
     if (held >= promised) continue;
-    const free = DEPUTY_POSTS.filter((post) => !next.some((item) => item.ministryId === post.id)).sort(
+    const free = profile.deputyPosts.filter((post) => !next.some((item) => item.ministryId === post.id)).sort(
       (a, b) =>
         Number(next.some((item) => item.ministryId === b.ministryId && item.partyId === party.partyId)) -
           Number(next.some((item) => item.ministryId === a.ministryId && item.partyId === party.partyId)) || a.id - b.id,
@@ -385,22 +477,29 @@ export function assignPromisedDeputies(
 export function autoAssignDeputies(
   parties: CabinetParty[],
   assignments: CabinetAssignment[],
+  profile: MinistryProfile = FULL_MINISTRY_PROFILE,
 ): CabinetAssignment[] {
   const kept = assignPromisedDeputies(
     parties,
     assignments.filter((item) => item.ministryId < DEPUTY_ID_BASE),
+    profile,
   );
   const held = new Map<string, number>();
   for (const item of kept) if (item.ministryId >= DEPUTY_ID_BASE) held.set(item.partyId, (held.get(item.partyId) ?? 0) + 1);
-  for (const deputy of DEPUTY_POSTS) {
+  for (const deputy of profile.deputyPosts) {
     if (kept.some((item) => item.ministryId === deputy.id)) continue;
     const parent = kept.find((item) => item.ministryId === deputy.ministryId);
     const party = parties.find((item) => item.partyId === parent?.partyId);
-    if (!party || party.negotiated || (held.get(party.partyId) ?? 0) >= partyDeputyRoom(party)) continue;
+    if (!party || party.negotiated || (held.get(party.partyId) ?? 0) >= partyDeputyRoom(party, profile.totalMinisterPoints, profile.deputyCount)) continue;
     held.set(party.partyId, (held.get(party.partyId) ?? 0) + 1);
     kept.push({ ministryId: deputy.id, partyId: party.partyId });
   }
   return kept;
+}
+
+/** The cabinet this save was made for. */
+export function profileOfSave(save: { limits?: { totalSeats: number; state: string } }): MinistryProfile {
+  return save.limits ? ministryProfile(save.limits.totalSeats, save.limits.state) : FULL_MINISTRY_PROFILE;
 }
 
 /** Points each party has spent so far. */
@@ -426,21 +525,23 @@ export interface CabinetValidation {
 }
 
 export function validateCabinet(save: AssemblyCabinetSave): CabinetValidation {
+  const profile = profileOfSave(save);
   const used = cabinetPointsUsed(save);
   const assigned = new Set(
     save.assignments.filter((item) => item.partyId).map((item) => item.ministryId),
   );
-  const unassignedMinistryIds = MINISTER_POSTS.filter(
+  const unassignedMinistryIds = profile.ministerPosts.filter(
     (ministry) => !assigned.has(ministry.id),
   ).map((ministry) => ministry.id);
   const overBudgetPartyIds = save.parties
     .filter((party) => (used[party.partyId] ?? 0) > party.entitlement)
     .map((party) => party.partyId);
   const partiesWithoutMinistry = save.parties
+    .filter((party) => party.entitlement > 0)
     .filter((party) => !save.assignments.some((item) => item.partyId === party.partyId && item.ministryId < DEPUTY_ID_BASE))
     .map((party) => party.partyId);
   const overDeputyRoomPartyIds = save.parties
-    .filter((party) => save.assignments.filter((item) => item.partyId === party.partyId && item.ministryId >= DEPUTY_ID_BASE).length > partyDeputyRoom(party))
+    .filter((party) => save.assignments.filter((item) => item.partyId === party.partyId && item.ministryId >= DEPUTY_ID_BASE).length > partyDeputyRoom(party, profile.totalMinisterPoints, profile.deputyCount))
     .map((party) => party.partyId);
   const unmetPromisePartyIds = save.parties
     .filter((party) => {

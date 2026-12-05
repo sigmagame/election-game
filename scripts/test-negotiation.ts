@@ -144,6 +144,23 @@ test("two outside supporters reaching 272 close negotiations with a correct snap
   assert.deepEqual(s.majoritySnapshot?.outsideSupporters?.map(p => p.partyId).sort(), ["BJD", "YSRCP"]);
 });
 
+test("an outside supporter that is a rival of the government votes No or abstains and is not counted as support", () => {
+  const o = overviewFor("BJP");
+  let s = agree(freshSave(), "AIMIM", "OUTSIDE_SUPPORT");
+  s = agree(s, "BJD", "OUTSIDE_SUPPORT");
+  s = advanceNegotiationDay(s, o);
+  assert.equal(s.completed, true);
+  const record = s.outcome!.floorTests[0];
+  const aimim = record.votes.find(v => v.partyId === "AIMIM");
+  assert.ok(aimim && aimim.outsideDefector && aimim.vote !== "FOR", "AIMIM breaks ranks");
+  assert.ok(!record.supporters!.some(p => p.partyId === "AIMIM"), "AIMIM is not among the supporters");
+  assert.ok(record.supporters!.some(p => p.partyId === "BJD"), "BJD keeps its word");
+  assert.ok(!s.majoritySnapshot!.outsideSupporters!.some(p => p.partyId === "AIMIM"), "AIMIM leaves the outside support");
+  const house = s.outcome!.house!;
+  assert.ok(!house.blocs.find(b => b.side === "OUTSIDE")?.parties.some(p => p.partyId === "AIMIM"), "AIMIM is seated outside the support block");
+  assert.equal(record.forSeats, s.majoritySnapshot!.seats, "the vote and the snapshot agree");
+});
+
 test("outside supporters get no cabinet entitlement", () => {
   const o = overviewFor("BJP");
   let s = agree(freshSave(), "YSRCP", "OUTSIDE_SUPPORT");
@@ -1019,6 +1036,30 @@ test("the result carries the House seating: government, outside support, one mai
   const opp = house.blocs.find((b) => b.side === "OPPOSITION")!;
   const size = (b: { parties: Array<{ seats: number }> }) => b.parties.reduce((n, p) => n + p.seats, 0);
   for (const other of house.blocs.filter((b) => b.side === "OTHERS")) assert.ok(size(other) <= size(opp), "opposition is the largest remaining bloc");
+});
+
+test("House seating: abstainers are neutral, between the opposition and the outside support; the Main Opposition is the biggest bloc that voted against", () => {
+  const o = overviewFor("BJP");
+  let s = agree(freshSave(), "AIMIM", "OUTSIDE_SUPPORT");
+  s = agree(s, "BJD", "OUTSIDE_SUPPORT");
+  s = advanceNegotiationDay(s, o);
+  const house = s.outcome!.house!;
+  const record = s.outcome!.floorTests[0];
+  const order = ["OPPOSITION", "OTHERS", "NEUTRAL", "OUTSIDE", "GOVERNMENT"];
+  const rank = (side: string) => order.indexOf(side);
+  const placed = [...house.blocs].sort((a, b) => rank(a.side) - rank(b.side));
+  for (const bloc of house.blocs) {
+    for (const party of bloc.parties) {
+      const vote = record.votes.find(v => v.partyId === party.partyId)?.vote;
+      if (vote === "ABSTAIN") assert.equal(bloc.side, "NEUTRAL", `${party.partyId} abstained so it is neutral`);
+      if (vote === "AGAINST") assert.ok(bloc.side === "OPPOSITION" || bloc.side === "OTHERS", `${party.partyId} voted against so it sits in the opposition`);
+    }
+  }
+  const size = (b: { parties: Array<{ seats: number }> }) => b.parties.reduce((n, p) => n + p.seats, 0);
+  const main = house.blocs.find(b => b.side === "OPPOSITION")!;
+  for (const other of house.blocs.filter(b => b.side === "OTHERS")) assert.ok(size(other) <= size(main));
+  assert.equal(placed[0].side, main.side);
+  assert.equal(house.total, 543);
 });
 
 let failed = 0;

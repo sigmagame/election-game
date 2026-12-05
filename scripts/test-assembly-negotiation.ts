@@ -205,7 +205,7 @@ for (const stateData of states) {
   if (base.status !== "HUNG") continue;
   hungStates += 1;
 
-  const overview = buildAssemblyNegotiationOverview(game, voting, TOTAL_MINISTRY_POINTS);
+  const overview = buildAssemblyNegotiationOverview(game, voting, 0);
   assert.equal(overview.majorityMark, getAssemblyMajority(game), `${game.state}: majority`);
   assert.equal(overview.rules.headTitle, "Chief Minister");
   assert.equal(overview.rules.days, ASSEMBLY_NEGOTIATION_DAYS);
@@ -221,7 +221,7 @@ for (const stateData of states) {
   // Proposals use the state cabinet: ministries plus the Deputy Chief Minister post.
   const rival = overview.partyRows.find((row) => row.partyId !== overview.playerPartyId);
   if (rival && overview.scenario === "PLAYER_INDEPENDENT") {
-    const terms = portfolioPackageText(buildPortfolioPackage(joinAcceptancePoints(overview.rules), "ASSEMBLY"), true, "Deputy Chief Minister", "ASSEMBLY");
+    const terms = portfolioPackageText(buildPortfolioPackage(joinAcceptancePoints(overview.rules), "ASSEMBLY", overview.rules), true, "Deputy Chief Minister", "ASSEMBLY");
     assert.match(terms, /Ministry package/);
     const sent = submitNegotiationOffer(save, overview, { id: `PARTY:${rival.partyId}`, name: rival.partyId, partyIds: [rival.partyId], seats: rival.seats, isPlayerBloc: false }, "JOIN", terms);
     assert.equal(sent.offers[0].status, "ACCEPTED", `${game.state}: a state-sized package is enough to join`);

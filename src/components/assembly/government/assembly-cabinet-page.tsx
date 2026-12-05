@@ -4,15 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ASSEMBLY_MINISTRIES,
   DEPUTY_CM_POINTS,
-  DEPUTY_COUNT,
-  DEPUTY_POSTS,
   DEPUTY_POINTS,
-  MINISTER_COUNT,
   MINISTER_POINTS,
-  MINISTER_POSTS,
-  TOTAL_MINISTRY_POINTS,
+  FULL_MINISTRY_PROFILE,
+  profileOfSave,
   autoAllocateMinistries,
   assignPromisedDeputies,
   autoAssignDeputies,
@@ -88,15 +84,16 @@ export default function AssemblyCabinetPage() {
         setNegotiatedDcm(Boolean(dcm));
         let existing = loadAssemblyCabinet(saved.gameId, result.rulingGroup.name);
         if (!existing) {
-          existing = createAssemblyCabinet(saved.gameId, result, dcm, negotiatedAssemblyTerms(loadNegotiationSave(saved.gameId, "ASSEMBLY"), saved.playerPartyId));
+          existing = createAssemblyCabinet(saved.gameId, result, dcm, negotiatedAssemblyTerms(loadNegotiationSave(saved.gameId, "ASSEMBLY"), saved.playerPartyId), { totalSeats: saved.totalConstituencies, state: saved.state });
           // When the player's group is in opposition there is nothing for the player to decide:
           // the ruling parties share the ministries among themselves.
           if (!result.playerInGovernment) {
             try {
-              const ministers = autoAllocateMinistries(existing.parties);
+              const aiProfile = profileOfSave(existing);
+              const ministers = autoAllocateMinistries(existing.parties, aiProfile.ministerPosts);
               existing = {
                 ...existing,
-                assignments: autoAssignDeputies(existing.parties, ministers),
+                assignments: autoAssignDeputies(existing.parties, ministers, aiProfile),
                 autoAllocated: true,
                 confirmed: true,
                 deputyCmDecided: true,
@@ -120,6 +117,12 @@ export default function AssemblyCabinetPage() {
 
   const used = useMemo(() => (cabinet ? cabinetPointsUsed(cabinet) : {}), [cabinet]);
   const validation = useMemo(() => (cabinet ? validateCabinet(cabinet) : null), [cabinet]);
+  const profile = useMemo(() => (cabinet ? profileOfSave(cabinet) : FULL_MINISTRY_PROFILE), [cabinet]);
+  const MINISTER_COUNT = profile.ministerCount;
+  const DEPUTY_COUNT = profile.deputyCount;
+  const MINISTER_POSTS = profile.ministerPosts;
+  const DEPUTY_POSTS = profile.deputyPosts;
+  const TOTAL_MINISTRY_POINTS = profile.totalMinisterPoints;
   const holderOf = useMemo(
     () => new Map((cabinet?.assignments ?? []).map((assignment) => [assignment.ministryId, assignment.partyId])),
     [cabinet],
@@ -157,7 +160,7 @@ export default function AssemblyCabinetPage() {
   const needsDcmAnswer = !cabinet.deputyCmDecided && outcome.playerInGovernment && !cabinet.confirmed;
   const roomOf = (partyId: string) => {
     const party = cabinet.parties.find((item) => item.partyId === partyId);
-    return party ? partyDeputyRoom(party) : 0;
+    return party ? partyDeputyRoom(party, profile.totalMinisterPoints, profile.deputyCount) : 0;
   };
 
   function update(next: AssemblyCabinetSave) {
@@ -175,7 +178,7 @@ export default function AssemblyCabinetPage() {
       return left < post.points ? `${nm(partyId)} has ${left} of its ${party.entitlement} points left, but ${post.name} costs ${post.points}.` : null;
     }
     const held = (deputiesHeld[partyId] ?? 0) - (current ? 1 : 0);
-    const room = partyDeputyRoom(party);
+    const room = partyDeputyRoom(party, profile.totalMinisterPoints, profile.deputyCount);
     return held >= room ? `${nm(partyId)} ${party.negotiated ? "was promised" : "may hold at most"} ${room} deputy minister${room === 1 ? "" : "s"} and already holds ${held}.` : null;
   }
 
@@ -215,11 +218,11 @@ export default function AssemblyCabinetPage() {
   function autoAllocate() {
     if (!cabinet) return;
     try {
-      const ministers = autoAllocateMinistries(cabinet.parties);
+      const ministers = autoAllocateMinistries(cabinet.parties, profile.ministerPosts);
       const deputies = cabinet.assignments.filter((item) => item.ministryId >= 100);
       setWarnings({});
       setNotice(cabinet.parties.some((party) => party.negotiated) ? "Negotiated posts are given first as promised; the remaining ministers are shared by seat strength. Other deputy ministers are optional: add them in their tab or leave them unassigned." : "The ministers are shared out by seat strength. Add deputy ministers in their tab, and change anything before confirming.");
-      update({ ...cabinet, assignments: assignPromisedDeputies(cabinet.parties, [...ministers, ...deputies]), confirmed: false });
+      update({ ...cabinet, assignments: assignPromisedDeputies(cabinet.parties, [...ministers, ...deputies], profile), confirmed: false });
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : "Unable to allocate ministries automatically.");
     }
@@ -251,7 +254,7 @@ export default function AssemblyCabinetPage() {
 
   // ---- Confirmed: the finished council of ministers ----
   if (cabinet.confirmed) {
-    const rows = ASSEMBLY_MINISTRIES.flatMap((ministry) => {
+    const rows = profile.ministries.flatMap((ministry) => {
       const partyId = holderOf.get(ministry.id);
       return partyId ? [{ id: ministry.id, name: ministry.name, kind: KIND_LABEL[ministry.kind], partyId }] : [];
     });
@@ -381,7 +384,7 @@ export default function AssemblyCabinetPage() {
         {header}
         <h1 className="mt-4 font-heading text-2xl font-semibold">Council of Ministers</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {rulingLabel} · {ruling.seats} seats · Share {TOTAL_MINISTRY_POINTS} points across {MINISTER_COUNT} ministers. Deputy ministers are added afterwards in the last tab.
+          {rulingLabel} · {ruling.seats} seats · Share {TOTAL_MINISTRY_POINTS} points across {MINISTER_COUNT} ministers. Deputy ministers are added afterwards in the last tab. Legal limit: {profile.cap} ministers in all, the Chief Minister and deputies included ({profile.rule}).
         </p>
         <div className="mt-3 tablet:hidden"><HouseSeatingAuto election="ASSEMBLY" /></div>
       </header>
@@ -413,7 +416,7 @@ export default function AssemblyCabinetPage() {
           <p className="mt-3 text-xs text-muted-foreground">
             {tab === "MINISTER"
               ? `Ministers · ${MINISTER_POINTS} points each. Every party that won a seat is guaranteed one; the rest are shared by seat strength.`
-              : `Deputy ministers · optional extras you hand out after the main cabinet, outside the ${TOTAL_MINISTRY_POINTS} points. Each party may hold only as many as its share of the cabinet allows. (${DEPUTY_POINTS} points in negotiation value.)`}
+              : `Deputy ministers · optional extras you hand out after the main cabinet, outside the ${TOTAL_MINISTRY_POINTS} points but inside the legal limit of ${profile.cap} ministers. Each party may hold only as many as its share of the cabinet allows. (${DEPUTY_POINTS} points in negotiation value.)`}
           </p>
           {tab === "DEPUTY" && (
             <div className="mt-3 flex flex-wrap gap-2 text-xs">

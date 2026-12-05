@@ -14,12 +14,13 @@ const CY = VIEW_H - 44;
 const ROLE: Record<HouseSide, string> = {
   GOVERNMENT: "Government",
   OUTSIDE: "Outside support",
-  OPPOSITION: "Opposition",
-  OTHERS: "Others",
+  OPPOSITION: "Main Opposition",
+  OTHERS: "Opposition",
+  NEUTRAL: "Neutral (abstained)",
 };
-const SIDE_COLOR: Record<HouseSide, string> = { GOVERNMENT: "#d96a0b", OUTSIDE: "#f97316", OPPOSITION: "#0a7fc4", OTHERS: "#8a7a00" };
+const SIDE_COLOR: Record<HouseSide, string> = { GOVERNMENT: "#d96a0b", OUTSIDE: "#f97316", OPPOSITION: "#0a7fc4", OTHERS: "#5b7fa6", NEUTRAL: "#8a7a00" };
 /** Left to right as seen from the Speaker's chair. */
-const SIDE_ORDER: HouseSide[] = ["OPPOSITION", "OTHERS", "OUTSIDE", "GOVERNMENT"];
+const SIDE_ORDER: HouseSide[] = ["OPPOSITION", "OTHERS", "NEUTRAL", "OUTSIDE", "GOVERNMENT"];
 
 type Selection = { kind: "bloc"; id: string } | { kind: "party"; id: string } | null;
 
@@ -134,8 +135,9 @@ export function HouseSeatingView({ house }: { house: HouseSeating }) {
             <rect x={CX - 34} y={CY + 10} width={68} height={22} rx={6} fill="#6b4a00" />
             <text x={CX} y={CY + 25} textAnchor="middle" fontSize={11} fontWeight={700} fill="#fff">SPEAKER</text>
           </svg>
-          <span className="pointer-events-none absolute left-3 top-2 text-[10px] font-bold" style={{ color: SIDE_COLOR.OPPOSITION }}>OPPOSITION</span>
-          <span className="pointer-events-none absolute left-1/2 top-1 -translate-x-1/2 text-[10px] font-bold" style={{ color: SIDE_COLOR.OTHERS }}>OTHERS</span>
+          <span className="pointer-events-none absolute left-3 top-2 text-[10px] font-bold" style={{ color: SIDE_COLOR.OPPOSITION }}>MAIN OPPOSITION</span>
+          {house.blocs.some((b) => b.side === "OTHERS") && <span className="pointer-events-none absolute left-[26%] top-1 text-[10px] font-bold" style={{ color: SIDE_COLOR.OTHERS }}>OPPOSITION</span>}
+          {house.blocs.some((b) => b.side === "NEUTRAL") && <span className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 text-[10px] font-bold" style={{ color: SIDE_COLOR.NEUTRAL }}>NEUTRAL (ABSTAINED)</span>}
           <span className="pointer-events-none absolute right-3 top-2 text-right text-[10px] font-bold" style={{ color: SIDE_COLOR.GOVERNMENT }}>GOVERNMENT + OUTSIDE SUPPORT</span>
         </div>
         <div className="relative min-h-0">
@@ -190,7 +192,7 @@ export function HouseSeatingButton({ house, title = "The House" }: { house: Hous
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>
-              Government and outside support sit to the right of the Speaker, the main opposition to the left, everyone else between. Dots take party colours. Click a party or alliance to highlight its seats.
+              Government and outside support sit to the right of the Speaker, the Main Opposition (the party or alliance with the most seats in opposition) to the left, then the rest of the Opposition, then the neutral parties that abstained, then the outside support next to the government. Dots take party colours. Click a party or alliance to highlight its seats.
             </DialogDescription>
           </DialogHeader>
           <HouseSeatingView house={house} />
