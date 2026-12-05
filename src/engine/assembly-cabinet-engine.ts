@@ -71,6 +71,8 @@ export interface AssemblyCabinetSave {
   deputyCmDecided: boolean;
   /** The election this cabinet is for, which fixes its legal size. Older saves have none and use every post. */
   limits?: { totalSeats: number; state: string };
+  /** The ministries the player picked for the cabinet, out of the whole list. None means the default first ministries. */
+  selectedMinisterIds?: number[];
   updatedAt: string;
 }
 
@@ -144,17 +146,26 @@ export interface MinistryProfile {
   totalPointsWithDeputies: number;
 }
 
-function profileFrom(cap: number, rule: string, ministers: AssemblyMinistry[], deputies: AssemblyMinistry[]): MinistryProfile {
+function profileFrom(
+  cap: number,
+  rule: string,
+  ministers: AssemblyMinistry[],
+  deputies: AssemblyMinistry[],
+  limits?: { ministers: number; deputies: number },
+): MinistryProfile {
+  const ministerCount = limits?.ministers ?? ministers.length;
+  const deputyCount = limits?.deputies ?? deputies.length;
   return {
     cap,
     rule,
-    ministerCount: ministers.length,
-    deputyCount: deputies.length,
+    ministerCount,
+    deputyCount,
     ministries: [...ministers, ...deputies],
     ministerPosts: ministers,
     deputyPosts: deputies,
-    totalMinisterPoints: ministers.reduce((sum, post) => sum + post.points, 0),
-    totalPointsWithDeputies: [...ministers, ...deputies].reduce((sum, post) => sum + post.points, 0),
+    // The points to share belong to the cabinet's full size, even while the player is still swapping ministries.
+    totalMinisterPoints: ministerCount * MINISTER_POINTS,
+    totalPointsWithDeputies: ministerCount * MINISTER_POINTS + deputyCount * DEPUTY_POINTS,
   };
 }
 
@@ -182,8 +193,14 @@ export function ministryProfile(totalSeats: number, state: string): MinistryProf
     cap,
     rule,
     MINISTER_POSTS_ALL.slice(0, ministers),
-    DEPUTY_POSTS_ALL.filter((post) => post.ministryId <= ministers).slice(0, deputies),
+    DEPUTY_POSTS_ALL.filter((post) => post.ministryId <= ministers),
+    { ministers, deputies },
   );
+}
+
+/** The ministries the cabinet starts with: the first ones on the list, as many as the legal limit allows. */
+export function defaultMinisterIds(totalSeats: number, state: string): number[] {
+  return ministryProfile(totalSeats, state).ministerPosts.map((post) => post.id);
 }
 
 /**
@@ -487,6 +504,7 @@ export function autoAssignDeputies(
   const held = new Map<string, number>();
   for (const item of kept) if (item.ministryId >= DEPUTY_ID_BASE) held.set(item.partyId, (held.get(item.partyId) ?? 0) + 1);
   for (const deputy of profile.deputyPosts) {
+    if (kept.filter((item) => item.ministryId >= DEPUTY_ID_BASE).length >= profile.deputyCount) break;
     if (kept.some((item) => item.ministryId === deputy.id)) continue;
     const parent = kept.find((item) => item.ministryId === deputy.ministryId);
     const party = parties.find((item) => item.partyId === parent?.partyId);
@@ -498,8 +516,43 @@ export function autoAssignDeputies(
 }
 
 /** The cabinet this save was made for. */
-export function profileOfSave(save: { limits?: { totalSeats: number; state: string } }): MinistryProfile {
-  return save.limits ? ministryProfile(save.limits.totalSeats, save.limits.state) : FULL_MINISTRY_PROFILE;
+export function profileOfSave(save: {
+  limits?: { totalSeats: number; state: string };
+  selectedMinisterIds?: number[];
+}): MinistryProfile {
+  if (!save.limits) return FULL_MINISTRY_PROFILE;
+  const base = ministryProfile(save.limits.totalSeats, save.limits.state);
+  if (!save.selectedMinisterIds) return base;
+  const chosen = new Set(save.selectedMinisterIds);
+  const ministers = MINISTER_POSTS_ALL.filter((post) => chosen.has(post.id));
+  const deputies = DEPUTY_POSTS_ALL.filter((post) => chosen.has(post.ministryId));
+  return profileFrom(base.cap, base.rule, ministers, deputies, { ministers: base.ministerCount, deputies: base.deputyCount });
+}
+
+/** How many ministries the player must pick and how many deputies may be named, from the legal limit. */
+export function cabinetRequirement(save: { limits?: { totalSeats: number; state: string } }): { ministers: number; deputies: number } {
+  const base = save.limits ? ministryProfile(save.limits.totalSeats, save.limits.state) : FULL_MINISTRY_PROFILE;
+  return { ministers: base.ministerCount, deputies: base.deputyCount };
+}
+
+/** Picks or drops one ministry. Dropping removes the party that held it and the deputy attached to it. */
+export function toggleMinistrySelection(save: AssemblyCabinetSave, ministryId: number): AssemblyCabinetSave {
+  const need = cabinetRequirement(save).ministers;
+  const current = new Set(
+    save.selectedMinisterIds ?? (save.limits ? defaultMinisterIds(save.limits.totalSeats, save.limits.state) : MINISTER_POSTS_ALL.map((post) => post.id)),
+  );
+  if (current.has(ministryId)) {
+    current.delete(ministryId);
+    return {
+      ...save,
+      selectedMinisterIds: [...current].sort((a, b) => a - b),
+      assignments: save.assignments.filter((item) => item.ministryId !== ministryId && item.ministryId !== DEPUTY_ID_BASE + ministryId),
+      confirmed: false,
+    };
+  }
+  if (current.size >= need) throw new Error(`The cabinet is full: the legal limit allows ${need} ministries here. Drop one first.`);
+  current.add(ministryId);
+  return { ...save, selectedMinisterIds: [...current].sort((a, b) => a - b), confirmed: false };
 }
 
 /** Points each party has spent so far. */
@@ -522,6 +575,10 @@ export interface CabinetValidation {
   overDeputyRoomPartyIds: string[];
   /** Parties short of the Ministers or Deputy Ministers a negotiated deal promised them. */
   unmetPromisePartyIds: string[];
+  /** The cabinet has fewer ministries picked than the legal limit allows. */
+  ministriesToPick: number;
+  /** More deputy ministers named than the legal limit allows. */
+  overDeputyLimit: boolean;
 }
 
 export function validateCabinet(save: AssemblyCabinetSave): CabinetValidation {
@@ -553,8 +610,14 @@ export function validateCabinet(save: AssemblyCabinetSave): CabinetValidation {
       );
     })
     .map((party) => party.partyId);
+  const ministriesToPick = Math.max(0, cabinetRequirement(save).ministers - profile.ministerPosts.length);
+  const overDeputyLimit = save.assignments.filter((item) => item.partyId && item.ministryId >= DEPUTY_ID_BASE).length > profile.deputyCount;
   return {
+    ministriesToPick,
+    overDeputyLimit,
     ok:
+      !ministriesToPick &&
+      !overDeputyLimit &&
       !unassignedMinistryIds.length &&
       !overBudgetPartyIds.length &&
       !partiesWithoutMinistry.length &&

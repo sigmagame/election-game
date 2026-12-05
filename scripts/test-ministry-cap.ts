@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {
   autoAllocateMinistries, autoAssignDeputies, createAssemblyCabinet, ministryCap, ministryProfile, validateCabinet,
-  profileOfSave,
+  profileOfSave, toggleMinistrySelection, cabinetRequirement,
 } from "@/engine/assembly-cabinet-engine";
 import { assemblyNegotiationRules, postsLeft } from "@/engine/lok-sabha-negotiation-engine";
 
@@ -41,5 +41,25 @@ for (const [state, seats] of Object.entries(SEATS)) {
     assert.equal(full.assignments.filter((a) => a.ministryId < 100).length, prof.ministerCount);
     assert.ok(full.assignments.length <= cap, `${state}, ${n} parties: ${full.assignments.length} posts exceed the cap ${cap}`);
   }
+}
+// The player picks which ministries form the cabinet, within the legal limit.
+{
+  const outcome = { rulingGroup: { name: "G", partySeats: { A: 60, B: 40, C: 20 } }, chiefMinisterPartyId: "A" } as never;
+  let cab = createAssemblyCabinet("g", outcome, null, {}, { totalSeats: 175, state: "Andhra Pradesh" });
+  const need = cabinetRequirement(cab);
+  assert.equal(need.ministers + need.deputies, 26);
+  assert.equal(profileOfSave(cab).ministerPosts.length, need.ministers);
+  assert.throws(() => toggleMinistrySelection(cab, 30), /full/, "no more than the limit can be picked");
+  cab = toggleMinistrySelection(cab, 1);
+  assert.equal(validateCabinet(cab).ministriesToPick, 1, "dropping a ministry leaves one to pick");
+  assert.equal(validateCabinet(cab).ok, false);
+  cab = toggleMinistrySelection(cab, 30);
+  const prof = profileOfSave(cab);
+  assert.ok(prof.ministerPosts.some((m) => m.id === 30) && !prof.ministerPosts.some((m) => m.id === 1), "the pick replaced Home with Endowment");
+  assert.ok(!prof.deputyPosts.some((d) => d.ministryId === 1), "the deputy of a dropped ministry goes with it");
+  const ministers = autoAllocateMinistries(cab.parties, prof.ministerPosts);
+  const full = { ...cab, assignments: autoAssignDeputies(cab.parties, ministers, prof) };
+  assert.equal(validateCabinet(full).ok, true, JSON.stringify(validateCabinet(full)));
+  assert.ok(full.assignments.filter((a) => a.ministryId >= 100).length <= need.deputies);
 }
 console.log("ok - ministry caps, cabinets and negotiation limits for", Object.keys(SEATS).length, "states");

@@ -8,7 +8,9 @@ import {
   DEPUTY_POINTS,
   MINISTER_POINTS,
   FULL_MINISTRY_PROFILE,
+  MINISTER_POSTS as ALL_MINISTER_POSTS,
   profileOfSave,
+  toggleMinistrySelection,
   autoAllocateMinistries,
   assignPromisedDeputies,
   autoAssignDeputies,
@@ -179,6 +181,9 @@ export default function AssemblyCabinetPage() {
     }
     const held = (deputiesHeld[partyId] ?? 0) - (current ? 1 : 0);
     const room = partyDeputyRoom(party, profile.totalMinisterPoints, profile.deputyCount);
+    const namedDeputies = cabinet.assignments.filter((item) => item.partyId && item.ministryId >= 100).length;
+    if (!current && !holderOf.get(post.id) && namedDeputies >= profile.deputyCount)
+      return `The legal limit allows ${profile.deputyCount} deputy minister${profile.deputyCount === 1 ? "" : "s"} in this cabinet, and all are named.`;
     return held >= room ? `${nm(partyId)} ${party.negotiated ? "was promised" : "may hold at most"} ${room} deputy minister${room === 1 ? "" : "s"} and already holds ${held}.` : null;
   }
 
@@ -213,6 +218,17 @@ export default function AssemblyCabinetPage() {
     const pick = [...owed, parentParty, ...cabinet.parties.map((party) => party.partyId)].find((id) => id && !blockReason(post, id));
     if (pick) assign(post, pick);
     else setWarnings((current) => ({ ...current, [post.id]: "No party has room for another deputy minister." }));
+  }
+
+  /** Puts a ministry in the cabinet or takes it out, within the legal limit. */
+  function pickMinistry(post: AssemblyMinistry) {
+    if (!cabinet) return;
+    try {
+      update(toggleMinistrySelection(cabinet, post.id));
+      setWarnings((current) => { const copy = { ...current }; delete copy[post.id]; return copy; });
+    } catch (cause) {
+      setWarnings((current) => ({ ...current, [post.id]: cause instanceof Error ? cause.message : "Unable to change the cabinet." }));
+    }
   }
 
   function autoAllocate() {
@@ -308,10 +324,13 @@ export default function AssemblyCabinetPage() {
   // ---- Allocation workspace (same layout as the Lok Sabha council of ministers) ----
   const mainDone = MINISTER_POSTS.filter((post) => holderOf.get(post.id)).length;
   const deputyDone = DEPUTY_POSTS.filter((post) => holderOf.get(post.id)).length;
-  const posts = (tab === "MINISTER" ? MINISTER_POSTS : DEPUTY_POSTS).filter((post) => !filter || holderOf.get(post.id) === filter);
+  const inCabinet = new Set(MINISTER_POSTS.map((post) => post.id));
+  const posts = (tab === "MINISTER" ? ALL_MINISTER_POSTS : DEPUTY_POSTS).filter((post) => !filter || holderOf.get(post.id) === filter);
   const parentName = (post: AssemblyMinistry) => post.ministryName;
 
   const checks = [
+    ...(validation.ministriesToPick ? [{ ok: false, text: `Pick ${validation.ministriesToPick} more ministr${validation.ministriesToPick === 1 ? "y" : "ies"} for the cabinet (the legal limit is ${MINISTER_COUNT} ministers here).` }] : []),
+    ...(validation.overDeputyLimit ? [{ ok: false, text: `Only ${DEPUTY_COUNT} deputy minister${DEPUTY_COUNT === 1 ? "" : "s"} fit under the legal limit.` }] : []),
     ...(validation.unassignedMinistryIds.length ? [{ ok: false, text: `Assign the ${validation.unassignedMinistryIds.length} remaining minister post${validation.unassignedMinistryIds.length === 1 ? "" : "s"}.` }] : []),
     ...validation.partiesWithoutMinistry.map((id) => ({ ok: false, text: `${nm(id)} still needs a minister post.` })),
     ...validation.overBudgetPartyIds.map((id) => ({ ok: false, text: `${nm(id)} is over its points.` })),
@@ -415,15 +434,15 @@ export default function AssemblyCabinetPage() {
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             {tab === "MINISTER"
-              ? `Ministers · ${MINISTER_POINTS} points each. Every party that won a seat is guaranteed one; the rest are shared by seat strength.`
-              : `Deputy ministers · optional extras you hand out after the main cabinet, outside the ${TOTAL_MINISTRY_POINTS} points but inside the legal limit of ${profile.cap} ministers. Each party may hold only as many as its share of the cabinet allows. (${DEPUTY_POINTS} points in negotiation value.)`}
+              ? `Ministers · ${MINISTER_POINTS} points each. Pick which ${MINISTER_COUNT} of the ${ALL_MINISTER_POSTS.length} ministries form your cabinet (${MINISTER_POSTS.length} picked), then give each to a party. Every party that won a seat is guaranteed one; the rest are shared by seat strength.`
+              : `Deputy ministers · optional extras you hand out after the main cabinet, outside the ${TOTAL_MINISTRY_POINTS} points but inside the legal limit of ${profile.cap} ministers. Only ministries in your cabinet have one, and at most ${DEPUTY_COUNT} can be named. Each party may hold only as many as its share of the cabinet allows. (${DEPUTY_POINTS} points in negotiation value.)`}
           </p>
           {tab === "DEPUTY" && (
             <div className="mt-3 flex flex-wrap gap-2 text-xs">
               {cabinet.parties.map((party) => (
                 <span key={party.partyId} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1">
                   <PartyMark id={party.partyId} size={14} />
-                  {nm(party.partyId)} · room for {Math.min(DEPUTY_POSTS.length - deputyDone, Math.max(0, roomOf(party.partyId) - (deputiesHeld[party.partyId] ?? 0)))} more
+                  {nm(party.partyId)} · room for {Math.min(DEPUTY_COUNT - deputyDone, DEPUTY_POSTS.length - deputyDone, Math.max(0, roomOf(party.partyId) - (deputiesHeld[party.partyId] ?? 0)))} more
                 </span>
               ))}
             </div>
@@ -432,15 +451,24 @@ export default function AssemblyCabinetPage() {
             {posts.length === 0 && <p className="py-6 text-sm text-muted-foreground">No posts to show here{filter ? ` for ${nm(filter)}` : ""}.</p>}
             {posts.map((post) => {
               const current = holderOf.get(post.id) ?? "";
+              const picked = post.kind === "DEPUTY" || inCabinet.has(post.id);
               return (
-                <div key={post.id} className="border-t border-border py-2.5">
+                <div key={post.id} className={`border-t border-border py-2.5 ${picked ? "" : "opacity-60"}`}>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <div className="min-w-0 flex-[1_1_220px]">
                       <p className="text-sm font-semibold">{post.name}</p>
                       <p className="text-xs text-muted-foreground">{post.kind === "DEPUTY" ? `Attached to ${parentName(post)}` : "Minister"}</p>
                     </div>
                     <span className="w-14 text-xs font-bold text-brand">{post.kind === "MINISTER" ? `${post.points} pts` : "extra"}</span>
-                    <span className="flex items-center gap-2">
+                    {post.kind === "MINISTER" && (
+                      <button type="button" role="switch" aria-checked={picked} aria-label={`${post.name} in the cabinet`} onClick={() => pickMinistry(post)} className="inline-flex min-w-[96px] items-center gap-2 text-xs text-muted-foreground tablet:min-h-11 tablet:px-2">
+                        <span className={`relative inline-block h-5 w-9 rounded-full ${picked ? "bg-success" : "bg-muted"}`}>
+                          <span className={`absolute top-0.5 size-4 rounded-full bg-white transition-all ${picked ? "left-[18px]" : "left-0.5"}`} />
+                        </span>
+                        {picked ? "In cabinet" : "Not picked"}
+                      </button>
+                    )}
+                    {picked && <span className="flex items-center gap-2">
                       {current ? <PartyMark id={current} size={24} /> : <span className="size-6 shrink-0 rounded-full border border-dashed border-border" />}
                       <select
                         aria-label={`Party for ${post.name}`}
@@ -454,7 +482,7 @@ export default function AssemblyCabinetPage() {
                           return <option key={party.partyId} value={party.partyId} disabled={blocked}>{nm(party.partyId)}{blocked ? " · at limit" : ""}</option>;
                         })}
                       </select>
-                    </span>
+                    </span>}
                     {post.kind === "DEPUTY" && (
                       <button type="button" role="switch" aria-checked={Boolean(current)} onClick={() => toggleDeputy(post)} className="inline-flex min-w-[76px] items-center gap-2 text-xs text-muted-foreground tablet:min-h-11 tablet:px-2">
                         <span className={`relative inline-block h-5 w-9 rounded-full ${current ? "bg-success" : "bg-muted"}`}>
