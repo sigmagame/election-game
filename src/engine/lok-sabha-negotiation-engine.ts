@@ -2681,7 +2681,7 @@ export function blocWelcomes(
 export function getPlayerCoalition(
   overview: NegotiationOverview,
   save?: NegotiationSave,
-): { id: string; name: string; parties: string[]; seats: number; ownBuilt: boolean } | null {
+): { id: string; name: string; parties: string[]; seats: number; ownBuilt: boolean; leaderPartyId?: string } | null {
   const origin = overview.partyRows.find((row) => row.partyId === overview.playerPartyId)?.allianceId;
   const assembly = overview.rules.kind === "ASSEMBLY";
   if (!assembly && overview.scenario !== "PLAYER_INDEPENDENT") return null;
@@ -2698,6 +2698,7 @@ export function getPlayerCoalition(
         parties: bloc.parties.map((party) => party.partyId),
         seats: bloc.seats,
         ownBuilt: overview.scenario === "PLAYER_INDEPENDENT" && bloc.id === origin,
+        leaderPartyId: bloc.primeMinisterPartyId,
       }
     : null;
 }
