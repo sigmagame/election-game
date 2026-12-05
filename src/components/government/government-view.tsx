@@ -63,7 +63,7 @@ export function GovernmentView({
           </span>
         </div>
         <h1 className="mt-5 font-heading text-3xl font-semibold sm:text-4xl">{title}</h1>
-        {actions ? <div className="mt-3">{actions}</div> : null}
+        {actions ? <div className="mt-3 tablet:hidden">{actions}</div> : null}
         <p className="mt-1 text-lg text-muted-foreground"><AllianceName name={blocName} /></p>
         {statusNote ? <p className="mt-1 text-sm text-muted-foreground">{statusNote}</p> : null}
 
@@ -138,6 +138,7 @@ export function GovernmentView({
           </label>
         </div>
 
+        {actions ? <div className="mt-4 hidden tablet:block">{actions}</div> : null}
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by party">
           <button onClick={() => setFilter("ALL")} className={`rounded-full border px-3 py-1.5 text-sm tablet:min-h-11 font-medium ${filter === "ALL" ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card hover:bg-muted"}`}>
             All · {ministries.length}

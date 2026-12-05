@@ -11,6 +11,7 @@ import {
   buildHouseSeating,
   buildNegotiationOverview,
   loadNegotiationSave,
+  recordMajorityWithoutNegotiation,
   type HouseSeating,
 } from "@/engine/lok-sabha-negotiation-engine";
 import type { LokSabhaVotingSave } from "@/types/lok-sabha-voting";
@@ -22,18 +23,24 @@ export function HouseSeatingAuto({ election }: { election: "LOK_SABHA" | "ASSEMB
     try {
       const game = election === "ASSEMBLY" ? loadAssemblyGame() : loadLokSabhaGame();
       if (!game) return;
-      const save = loadNegotiationSave(game.gameId, election);
-      if (!save.outcome || save.outcome.kind === "HUNG_PARLIAMENT") return;
-      let found = save.outcome.house ?? null;
-      if (!found) {
-        if (election === "ASSEMBLY") {
-          const voting = loadAssemblyVoting(game.gameId);
-          if (voting) found = buildHouseSeating(buildAssemblyNegotiationOverview(game as never, voting, TOTAL_POINTS_WITH_DEPUTIES), save);
-        } else {
-          const raw = window.localStorage.getItem(LOK_SABHA_VOTING_SAVE_KEY);
-          if (raw) found = buildHouseSeating(buildNegotiationOverview(game as never, JSON.parse(raw) as LokSabhaVotingSave), save);
-        }
+      let save = loadNegotiationSave(game.gameId, election);
+      if (save.outcome?.house) {
+        setHouse(save.outcome.house);
+        return;
       }
+      let overview = null;
+      if (election === "ASSEMBLY") {
+        const voting = loadAssemblyVoting(game.gameId);
+        if (voting) overview = buildAssemblyNegotiationOverview(game as never, voting, TOTAL_POINTS_WITH_DEPUTIES);
+      } else {
+        const raw = window.localStorage.getItem(LOK_SABHA_VOTING_SAVE_KEY);
+        if (raw) overview = buildNegotiationOverview(game as never, JSON.parse(raw) as LokSabhaVotingSave);
+      }
+      if (!overview) return;
+      // A clear majority never opens the talks; record it now so its seating exists.
+      if (!save.outcome && !overview.triggerNegotiations) save = recordMajorityWithoutNegotiation(game.gameId, overview) ?? save;
+      if (!save.outcome || save.outcome.kind === "HUNG_PARLIAMENT") return;
+      const found = save.outcome.house ?? buildHouseSeating(overview, save);
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reads client-only saved state after mount
       setHouse(found);
     } catch {

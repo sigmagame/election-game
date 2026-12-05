@@ -383,7 +383,7 @@ export default function AssemblyCabinetPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           {rulingLabel} · {ruling.seats} seats · Share {TOTAL_MINISTRY_POINTS} points across {MINISTER_COUNT} ministers. Deputy ministers are added afterwards in the last tab.
         </p>
-        <div className="mt-3"><HouseSeatingAuto election="ASSEMBLY" /></div>
+        <div className="mt-3 tablet:hidden"><HouseSeatingAuto election="ASSEMBLY" /></div>
       </header>
 
             <section aria-label="Parties in government" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 tablet:hidden">
@@ -475,6 +475,7 @@ export default function AssemblyCabinetPage() {
               <button onClick={autoAllocate} className="min-h-11 flex-[1_1_110px] rounded-lg border border-brand px-4 text-sm font-semibold text-brand hover:bg-brand/10">Auto-allocate</button>
               <button onClick={clearAll} className="min-h-11 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted">Clear</button>
             </div>
+            <div className="mt-3 hidden tablet:block"><HouseSeatingAuto election="ASSEMBLY" /></div>
             <div className="mt-4">
               <p className="flex items-baseline justify-between">
                 <b className="text-2xl font-black">{mainDone}<span className="text-sm font-medium text-muted-foreground"> / {MINISTER_COUNT} ministers</span></b>
