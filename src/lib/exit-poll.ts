@@ -1,3 +1,4 @@
+import { isShownAsAlliance } from "@/lib/alliance-naming";
 import { blocColor, partyColor } from "@/lib/party-style";
 import { hashSeed, randomFor } from "@/engine/lok-sabha-voting-engine";
 import { allianceMemberUnion, blocKey, type LocalGroup } from "@/lib/seat-projection";
@@ -130,7 +131,7 @@ export function buildExitPoll(opts: {
       wins[s.winner] = (wins[s.winner] ?? 0) + 1;
       for (const id of Object.keys(s.weights)) contested[id] = (contested[id] ?? 0) + 1;
     }
-    const groups = (groupsByState[state] ?? []).filter((g) => g.type !== "INDEPENDENT");
+    const groups = (groupsByState[state] ?? []).filter(isShownAsAlliance);
     const inGroup = new Set(groups.flatMap((g) => g.memberPartyIds));
     const units: ExitUnit[] = [];
     const sumOf = (ids: string[], m: Record<string, number>) => ids.reduce((n, id) => n + (m[id] ?? 0), 0);

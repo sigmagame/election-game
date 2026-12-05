@@ -491,6 +491,16 @@ function buildStateAllianceGroups(
   const assigned = new Set<string>();
   const playerPartyId = playerAlliance.memberPartyIds[0];
 
+  // In a State election CPI and CPM do not always sit in INDIA: state by state they form the Left Front together,
+  // or step out of INDIA and are left to the open pool, where they can join a compatible regional front or contest
+  // alone. Kerala always has the Left Front, and a Lok Sabha election keeps them in INDIA.
+  let leftChoice: "INDIA" | "LEFT_FRONT" | "OPEN" = "INDIA";
+  if (activeElectionType === "ASSEMBLY" && normalizeElectionRegion(state) !== "kerala" && eligible.has("CPI") && eligible.has("CPM") &&
+      playerPartyId !== "CPI" && playerPartyId !== "CPM" && !optedOutPartyIds.includes("CPI") && !optedOutPartyIds.includes("CPM")) {
+    const roll = rand();
+    leftChoice = roll < 0.35 ? "LEFT_FRONT" : roll < 0.6 ? "OPEN" : "INDIA";
+  }
+
   // The player's selection is authoritative. "Independent" is a party status,
   // never an alliance group and must not be represented as a PLAYER alliance.
   if (allianceChoice !== "Independent") {
@@ -559,14 +569,15 @@ function buildStateAllianceGroups(
   // group per alliance. The sole configured exception is Kerala's Left Front.
   for (const front of multiStateAiFronts) {
     const localMembers = front.memberPartyIds.filter((id) =>
-      eligible.has(id) && !assigned.has(id) && !optedOutPartyIds.includes(id)
+      eligible.has(id) && !assigned.has(id) && !optedOutPartyIds.includes(id) &&
+      !(front.id === "AI-GLOBAL-ALLIANCE:INDIA" && leftChoice === "OPEN" && (id === "CPI" || id === "CPM"))
     );
     if (localMembers.length === 0) continue;
 
     const isNationalNda = front.id === "AI-GLOBAL-ALLIANCE:NDA";
     const isNationalIndia = front.id === "AI-GLOBAL-ALLIANCE:INDIA";
     if (isNationalNda || isNationalIndia) {
-      if (isNationalIndia && normalizeElectionRegion(state) === "kerala" &&
+      if (isNationalIndia && (normalizeElectionRegion(state) === "kerala" || leftChoice === "LEFT_FRONT") &&
           localMembers.includes("CPI") && localMembers.includes("CPM")) {
         const leftMembers = ["CPI", "CPM"];
         groups.push({
@@ -644,7 +655,8 @@ function buildStateAllianceGroups(
       eligible.has(id) &&
       !assigned.has(id) &&
       !optedOutPartyIds.includes(id) &&
-      id !== playerPartyId
+      id !== playerPartyId &&
+      !(nationalAlliance.id === "INDIA" && leftChoice === "OPEN" && (id === "CPI" || id === "CPM"))
     );
     if (!coreMembers.length) continue;
 
@@ -654,7 +666,7 @@ function buildStateAllianceGroups(
     const isKerala = normalizeElectionRegion(state) === "kerala";
     const hasBothLeftParties = nationalAlliance.id === "INDIA" &&
       coreMembers.includes("CPI") && coreMembers.includes("CPM");
-    const leftFrontMembers = isKerala && hasBothLeftParties ? ["CPI", "CPM"] : [];
+    const leftFrontMembers = (isKerala || leftChoice === "LEFT_FRONT") && hasBothLeftParties ? ["CPI", "CPM"] : [];
     if (leftFrontMembers.length === 2) {
       groups.push({
         id: `GLOBAL-LEFT-FRONT:${normalizeElectionRegion(state)}`,

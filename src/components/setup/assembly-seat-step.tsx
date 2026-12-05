@@ -1,5 +1,7 @@
 "use client";
 
+import { setupAllianceLabel } from "@/lib/alliance-naming";
+
 import { StartSlot } from "@/components/setup/start-slot";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -300,7 +302,7 @@ export function AssemblySeatStep() {
       <StartSlot><button type="button" disabled={!validation?.valid} onClick={startCampaign} className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"><CheckCircle2 size={16}/> Start campaign</button></StartSlot>
       <section>
         <h2 className="font-heading text-2xl font-semibold">Regional seat allocation</h2>
-        <p className="mt-2 text-muted-foreground">{setup.state} · {setup.allianceName} · One complete Assembly election</p>
+        <p className="mt-2 text-muted-foreground">{setup.state} · {setupAllianceLabel(setup.playerPartyId, setup.allianceName)} · One complete Assembly election</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Total Assembly seats</p><b className="text-2xl">{totalStateSeats}</b></div>
           <div className="rounded-xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Regions</p><b className="text-2xl">{stateData.regions.length}</b></div>

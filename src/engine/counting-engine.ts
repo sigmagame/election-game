@@ -1,3 +1,4 @@
+import { isShownAsAlliance } from "@/lib/alliance-naming";
 /**
  * Counting day. Turns the votes the voting step already decided into a round-by-round count.
  *
@@ -239,7 +240,7 @@ function blockIdOfPlayer(ctx: UnitContext): string | null {
 
 /** The unit a party stands in within a state: its alliance, or itself when it contests alone. */
 export function unitOf(ctx: UnitContext, state: string, partyId: string): CountUnit {
-  const group = (ctx.groupsByState[state] ?? []).find((g) => g.type !== "INDEPENDENT" && g.memberPartyIds.includes(partyId));
+  const group = (ctx.groupsByState[state] ?? []).find((g) => isShownAsAlliance(g) && g.memberPartyIds.includes(partyId));
   if (!group) return { id: partyId, name: partyId, alliance: false, isPlayer: partyId === ctx.playerPartyId, members: [partyId] };
   const bloc = blocKey(group, ctx.playerAllianceName);
   return { id: bloc.id, name: bloc.name, alliance: true, isPlayer: group.isPlayerAlliance || bloc.id === blockIdOfPlayer(ctx), members: group.memberPartyIds };

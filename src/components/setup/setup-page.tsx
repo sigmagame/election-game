@@ -1,5 +1,7 @@
 "use client";
 
+import { setupAllianceLabel } from "@/lib/alliance-naming";
+
 import { ArrowLeft, ArrowRight, Check, Flag, Landmark, Map as MapIcon, Search, Users } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -694,7 +696,7 @@ export function SetupPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-3 text-sm">
                 <span>
                   <b>{partyName(party)}</b> · {kind === "assembly" ? state : "Lok Sabha"} ·{" "}
-                  {isCustom ? effectiveName || "Your alliance" : predefined || (alliance === "Independent" ? "Independent" : "Saved game")}
+                  {isCustom ? effectiveName || "Your alliance" : predefined || (alliance === "Independent" ? (kind === "assembly" ? setupAllianceLabel(party, "Independent") : "Independent") : "Saved game")}
                 </span>
                 <Button variant="outline" size="sm" onClick={() => setSeatsReady(false)}>
                   Change alliance

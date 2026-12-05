@@ -1,5 +1,7 @@
 "use client";
 
+import { isShownAsAlliance, isReservedSoloName } from "@/lib/alliance-naming";
+
 import { useMemo } from "react";
 import { X } from "lucide-react";
 import { AllianceName } from "@/components/alliance-name";
@@ -93,10 +95,10 @@ export function useAssemblyProjection(game: AssemblyGameSave, campaign: LokSabha
   const shareOf = useMemo(() => Object.fromEntries((report?.partyRows ?? []).map((r) => [r.partyId, r.voteShare])), [report]);
   const groups: LocalGroup[] = useMemo(() => {
     const list = (game.stateAllianceGroups?.[game.state] ?? [])
-      .filter((g) => g.type !== "INDEPENDENT" && g.name.trim().toLowerCase() !== "independent")
+      .filter(isShownAsAlliance)
       .map((g) => ({ key: g.id, name: g.isPlayerAlliance ? game.allianceName : g.name, isPlayer: g.isPlayerAlliance, members: g.memberPartyIds }));
     // A party contesting alone is not an alliance: it shows as a lone party, never as a group called "Independent".
-    const soloPlayer = game.allianceType === "independent" || game.alliance?.type === "INDEPENDENT" || game.allianceName.trim().toLowerCase() === "independent";
+    const soloPlayer = (game.allianceType === "independent" || game.alliance?.type === "INDEPENDENT" || game.allianceName.trim().toLowerCase() === "independent") && !isReservedSoloName(game.allianceName);
     if (!soloPlayer && !list.some((g) => g.isPlayer)) {
       list.unshift({ key: "player", name: game.allianceName, isPlayer: true, members: game.alliance.memberPartyIds.length ? game.alliance.memberPartyIds : game.partyIds });
     }
