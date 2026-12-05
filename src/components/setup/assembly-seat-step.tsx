@@ -1,5 +1,7 @@
 "use client";
 
+import { allianceShort } from "@/lib/party-style";
+
 import { setupAllianceLabel } from "@/lib/alliance-naming";
 
 import { StartSlot } from "@/components/setup/start-slot";
@@ -369,7 +371,7 @@ export function AssemblySeatStep() {
                 const here = planRegions.find((r) => r.regionId === currentRegion.id);
                 return (
                   <article key={group.id} className="rounded-lg border border-border bg-background p-4">
-                    <h3 className="font-semibold">{group.name}</h3>
+                    <h3 className="font-semibold">{allianceShort(group.name)}</h3>
                     <p className="mt-1 text-xs text-muted-foreground">{group.type === "INDEPENDENT" ? "Independent" : "AI-formed / configured alliance"}{isFallback ? " · includes fallback strength" : ""}</p>
                     <div className="mt-3 space-y-2">
                       {Object.entries(here?.shares ?? {}).map(([partyId, count]) => (

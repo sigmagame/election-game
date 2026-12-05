@@ -1,5 +1,7 @@
 "use client";
 
+import { allianceShort } from "@/lib/party-style";
+
 import { StartSlot } from "@/components/setup/start-slot";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -142,7 +144,7 @@ export function LokSabhaSeatStep() {
         {activeState && playerGroup && (
           <section className="mt-7 rounded-2xl border border-border bg-card p-5 sm:p-6">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-              <div><p className="text-xs font-semibold uppercase tracking-wider text-brand">Player alliance</p><h2 className="mt-1 text-2xl font-bold">{activeState} — {playerGroup.name}</h2><p className="mt-1 text-sm text-muted-foreground">Use the sliders to share all {activeStateSeats.length} constituencies among your alliance parties.</p></div>
+              <div><p className="text-xs font-semibold uppercase tracking-wider text-brand">Player alliance</p><h2 className="mt-1 text-2xl font-bold">{activeState} — {allianceShort(playerGroup.name)}</h2><p className="mt-1 text-sm text-muted-foreground">Use the sliders to share all {activeStateSeats.length} constituencies among your alliance parties.</p></div>
               <div className="rounded-lg bg-background px-4 py-3"><p className="text-xs text-muted-foreground">Seat sharing total</p><p className="text-xl font-bold tabular-nums">{shareStatus?.assigned ?? 0} / {activeStateSeats.length}</p></div>
             </div>
 
@@ -177,7 +179,7 @@ export function LokSabhaSeatStep() {
             <p className="mt-1 text-sm text-muted-foreground">Other alliances independently share all constituencies among their eligible members, weighted by regional strength.</p>
             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3 tablet:grid-cols-3">
               {previews.filter((item) => !item.group.isPlayerAlliance).map(({ group, shares, isFallback }) => (
-                <article key={group.id} className="rounded-lg border border-border bg-background p-4"><h3 className="font-semibold">{group.name}</h3><p className="mt-1 text-xs text-muted-foreground">{group.type === "INDEPENDENT" ? "Independent" : "AI-formed / configured alliance"}{isFallback ? " · includes fallback strength" : ""}</p><div className="mt-3 space-y-2">{Object.entries(shares).map(([partyId, count]) => <div key={partyId} className="flex justify-between gap-2 text-sm"><span>{partyId}</span><b className="tabular-nums">{count} seats</b></div>)}</div></article>
+                <article key={group.id} className="rounded-lg border border-border bg-background p-4"><h3 className="font-semibold">{allianceShort(group.name)}</h3><p className="mt-1 text-xs text-muted-foreground">{group.type === "INDEPENDENT" ? "Independent" : "AI-formed / configured alliance"}{isFallback ? " · includes fallback strength" : ""}</p><div className="mt-3 space-y-2">{Object.entries(shares).map(([partyId, count]) => <div key={partyId} className="flex justify-between gap-2 text-sm"><span>{partyId}</span><b className="tabular-nums">{count} seats</b></div>)}</div></article>
               ))}
             </div>
           </section>
@@ -192,7 +194,7 @@ export function LokSabhaSeatStep() {
         {showResults && (
           <section className="mt-8">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><h2 className="text-xl font-bold">3. Constituency allocation results</h2><p className="mt-1 text-sm text-muted-foreground">A constituency can have one contestant from each alliance. Search to inspect the random assignments.</p></div><div className="grid gap-2 sm:grid-cols-2"><select value={resultStateFilter} onChange={(event) => setResultStateFilter(event.target.value)} className="rounded-lg border border-border bg-card px-3 py-2.5 text-sm"><option value="ALL">All states / UTs</option>{Array.from(new Set(game.constituencies.map((seat) => seat.state))).sort().map((state) => <option key={state} value={state}>{state}</option>)}</select><label className="flex items-center gap-2 rounded-lg border border-border bg-card px-3"><Search size={16} className="text-muted-foreground"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search constituency" className="w-full bg-transparent py-2.5 text-sm outline-none"/></label></div></div>
-            <div className="mt-4 space-y-3">{filteredSeats.map((seat) => <article key={seat.constituencyId} className="rounded-xl border border-border bg-card p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold">{seat.name}</h3><p className="text-xs text-muted-foreground">{seat.state} · {seat.registeredElectors.toLocaleString("en-IN")} registered electors</p></div><span className="text-xs text-muted-foreground">{seat.allocations.length} contestants</span></div><div className="mt-3 flex flex-wrap gap-2">{seat.allocations.map((allocation) => <span key={`${allocation.allianceId}:${allocation.partyId}`} className="rounded-lg border border-border bg-muted px-3 py-2 text-sm"><b>{allocation.partyId}</b><span className="ml-2 text-xs text-muted-foreground">{allocation.allianceName}</span></span>)}</div></article>)}</div>
+            <div className="mt-4 space-y-3">{filteredSeats.map((seat) => <article key={seat.constituencyId} className="rounded-xl border border-border bg-card p-4"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-semibold">{seat.name}</h3><p className="text-xs text-muted-foreground">{seat.state} · {seat.registeredElectors.toLocaleString("en-IN")} registered electors</p></div><span className="text-xs text-muted-foreground">{seat.allocations.length} contestants</span></div><div className="mt-3 flex flex-wrap gap-2">{seat.allocations.map((allocation) => <span key={`${allocation.allianceId}:${allocation.partyId}`} className="rounded-lg border border-border bg-muted px-3 py-2 text-sm"><b>{allocation.partyId}</b><span className="ml-2 text-xs text-muted-foreground">{allianceShort(allocation.allianceName)}</span></span>)}</div></article>)}</div>
           </section>
         )}
           <div className="mt-8 flex justify-end rounded-xl border border-border bg-card p-5">

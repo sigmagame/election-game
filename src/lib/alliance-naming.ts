@@ -1,3 +1,5 @@
+import { allianceShort } from "@/lib/party-style";
+
 /** Names a lone BJP or INC always carries in a State election, even when it contests without partners. */
 export const RESERVED_SOLO_NAMES = ["NDA", "INDIA Alliance"];
 
@@ -11,6 +13,6 @@ export function isShownAsAlliance(g: { type: string; name: string }): boolean {
 
 /** Label for setup headers: a lone BJP is NDA, a lone INC is INDIA Alliance, otherwise the stored name. */
 export function setupAllianceLabel(partyId: string, allianceName: string): string {
-  if (allianceName.trim().toLowerCase() !== "independent") return allianceName;
-  return partyId === "BJP" ? "NDA" : partyId === "INC" ? "INDIA Alliance" : allianceName;
+  if (allianceName.trim().toLowerCase() !== "independent") return allianceShort(allianceName);
+  return partyId === "BJP" ? "N.D.A" : partyId === "INC" ? "I.N.D.I.A" : allianceName;
 }
