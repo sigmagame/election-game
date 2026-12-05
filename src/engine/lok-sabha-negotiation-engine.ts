@@ -462,6 +462,13 @@ export interface FloorTestRecord {
   againstSeats: number;
   abstainSeats: number;
   /** Members voting for or against. Abstainers and absentees are left out, as in the real House (Articles 100 and 189). */
+  /** Members away on the day. They are in neither For nor Against, so the majority needed shrinks with them. */
+  absentSeats?: number;
+  /** Seats on the For side, absent members included: what the government really holds. */
+  forOwnedSeats?: number;
+  absentees?: Array<{ partyId: string; seats: number }>;
+  /** A rival bloc that was close enough to the government to whip its members in. */
+  whippedBloc?: string;
   votesCast?: number;
   /** A simple majority of the members present and voting: more than half of `votesCast`. */
   needed?: number;
@@ -498,7 +505,7 @@ export interface HouseSeating {
     id: string;
     name: string;
     side: HouseSide;
-    parties: Array<{ partyId: string; seats: number }>;
+    parties: Array<{ partyId: string; seats: number; /** Members away on the day of the floor test. */ absent?: number }>;
   }>;
 }
 
@@ -1444,6 +1451,31 @@ export function runFloorTest(
   const weight = candidate.parties.reduce((sum, member) => sum + member.seats, 0) || 1;
   const votes: FloorTestRecord["votes"] = [];
   const defectors = new Set<string>();
+
+  // Members away on the day. The government's own parties and the player's side lose under 2% of their seats;
+  // every other party loses 2-5%. A bloc within 10% of the government may whip its members in (60% of the time).
+  const playerBloc = tally.find((bloc) => bloc.isPlayerBloc);
+  const playerSide = new Set<string>([
+    overview.playerPartyId,
+    ...(playerFront?.partyIds ?? []),
+    ...(playerBloc ? [...playerBloc.parties, ...playerBloc.outsideSupporters].map((party) => party.partyId) : []),
+  ]);
+  const rival = tally.filter((bloc) => bloc.id !== candidate.id).sort((a, b) => b.seats - a.seats)[0];
+  const whipped =
+    rival && candidate.seats > 0 && (candidate.seats - rival.seats) / candidate.seats < 0.1 &&
+    randomFor(hashSeed(`${save.gameId}:whip:${rival.id}:${candidate.id}`))() < 0.6
+      ? new Set([...rival.parties, ...rival.outsideSupporters].map((party) => party.partyId))
+      : new Set<string>();
+  const absentees: Array<{ partyId: string; seats: number }> = [];
+  const absentOf = (partyId: string, seats: number): number => {
+    if (whipped.has(partyId) && !supporting.has(partyId)) return 0;
+    const draw = randomFor(hashSeed(`${save.gameId}:absent:${partyId}:${candidate.id}`));
+    const low = supporting.has(partyId) || playerSide.has(partyId);
+    const share = low ? draw() * 0.02 : 0.02 + draw() * 0.03;
+    const away = Math.min(seats, Math.floor(seats * share + draw()));
+    if (away > 0) absentees.push({ partyId, seats: away });
+    return away;
+  };
   for (const row of overview.partyRows) {
     if (members.has(row.partyId)) continue;
     const isOutsider = supporting.has(row.partyId);
@@ -1476,7 +1508,7 @@ export function runFloorTest(
         outsideScore <= OUTSIDE_AGAINST_SCORE ? "AGAINST" : outsideScore <= OUTSIDE_ABSTAIN_SCORE ? "ABSTAIN" : "FOR";
       if (outsideVote !== "FOR") {
         defectors.add(row.partyId);
-        votes.push({ partyId: row.partyId, seats: row.seats, vote: outsideVote, outsideDefector: true });
+        votes.push({ partyId: row.partyId, seats: row.seats - absentOf(row.partyId, row.seats), vote: outsideVote, outsideDefector: true });
       }
       continue;
     }
@@ -1493,7 +1525,7 @@ export function runFloorTest(
         : score <= -FLOOR_SUPPORT_SCORE
           ? "AGAINST"
           : "ABSTAIN";
-    votes.push({ partyId: row.partyId, seats: row.seats, vote });
+    votes.push({ partyId: row.partyId, seats: row.seats - absentOf(row.partyId, row.seats), vote });
   }
   const groupMap = new Map<string, { id: string; name: string; partyIds: string[] }>();
   groupMap.set(candidate.id, { id: candidate.id, name: candidate.name, partyIds: [...supporting].filter((id) => !defectors.has(id)) });
@@ -1506,10 +1538,10 @@ export function runFloorTest(
   }
   const sum = (kind: FloorVote) =>
     votes.filter((item) => item.vote === kind).reduce((n, item) => n + item.seats, 0);
-  const memberSeats = candidate.parties.reduce((n, party) => n + party.seats, 0);
+  const memberSeats = candidate.parties.reduce((n, party) => n + party.seats - absentOf(party.partyId, party.seats), 0);
   const loyalOutside = candidate.outsideSupporters
     .filter((party) => !defectors.has(party.partyId))
-    .reduce((n, party) => n + party.seats, 0);
+    .reduce((n, party) => n + party.seats - absentOf(party.partyId, party.seats), 0);
   const forSeats = memberSeats + loyalOutside + sum("FOR");
   const againstSeats = sum("AGAINST");
   return {
@@ -1519,6 +1551,14 @@ export function runFloorTest(
     forSeats,
     againstSeats,
     abstainSeats: sum("ABSTAIN"),
+    forOwnedSeats:
+      forSeats +
+      absentees
+        .filter((item) => (supporting.has(item.partyId) && !defectors.has(item.partyId)) || votes.some((vote) => vote.partyId === item.partyId && vote.vote === "FOR"))
+        .reduce((n, item) => n + item.seats, 0),
+    absentSeats: absentees.reduce((n, item) => n + item.seats, 0),
+    absentees,
+    ...(whipped.size && rival ? { whippedBloc: rival.name } : {}),
     votesCast: forSeats + againstSeats,
     needed: Math.floor((forSeats + againstSeats) / 2) + 1,
     tie: forSeats === againstSeats,
@@ -1528,7 +1568,7 @@ export function runFloorTest(
     ...(playerFront ? { playerFront } : {}),
     supporters: [...candidate.parties, ...candidate.outsideSupporters.filter((party) => !defectors.has(party.partyId))].map((party) => ({
       partyId: party.partyId,
-      seats: party.seats,
+      seats: party.seats - (absentees.find((item) => item.partyId === party.partyId)?.seats ?? 0),
       vote: "FOR" as FloorVote,
     })),
   };
@@ -1589,6 +1629,10 @@ export function buildHouseSeating(overview: NegotiationOverview, save: Negotiati
     ...against.map((bloc, index) => ({ ...bloc, side: (index === 0 ? "OPPOSITION" : "OTHERS") as HouseSide })),
     ...neutral.map((bloc) => ({ ...bloc, side: "NEUTRAL" as HouseSide })),
   ];
+  const away = new Map((record?.absentees ?? []).map((item) => [item.partyId, item.seats]));
+  if (away.size)
+    for (const bloc of blocs)
+      bloc.parties = bloc.parties.map((party) => (away.has(party.partyId) ? { ...party, absent: away.get(party.partyId) } : party));
   const total = blocs.reduce((sum, bloc) => sum + seatsOf(bloc), 0);
   return {
     total,
@@ -1749,12 +1793,12 @@ export function resolveNegotiationDeadline(
     });
   }
   const { bloc, record } = winner;
-  const formalMajority = record.forSeats >= overview.rules.majority;
+  const formalMajority = (record.forOwnedSeats ?? record.forSeats) >= overview.rules.majority;
   const backers = record.votes.filter((item) => item.vote === "FOR");
   const snapshot = formalMajority
     ? {
         ...snapshotOf(bloc, false),
-        seats: record.forSeats,
+        seats: record.forOwnedSeats ?? record.forSeats,
         outsideSupporters: [
           ...bloc.outsideSupporters.filter((party) => !record.votes.some((item) => item.outsideDefector && item.partyId === party.partyId)),
           ...backers.map((item) => ({ partyId: item.partyId, seats: item.seats })),
@@ -1800,13 +1844,14 @@ function completeMajority(
       pendingFloorVote: { ...step.pending, stage: "MAJORITY" },
     });
   const record = step.record;
+  const snapshotForMajority = withPlayerBacking(withoutDefectors(snapshotOf(majority, false), record), record);
   return persistWithHouse(overview, {
     ...save,
     completed: true,
     winningBlocId: majority.id,
     pendingFloorVote: undefined,
-    majoritySnapshot: withPlayerBacking(withoutDefectors(snapshotOf(majority, false), record), record),
-    outcome: { kind: record.forSeats >= overview.rules.majority ? "MAJORITY" : "MINORITY_GOVERNMENT", floorTests: [record] },
+    majoritySnapshot: snapshotForMajority,
+    outcome: { kind: snapshotForMajority.seats >= overview.rules.majority ? "MAJORITY" : "MINORITY_GOVERNMENT", floorTests: [record] },
     events: [
       ...(save.events ?? []),
       { day, text: `${majority.name} reached ${majority.seats} seats and will form the government.` },

@@ -58,7 +58,7 @@ export function HouseSeatingView({ house }: { house: HouseSeating }) {
     const total = ordered.reduce((n, b) => n + b.parties.reduce((m, p) => m + p.seats, 0), 0);
     const { pts, dot, r1 } = seatPositions(total);
     let i = 0;
-    const dots: Array<{ x: number; y: number; partyId: string; blocId: string; side: HouseSide }> = [];
+    const dots: Array<{ x: number; y: number; partyId: string; blocId: string; side: HouseSide; absent: boolean }> = [];
     const spans = new Map<HouseSide, { a0: number; a1: number }>();
     for (const bloc of ordered)
       for (const party of bloc.parties)
@@ -66,7 +66,7 @@ export function HouseSeatingView({ house }: { house: HouseSeating }) {
           const p = pts[i];
           i += 1;
           if (!p) continue;
-          dots.push({ x: CX + p.r * Math.cos(p.th), y: CY - p.r * Math.sin(p.th), partyId: party.partyId, blocId: bloc.id, side: bloc.side });
+          dots.push({ x: CX + p.r * Math.cos(p.th), y: CY - p.r * Math.sin(p.th), partyId: party.partyId, blocId: bloc.id, side: bloc.side, absent: k >= party.seats - (party.absent ?? 0) });
           const span = spans.get(bloc.side);
           spans.set(bloc.side, { a0: span ? span.a0 : p.th, a1: p.th });
         }
@@ -120,15 +120,15 @@ export function HouseSeatingView({ house }: { house: HouseSeating }) {
                   cx={d.x}
                   cy={d.y}
                   r={picked ? layout.dot * 1.3 : layout.dot}
-                  fill={partyColor(d.partyId)}
-                  stroke={picked ? "#1c2038" : d.side === "OUTSIDE" ? "#f97316" : mine ? "var(--brand, #e8590c)" : "rgba(0,0,0,.25)"}
-                  strokeWidth={picked ? 1.6 : d.side === "OUTSIDE" || mine ? 1.8 : 0.6}
+                  fill={d.absent ? "none" : partyColor(d.partyId)}
+                  stroke={d.absent ? partyColor(d.partyId) : picked ? "#1c2038" : d.side === "OUTSIDE" ? "#f97316" : mine ? "var(--brand, #e8590c)" : "rgba(0,0,0,.25)"}
+                  strokeWidth={d.absent ? 1 : picked ? 1.6 : d.side === "OUTSIDE" || mine ? 1.8 : 0.6}
                   filter={picked ? "url(#house-glow)" : undefined}
                   opacity={on ? 1 : 0.14}
                   onClick={() => toggle({ kind: "party", id: d.partyId })}
                   className="cursor-pointer"
                 >
-                  <title>{`${partyNames[d.partyId] ?? d.partyId} · ${ROLE[d.side]}`}</title>
+                  <title>{`${partyNames[d.partyId] ?? d.partyId} · ${ROLE[d.side]}${d.absent ? " · absent" : ""}`}</title>
                 </circle>
               );
             })}
@@ -192,7 +192,7 @@ export function HouseSeatingButton({ house, title = "The House" }: { house: Hous
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>
-              Government and outside support sit to the right of the Speaker, the Main Opposition (the party or alliance with the most seats in opposition) to the left, then the rest of the Opposition, then the neutral parties that abstained, then the outside support next to the government. Dots take party colours. Click a party or alliance to highlight its seats.
+              Government and outside support sit to the right of the Speaker, the Main Opposition (the party or alliance with the most seats in opposition) to the left, then the rest of the Opposition, then the neutral parties that abstained, then the outside support next to the government. Hollow dots are members who were absent on the day of the vote. Dots take party colours. Click a party or alliance to highlight its seats.
             </DialogDescription>
           </DialogHeader>
           <HouseSeatingView house={house} />

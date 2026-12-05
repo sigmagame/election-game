@@ -158,7 +158,7 @@ test("an outside supporter that is a rival of the government votes No or abstain
   assert.ok(!s.majoritySnapshot!.outsideSupporters!.some(p => p.partyId === "AIMIM"), "AIMIM leaves the outside support");
   const house = s.outcome!.house!;
   assert.ok(!house.blocs.find(b => b.side === "OUTSIDE")?.parties.some(p => p.partyId === "AIMIM"), "AIMIM is seated outside the support block");
-  assert.equal(record.forSeats, s.majoritySnapshot!.seats, "the vote and the snapshot agree");
+  assert.equal(record.forOwnedSeats, s.majoritySnapshot!.seats, "the vote and the snapshot agree, absent members included");
 });
 
 test("outside supporters get no cabinet entitlement", () => {
@@ -472,8 +472,8 @@ test("after the extension the result is a floor-test government, a minority gove
       }
       for (const t of s.outcome!.floorTests) {
         // The record covers the whole House: the bloc's own parties plus everyone else.
-        const all = [...(t.supporters ?? []), ...t.votes].reduce((n, v) => n + v.seats, 0);
-        assert.equal(all, o.rules.totalSeats, "every seat in the House votes");
+        const all = [...(t.supporters ?? []), ...t.votes].reduce((n, v) => n + v.seats, 0) + (t.absentSeats ?? 0);
+        assert.equal(all, o.rules.totalSeats, "every seat in the House votes or is absent");
         // Alliances vote together: every voting party sits in exactly one group, and the tested bloc is first.
         const seated = (t.groups ?? []).flatMap((g) => g.partyIds);
         assert.equal(new Set(seated).size, seated.length, "no party is in two groups");
@@ -509,7 +509,7 @@ test("floor test: every seat votes at most once and the totals add up", () => {
   const o = overviewFor("BSP");
   const bloc = getNegotiationBlocTally(o, freshSave())[0];
   const t = runFloorTest(o, freshSave(), bloc);
-  assert.equal(t.forSeats + t.againstSeats + t.abstainSeats, 543);
+  assert.equal(t.forSeats + t.againstSeats + t.abstainSeats + (t.absentSeats ?? 0), 543, "present members plus absentees fill the House");
   assert.equal(t.passed, t.forSeats > t.againstSeats);
   assert.deepEqual(runFloorTest(o, freshSave(), bloc), t, "deterministic");
 });
@@ -1060,6 +1060,26 @@ test("House seating: abstainers are neutral, between the opposition and the outs
   for (const other of house.blocs.filter(b => b.side === "OTHERS")) assert.ok(size(other) <= size(main));
   assert.equal(placed[0].side, main.side);
   assert.equal(house.total, 543);
+});
+
+test("absentees: under 2% of the government's and the player's seats, 2-5% elsewhere, none when a close rival whips; the needed majority shrinks", () => {
+  const o = overviewFor("BSP");
+  for (const id of ["a", "b", "c", "d", "e", "f"]) {
+    const save = { ...freshSave(), gameId: `g-${id}` };
+    const bloc = getNegotiationBlocTally(o, save)[0];
+    const t = runFloorTest(o, save, bloc);
+    assert.deepEqual(runFloorTest(o, save, bloc), t, "the same game gives the same absentees");
+    const away = t.absentees ?? [];
+    const own = new Set(bloc.parties.map(p => p.partyId));
+    for (const a of away) {
+      const seats = o.partyRows.find(r => r.partyId === a.partyId)!.seats;
+      if (own.has(a.partyId)) assert.ok(a.seats <= Math.ceil(seats * 0.02), `${a.partyId} (government) lost ${a.seats} of ${seats}`);
+      else assert.ok(a.seats <= Math.ceil(seats * 0.05), `${a.partyId} lost ${a.seats} of ${seats}`);
+    }
+    assert.equal(t.absentSeats, away.reduce((n, a) => n + a.seats, 0));
+    assert.equal(t.votesCast, t.forSeats + t.againstSeats);
+    assert.equal(t.needed, Math.floor((t.forSeats + t.againstSeats) / 2) + 1, "majority of those present and voting");
+  }
 });
 
 let failed = 0;
