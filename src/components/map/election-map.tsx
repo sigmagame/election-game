@@ -44,6 +44,7 @@ export function ElectionMap({
   footer,
   belowHeader,
   tall = false,
+  bare = false,
 }: {
   kind: "lok-sabha" | "assembly";
   state?: string;
@@ -62,6 +63,8 @@ export function ElectionMap({
   belowHeader?: ReactNode;
   /** Tablet only: a taller map box (used on the voting and counting pages). */
   tall?: boolean;
+  /** Just the map and its hover text: no card, title, legend or footer, so a page can place it inside its own panel. */
+  bare?: boolean;
 }) {
   const [data, setData] = useState<MapData | null>(null);
   const [failed, setFailed] = useState(false);
@@ -146,7 +149,7 @@ export function ElectionMap({
       viewBox={crop ? crop.join(" ") : `0 0 ${data.viewBox[0]} ${data.viewBox[1]}`}
       role="img"
       aria-label={title}
-      className={zoomable ? "block h-full w-full" : tall ? "mx-auto block h-auto max-h-[620px] w-full tablet:h-full tablet:max-h-none tablet:min-h-0 tablet:flex-1" : "mx-auto block h-auto max-h-[620px] w-full tablet:max-h-[calc(100svh-16rem)]"}
+      className={bare ? "mx-auto block h-full max-h-[640px] w-auto max-w-full" : zoomable ? "block h-full w-full" : tall ? "mx-auto block h-auto max-h-[620px] w-full tablet:h-full tablet:max-h-none tablet:min-h-0 tablet:flex-1" : "mx-auto block h-auto max-h-[620px] w-full tablet:max-h-[calc(100svh-16rem)]"}
     >
       <g ref={shapes}>
       {Object.entries(data.items).map(([id, it]) => (
@@ -170,16 +173,16 @@ export function ElectionMap({
   ) : null;
 
   return (
-    <div className={`relative rounded-xl border border-border bg-card p-4 ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden tablet:min-h-[540px]" : tall ? "tablet:flex tablet:min-h-[760px] tablet:flex-col" : ""}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className={`relative ${bare ? "h-full min-h-0" : "rounded-xl border border-border bg-card p-4"} ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden tablet:min-h-[540px]" : tall ? "tablet:flex tablet:min-h-[760px] tablet:flex-col" : ""}`}>
+      {bare ? null : <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-heading text-base font-semibold">{title}</h2>
           {subtitle ? <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p> : null}
         </div>
         {toolbar}
-      </div>
+      </div>}
       {belowHeader ? <div className="mt-3">{belowHeader}</div> : null}
-      <div ref={box} className={`relative mt-3 ${fillHeight ? "flex min-h-0 flex-1 flex-col" : tall ? "tablet:flex tablet:min-h-0 tablet:flex-1 tablet:flex-col" : ""}`} onMouseLeave={() => setHover(null)}>
+      <div ref={box} className={`relative ${bare ? "h-full" : "mt-3"} ${fillHeight ? "flex min-h-0 flex-1 flex-col" : tall ? "tablet:flex tablet:min-h-0 tablet:flex-1 tablet:flex-col" : ""}`} onMouseLeave={() => setHover(null)}>
         {failed ? (
           <p className="grid min-h-[260px] place-items-center text-center text-sm text-muted-foreground">
             The map for {state ?? "this election"} has not been added yet.
@@ -231,7 +234,7 @@ export function ElectionMap({
           <button type="button" aria-label="Close details" onClick={() => setTapped(null)} className="grid size-11 place-items-center rounded-xl border border-border">✕</button>
         </div>
       ) : null}
-      {legend?.length ? (
+      {!bare && legend?.length ? (
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           {legend.map((l) => (
             <li key={l.label} className="flex items-center gap-1.5">
@@ -240,7 +243,7 @@ export function ElectionMap({
           ))}
         </ul>
       ) : null}
-      {footer}
+      {bare ? null : footer}
       {overlay}
     </div>
   );

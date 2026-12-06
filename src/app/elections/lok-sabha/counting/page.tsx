@@ -76,7 +76,7 @@ export default function LokSabhaCountingPage() {
       kind="lok-sabha"
       gameId={game.gameId}
       title="Counting day"
-      intro="Counting starts in all states and union territories at once. Every constituency is counted in rounds. After each round you see who leads and who trails in every seat. A seat is declared Won the moment one party holds more than half of all the votes polled in it, and the remaining rounds still run so the final margin shows. Other seats stay Leading until their own last round closes."
+      subtitle="Lok Sabha general election"
       groupTitle="States and union territories"
       groupNoun="State / UT"
       seats={seats}
