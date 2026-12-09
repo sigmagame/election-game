@@ -399,7 +399,7 @@ export function CountingBoard(props: CountingBoardProps) {
               <RoundByRound count={selected} view={selectedView} clock={clock} />
             </div>
           ) : (
-            <div tabIndex={0} role="region" aria-label="Seat list" className="scroll-rail max-h-[260px] overflow-auto [scrollbar-gutter:stable] tablet:max-h-[150px]">
+            <div tabIndex={0} role="region" aria-label="Seat list" className="scroll-rail max-h-[310px] overflow-auto [scrollbar-gutter:stable] tablet:max-h-[210px]">
               <table className="w-full min-w-[820px] text-left text-sm">
                 <thead className="sticky top-0 z-[1] bg-background">
                   <tr className="border-b border-border text-[11px] uppercase tracking-wide text-muted-foreground">
