@@ -18,33 +18,47 @@ const ROLE: Record<HouseSide, string> = {
   OTHERS: "Opposition",
   NEUTRAL: "Neutral (abstained)",
 };
+/** Once the government is formed the House shows only Government, Outside support (if any), Opposition and Main Opposition. */
+const FORMED_ROLE: Record<HouseSide, string> = { GOVERNMENT: "Government", OUTSIDE: "Outside support", OPPOSITION: "Main Opposition", OTHERS: "Opposition", NEUTRAL: "Opposition" };
 const SIDE_COLOR: Record<HouseSide, string> = { GOVERNMENT: "#d96a0b", OUTSIDE: "#f97316", OPPOSITION: "#0a7fc4", OTHERS: "#5b7fa6", NEUTRAL: "#8a7a00" };
 /** Left to right as seen from the Speaker's chair. */
 const SIDE_ORDER: HouseSide[] = ["OPPOSITION", "OTHERS", "NEUTRAL", "OUTSIDE", "GOVERNMENT"];
 
 type Selection = { kind: "bloc"; id: string } | { kind: "party"; id: string } | null;
 
-/** One seat per member on semicircular rows, ordered left to right by angle. */
+/**
+ * One seat per member on concentric semicircular rows, like a parliament chart: the rows are evenly spaced, every row
+ * holds seats in proportion to its radius, and the seats are then ordered left to right by angle so that each party
+ * fills a wedge of the House.
+ */
 function seatPositions(total: number) {
-  const rows = total > 400 ? 9 : total > 150 ? 7 : total > 60 ? 5 : 3;
-  const r0 = 120;
+  const rows = Math.max(3, Math.min(14, Math.round(Math.sqrt(total / 3.3))));
   const r1 = 350;
-  const radii = Array.from({ length: rows }, (_, i) => r0 + ((r1 - r0) * i) / Math.max(1, rows - 1));
+  const r0 = r1 * 0.5;
+  const step = (r1 - r0) / Math.max(1, rows - 1);
+  const radii = Array.from({ length: rows }, (_, i) => r0 + step * i);
   const sum = radii.reduce((a, b) => a + b, 0);
   const counts = radii.map((r) => Math.max(1, Math.round((total * r) / sum)));
-  counts[counts.length - 1] += total - counts.reduce((a, b) => a + b, 0);
+  let diff = total - counts.reduce((a, b) => a + b, 0);
+  for (let i = rows - 1; diff !== 0; i = (i - 1 + rows) % rows) {
+    counts[i] += Math.sign(diff);
+    diff -= Math.sign(diff);
+  }
   const pts: Array<{ th: number; r: number }> = [];
   radii.forEach((r, row) => {
     const n = counts[row];
     for (let k = 0; k < n; k += 1) pts.push({ th: Math.PI * (1 - (n === 1 ? 0.5 : k / (n - 1))), r });
   });
   pts.sort((a, b) => b.th - a.th || a.r - b.r);
-  const dot = Math.max(2.4, Math.min(4.4, 4.2 * Math.sqrt(543 / Math.max(total, 120))));
+  const arc = Math.min(...radii.map((r, i) => (counts[i] > 1 ? (Math.PI * r) / (counts[i] - 1) : Infinity)));
+  const dot = Math.max(2, Math.min(20, 0.4 * Math.min(step, arc)));
   return { pts: pts.slice(0, total), dot, r1 };
 }
 
-export function HouseSeatingView({ house }: { house: HouseSeating }) {
+/** `fillAbsent`: show every member as a filled seat, even those absent from the floor test (the government is formed). */
+export function HouseSeatingView({ house, fillAbsent = false }: { house: HouseSeating; fillAbsent?: boolean }) {
   const [sel, setSel] = useState<Selection>(null);
+  const roleOf = (side: HouseSide) => (fillAbsent ? FORMED_ROLE[side] : ROLE[side]);
 
   const layout = useMemo(() => {
     const ordered = SIDE_ORDER.flatMap((side) =>
@@ -66,7 +80,7 @@ export function HouseSeatingView({ house }: { house: HouseSeating }) {
           const p = pts[i];
           i += 1;
           if (!p) continue;
-          dots.push({ x: CX + p.r * Math.cos(p.th), y: CY - p.r * Math.sin(p.th), partyId: party.partyId, blocId: bloc.id, side: bloc.side, absent: k >= party.seats - (party.absent ?? 0) });
+          dots.push({ x: CX + p.r * Math.cos(p.th), y: CY - p.r * Math.sin(p.th), partyId: party.partyId, blocId: bloc.id, side: bloc.side, absent: !fillAbsent && k >= party.seats - (party.absent ?? 0) });
           const span = spans.get(bloc.side);
           spans.set(bloc.side, { a0: span ? span.a0 : p.th, a1: p.th });
         }
@@ -75,17 +89,23 @@ export function HouseSeatingView({ house }: { house: HouseSeating }) {
 
   const match = (d: { partyId: string; blocId: string }) => !sel || (sel.kind === "party" ? d.partyId === sel.id : d.blocId === sel.id);
   const toggle = (next: Selection) => setSel((cur) => (cur && next && cur.kind === next.kind && cur.id === next.id ? null : next));
-  const R = layout.r1 + 14;
+  const R = layout.r1 + layout.dot + 9;
   const legendBlocs = [...SIDE_ORDER].reverse().flatMap((side) => house.blocs.filter((b) => b.side === side));
+  // Outside support is shown party by party: only a party that really backed the government from outside carries the label.
+  const legendCards = legendBlocs.flatMap((bloc) =>
+    bloc.side === "OUTSIDE"
+      ? bloc.parties.map((p) => ({ key: `${bloc.id}:${p.partyId}`, bloc, partyId: p.partyId, name: partyNames[p.partyId] ?? p.partyId, seats: p.seats, role: roleOf(bloc.side), parties: [p] }))
+      : [{ key: bloc.id, bloc, partyId: null as string | null, name: allianceShort(bloc.name), seats: bloc.parties.reduce((n, p) => n + p.seats, 0), role: roleOf(bloc.side), parties: bloc.parties }],
+  );
   const selectedLine = (() => {
     if (!sel) return null;
     if (sel.kind === "party") {
       const bloc = house.blocs.find((b) => b.parties.some((p) => p.partyId === sel.id));
       const seats = bloc?.parties.find((p) => p.partyId === sel.id)?.seats ?? 0;
-      return `${partyNames[sel.id] ?? sel.id} · ${seats} seats${bloc ? ` · ${allianceShort(bloc.name)} · ${ROLE[bloc.side]}` : ""}`;
+      return `${partyNames[sel.id] ?? sel.id} · ${seats} seats${bloc ? ` · ${allianceShort(bloc.name)} · ${roleOf(bloc.side)}` : ""}`;
     }
     const bloc = house.blocs.find((b) => b.id === sel.id);
-    return bloc ? `${allianceShort(bloc.name)} · ${bloc.parties.reduce((n, p) => n + p.seats, 0)} seats · ${ROLE[bloc.side]}` : null;
+    return bloc ? `${allianceShort(bloc.name)} · ${bloc.parties.reduce((n, p) => n + p.seats, 0)} seats · ${roleOf(bloc.side)}` : null;
   })();
 
   return (
@@ -103,7 +123,7 @@ export function HouseSeatingView({ house }: { house: HouseSeating }) {
                 <feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
               </filter>
             </defs>
-            {[...layout.spans.entries()].map(([side, span]) => {
+            {!fillAbsent && [...layout.spans.entries()].map(([side, span]) => {
               const x0 = CX + R * Math.cos(span.a0 - 0.004);
               const y0 = CY - R * Math.sin(span.a0 - 0.004);
               const x1 = CX + R * Math.cos(span.a1 + 0.004);
@@ -121,39 +141,40 @@ export function HouseSeatingView({ house }: { house: HouseSeating }) {
                   cy={d.y}
                   r={picked ? layout.dot * 1.3 : layout.dot}
                   fill={d.absent ? "none" : partyColor(d.partyId)}
-                  stroke={d.absent ? partyColor(d.partyId) : picked ? "#1c2038" : d.side === "OUTSIDE" ? "#f97316" : mine ? "var(--brand, #e8590c)" : "rgba(0,0,0,.25)"}
+                  stroke={d.absent ? partyColor(d.partyId) : picked ? "#1c2038" : d.side === "OUTSIDE" ? "#f97316" : mine ? "var(--brand, #e8590c)" : "rgba(0,0,0,.6)"}
                   strokeWidth={d.absent ? 1 : picked ? 1.6 : d.side === "OUTSIDE" || mine ? 1.8 : 0.6}
                   filter={picked ? "url(#house-glow)" : undefined}
                   opacity={on ? 1 : 0.14}
                   onClick={() => toggle({ kind: "party", id: d.partyId })}
                   className="cursor-pointer"
                 >
-                  <title>{`${partyNames[d.partyId] ?? d.partyId} · ${ROLE[d.side]}${d.absent ? " · absent" : ""}`}</title>
+                  <title>{`${partyNames[d.partyId] ?? d.partyId} · ${roleOf(d.side)}${d.absent ? " · absent" : ""}`}</title>
                 </circle>
               );
             })}
+            <text x={CX} y={CY - 16} textAnchor="middle" fontSize={76} fontWeight={800} className="fill-foreground">{layout.total}</text>
             <rect x={CX - 34} y={CY + 10} width={68} height={22} rx={6} fill="#6b4a00" />
             <text x={CX} y={CY + 25} textAnchor="middle" fontSize={11} fontWeight={700} fill="#fff">SPEAKER</text>
           </svg>
           <span className="pointer-events-none absolute left-3 top-2 text-[10px] font-bold" style={{ color: SIDE_COLOR.OPPOSITION }}>MAIN OPPOSITION</span>
-          {house.blocs.some((b) => b.side === "OTHERS") && <span className="pointer-events-none absolute left-[26%] top-1 text-[10px] font-bold" style={{ color: SIDE_COLOR.OTHERS }}>OPPOSITION</span>}
-          {house.blocs.some((b) => b.side === "NEUTRAL") && <span className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 text-[10px] font-bold" style={{ color: SIDE_COLOR.NEUTRAL }}>NEUTRAL (ABSTAINED)</span>}
-          <span className="pointer-events-none absolute right-3 top-2 text-right text-[10px] font-bold" style={{ color: SIDE_COLOR.GOVERNMENT }}>GOVERNMENT + OUTSIDE SUPPORT</span>
+          {!fillAbsent && house.blocs.some((b) => b.side === "OTHERS") && <span className="pointer-events-none absolute left-[26%] top-1 text-[10px] font-bold" style={{ color: SIDE_COLOR.OTHERS }}>OPPOSITION</span>}
+          {!fillAbsent && house.blocs.some((b) => b.side === "NEUTRAL") && <span className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 text-[10px] font-bold" style={{ color: SIDE_COLOR.NEUTRAL }}>NEUTRAL (ABSTAINED)</span>}
+          <span className="pointer-events-none absolute right-3 top-2 text-right text-[10px] font-bold" style={{ color: SIDE_COLOR.GOVERNMENT }}>{!fillAbsent && house.blocs.some((b) => b.side === "OUTSIDE") ? "GOVERNMENT + OUTSIDE SUPPORT" : "GOVERNMENT"}</span>
         </div>
         <div className="relative min-h-0">
           <div className="absolute inset-0 overflow-y-scroll pr-2 [scrollbar-gutter:stable] [scrollbar-width:thin]">
-            {legendBlocs.map((bloc) => {
-              const seats = bloc.parties.reduce((n, p) => n + p.seats, 0);
-              const active = sel && (sel.kind === "bloc" ? sel.id === bloc.id : bloc.parties.some((p) => p.partyId === sel.id));
+            {legendCards.map((card) => {
+              const bloc = card.bloc;
+              const active = sel && (card.partyId ? (sel.kind === "party" ? sel.id === card.partyId : sel.id === bloc.id) : sel.kind === "bloc" ? sel.id === bloc.id : bloc.parties.some((p) => p.partyId === sel.id));
               return (
-                <div key={bloc.id} className={`mb-2 rounded-lg border p-2 ${active ? "border-brand bg-brand/10" : "border-border bg-card"}`}>
-                  <button type="button" onClick={() => toggle({ kind: "bloc", id: bloc.id })} className="flex w-full items-baseline justify-between gap-2 text-left">
-                    <b className="text-sm">{allianceShort(bloc.name)}</b>
-                    <b className="text-sm">{seats}</b>
+                <div key={card.key} className={`mb-2 rounded-lg border p-2 ${active ? "border-brand bg-brand/10" : "border-border bg-card"}`}>
+                  <button type="button" onClick={() => toggle(card.partyId ? { kind: "party", id: card.partyId } : { kind: "bloc", id: bloc.id })} className="flex w-full items-baseline justify-between gap-2 text-left">
+                    <b className="text-sm">{card.name}</b>
+                    <b className="text-sm">{card.seats}</b>
                   </button>
-                  <p className="text-[11px] text-muted-foreground">{ROLE[bloc.side]}</p>
+                  <p className="text-[11px] text-muted-foreground">{card.role}</p>
                   <div className="mt-1 flex flex-wrap gap-1">
-                    {[...bloc.parties].sort((a, b) => b.seats - a.seats).map((p) => {
+                    {[...card.parties].sort((a, b) => b.seats - a.seats).map((p) => {
                       const picked = sel?.kind === "party" && sel.id === p.partyId;
                       return (
                         <button
@@ -179,7 +200,7 @@ export function HouseSeatingView({ house }: { house: HouseSeating }) {
 }
 
 /** A button that opens the House seating in a pop-up. */
-export function HouseSeatingButton({ house, title = "The House" }: { house: HouseSeating | null | undefined; title?: string }) {
+export function HouseSeatingButton({ house, title = "The House", fillAbsent = false, state }: { house: HouseSeating | null | undefined; title?: string; fillAbsent?: boolean; state?: string }) {
   const [open, setOpen] = useState(false);
   if (!house) return null;
   return (
@@ -190,12 +211,12 @@ export function HouseSeatingButton({ house, title = "The House" }: { house: Hous
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-5xl">
           <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>
-              Government and outside support sit to the right of the Speaker, the Main Opposition (the party or alliance with the most seats in opposition) to the left, then the rest of the Opposition, then the neutral parties that abstained, then the outside support next to the government. Hollow dots are members who were absent on the day of the vote. Dots take party colours. Click a party or alliance to highlight its seats.
+            <DialogTitle>{title}{state ? <span className="font-medium text-muted-foreground"> · {state}</span> : null}</DialogTitle>
+            <DialogDescription className={fillAbsent ? "sr-only" : undefined}>
+              {fillAbsent ? "How the government, its outside supporters and the opposition sit in the House." : "Government and outside support sit to the right of the Speaker, the Main Opposition (the party or alliance with the most seats in opposition) to the left, then the rest of the Opposition, then the neutral parties that abstained, then the outside support next to the government. Hollow dots are members who were absent on the day of the vote. Dots take party colours. Click a party or alliance to highlight its seats."}
             </DialogDescription>
           </DialogHeader>
-          <HouseSeatingView house={house} />
+          <HouseSeatingView house={house} fillAbsent={fillAbsent} />
         </DialogContent>
       </Dialog>
     </>

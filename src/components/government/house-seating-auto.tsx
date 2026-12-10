@@ -18,10 +18,13 @@ import type { LokSabhaVotingSave } from "@/types/lok-sabha-voting";
 /** The House seating button for pages that only have the finished government: rebuilds the seating for older saves. */
 export function HouseSeatingAuto({ election }: { election: "LOK_SABHA" | "ASSEMBLY" }) {
   const [house, setHouse] = useState<HouseSeating | null>(null);
+  const [stateName, setStateName] = useState<string | undefined>(undefined);
   useEffect(() => {
     try {
       const game = election === "ASSEMBLY" ? loadAssemblyGame() : loadLokSabhaGame();
       if (!game) return;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads client-only saved state after mount
+      setStateName(election === "ASSEMBLY" ? (game as { state?: string }).state : "Indian Union");
       let save = loadNegotiationSave(game.gameId, election);
       if (save.outcome?.house) {
         setHouse(save.outcome.house);
@@ -46,5 +49,6 @@ export function HouseSeatingAuto({ election }: { election: "LOK_SABHA" | "ASSEMB
       setHouse(null);
     }
   }, [election]);
-  return <HouseSeatingButton house={house} title={election === "ASSEMBLY" ? "The Assembly" : "The Lok Sabha"} />;
+  // The government is formed on the pages that use this button, so every member is shown seated.
+  return <HouseSeatingButton house={house} fillAbsent state={stateName} title={election === "ASSEMBLY" ? "The Assembly" : "The Lok Sabha"} />;
 }
