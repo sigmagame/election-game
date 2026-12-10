@@ -10,7 +10,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:negotiation": "npx tsx scripts/test-negotiation.ts && npx tsx scripts/test-negotiation-rules.ts",
-    "test:assembly": "npx tsx scripts/test-assembly-campaign.ts && npx tsx scripts/test-assembly-group-names.ts && tsx scripts/test-assembly-left.ts && tsx scripts/test-ministry-cap.ts",
+    "test:assembly": "npx tsx scripts/test-assembly-all-parties.ts && npx tsx scripts/test-assembly-campaign.ts && npx tsx scripts/test-assembly-group-names.ts && tsx scripts/test-assembly-left.ts && tsx scripts/test-ministry-cap.ts",
     "test:lok-sabha-cabinet": "tsx scripts/test-lok-sabha-cabinet.ts",
     "test:assembly-voting": "npx tsx scripts/test-assembly-voting.ts",
     "test:golden": "npx tsx scripts/golden-lok-sabha.ts",

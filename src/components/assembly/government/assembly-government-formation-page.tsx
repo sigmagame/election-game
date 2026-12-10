@@ -133,66 +133,62 @@ export default function AssemblyGovernmentFormationPage() {
       <header>
         <h1 className="font-heading text-2xl font-semibold">Government negotiation</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          State Assembly · {game.state} · A group with {outcome.majority} seats governs without talks.
+          State Assembly · {game.state} · No talks needed: a group with {outcome.majority} seats governs on its own.
         </p>
       </header>
 
-      <div className="mt-5 rounded-xl border border-success/30 bg-success/5 p-5">
-        <h2 className="text-xl font-black text-success">Negotiations not required</h2>
-        <p className="mt-2 text-sm text-foreground/80">
-          {rulingShort} has {ruling.seats} seats, {spare} above the majority mark of {outcome.majority}. Government formation can proceed without coalition negotiations.
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {outcome.playerInGovernment
-            ? "Your party is in the ruling alliance: you will allocate the ministries between its parties."
-            : `Your party is not part of ${rulingShort}, so the cabinet is shared out by the AI in proportion to each ruling party's seats.`}
-        </p>
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <section className="rounded-2xl border border-success/30 bg-card p-6">
+          <p className="text-xs font-bold tracking-wide text-success">MAJORITY SECURED · NO TALKS NEEDED</p>
+          <h2 className="mt-2 text-3xl font-black">{gname(ruling.name, rulingIsPlayer)}</h2>
+          <p className="mt-1 text-4xl font-black tabular-nums text-success">{ruling.seats} <span className="text-xl font-semibold text-muted-foreground">/ {game.totalConstituencies} seats</span></p>
+          <div className="relative mt-4 h-2.5 rounded-full bg-muted" title={`Majority: ${outcome.majority}`}>
+            <div className="h-full rounded-full bg-success" style={{ width: `${Math.min(100, (ruling.seats / game.totalConstituencies) * 100)}%` }} />
+            <div className="absolute -top-1 h-[18px] w-0.5 bg-foreground" style={{ left: `${(outcome.majority / game.totalConstituencies) * 100}%` }} />
+          </div>
+          <p className="mt-1.5 text-xs text-muted-foreground">{spare} seats above the {outcome.majority}-seat majority (marker).</p>
+          <p className="mt-3 text-sm text-foreground/80">
+            Chief Minister&apos;s party: <b>{cmParty ? nameOf(cmParty) : "—"}</b> · Valid vote share {pct(validVotes ? (rulingVotes / validVotes) * 100 : 0)}
+          </p>
+          <h3 className="mt-5 font-bold">Alliance composition</h3>
+          <div className="mt-2 divide-y divide-border border-t border-border">
+            {members.map(([partyId, seats], index) => (
+              <div key={partyId} className={`flex items-center gap-3 py-3 text-sm ${partyId === game.playerPartyId ? "text-brand" : ""}`}>
+                <PartyMark id={partyId} size={22} />
+                <span className="flex-1 font-semibold">{nameOf(partyId)}{partyId === game.playerPartyId ? " · you" : ""}</span>
+                <span className="text-xs text-muted-foreground">{index === 0 ? "Chief Minister's party" : "Coalition partner"}</span>
+                <b className="w-14 text-right tabular-nums">{seats}</b>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="flex flex-col gap-5">
+          <section className={`rounded-2xl border p-5 ${outcome.playerInGovernment ? "border-brand/30 bg-brand/10" : "border-border bg-card"}`}>
+            <h2 className="text-lg font-bold">{outcome.playerInGovernment ? "Your party is in government" : "Your party sits in opposition"}</h2>
+            <p className="mt-1 text-sm text-foreground/80">
+              {outcome.playerInGovernment
+                ? `${nameOf(game.playerPartyId)} won ${ruling.partySeats[game.playerPartyId] ?? 0} seats within ${rulingShort}. You will allocate the ministries between its parties.`
+                : `${outcome.playerGroupName} won ${outcome.playerGroupSeats} seats, ${Math.max(0, outcome.majority - outcome.playerGroupSeats)} short of a majority. ${rulingShort} governs, and the AI shares out its cabinet in proportion to each ruling party's seats.`}
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-border bg-card p-5">
+            <h2 className="text-lg font-bold">In opposition</h2>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+              {others.map((group) => (
+                <div key={group.name} className="flex items-center justify-between gap-3 rounded-lg bg-background px-3.5 py-3 text-sm">
+                  <span className={group.isPlayerGroup ? "font-bold text-brand" : ""}>
+                    {gname(group.name, group.isPlayerGroup, "font-semibold")}
+                    {group.isPlayerGroup ? " · your alliance" : ""}
+                  </span>
+                  <b className="tabular-nums">{group.seats} seats</b>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
-
-      <section className="mt-5 rounded-2xl border border-border bg-card p-6">
-        <p className="text-xs font-bold text-success">Majority secured</p>
-        <h2 className="mt-2 text-2xl font-black">{gname(ruling.name, rulingIsPlayer)}</h2>
-        <p className="mt-1 text-3xl font-black tabular-nums text-success">{ruling.seats} / {game.totalConstituencies} seats</p>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand" style={{ width: "100%" }} /></div>
-        <p className="mt-3 text-sm text-foreground/80">
-          Chief Minister&apos;s party: <b>{cmParty ? nameOf(cmParty) : "—"}</b> · Valid vote share {pct(validVotes ? (rulingVotes / validVotes) * 100 : 0)}
-        </p>
-        <h3 className="mt-5 font-bold">Alliance composition</h3>
-        <div className="mt-3 divide-y divide-border border-t border-border">
-          {members.map(([partyId, seats], index) => (
-            <div key={partyId} className={`flex items-center gap-3 py-3 text-sm ${partyId === game.playerPartyId ? "text-brand" : ""}`}>
-              <PartyMark id={partyId} size={22} />
-              <span className="flex-1 font-semibold">{nameOf(partyId)}{partyId === game.playerPartyId ? " · you" : ""}</span>
-              <span className="text-xs text-muted-foreground">{index === 0 ? "Chief Minister's party" : "Coalition partner"}</span>
-              <b className="w-14 text-right tabular-nums">{seats}</b>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className={`mt-5 rounded-2xl border p-5 ${outcome.playerInGovernment ? "border-brand/30 bg-brand/10" : "border-border bg-card"}`}>
-        <h2 className="text-lg font-bold">{outcome.playerInGovernment ? "Your party is in government" : "Your party sits in opposition"}</h2>
-        <p className="mt-1 text-sm text-foreground/80">
-          {outcome.playerInGovernment
-            ? `${nameOf(game.playerPartyId)} won ${ruling.partySeats[game.playerPartyId] ?? 0} seats within ${rulingShort}.`
-            : `${outcome.playerGroupName} won ${outcome.playerGroupSeats} seats, ${Math.max(0, outcome.majority - outcome.playerGroupSeats)} short of a majority. ${rulingShort} governs.`}
-        </p>
-      </section>
-
-      <section className="mt-5 rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-lg font-bold">Party/Alliance in Opposition</h2>
-        <div className="mt-3 space-y-2">
-          {others.map((group) => (
-            <div key={group.name} className="flex items-center justify-between gap-3 rounded-lg bg-background px-3.5 py-3 text-sm">
-              <span className={group.isPlayerGroup ? "font-bold text-brand" : ""}>
-                {gname(group.name, group.isPlayerGroup, "font-semibold")}
-                {group.isPlayerGroup ? " · your alliance" : ""}
-              </span>
-              <b className="tabular-nums">{group.seats} seats</b>
-            </div>
-          ))}
-        </div>
-      </section>
 
       <section className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand/30 bg-brand/5 p-5">
         <div>
@@ -204,8 +200,8 @@ export default function AssemblyGovernmentFormationPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/elections/assembly/results" className="rounded-xl border border-border px-5 py-3 text-sm font-semibold hover:bg-muted">Election results</Link>
-          <button onClick={() => router.push("/elections/assembly/government-formation/cabinet")} className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-brand-foreground hover:opacity-90">
+          <Link href="/elections/assembly/results" className="inline-flex min-h-11 items-center rounded-xl border border-border px-5 py-3 text-sm font-semibold hover:bg-muted">Election results</Link>
+          <button onClick={() => router.push("/elections/assembly/government-formation/cabinet")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-brand-foreground hover:opacity-90">
             Next: Cabinet formation <ArrowRight size={17} />
           </button>
         </div>

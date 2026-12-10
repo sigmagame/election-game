@@ -366,7 +366,7 @@ function resolveGlobalJoinMemberships(
     }));
 }
 
-function getSoloCampaignGroupName(partyId: string): string {
+export function getSoloCampaignGroupName(partyId: string): string {
   // BJP and INC retain their reserved campaign identities even when no
   // coalition partner joins them. The group remains a solo contesting group.
   if (partyId === "BJP") return "NDA";
@@ -720,6 +720,9 @@ function buildStateAllianceGroups(
   // Parties choosing "join" may join a compatible player alliance or a
   // compatible predefined bloc. Rivalry checks are state-specific.
   const allianceBuckets = new Map<string, string[]>();
+  // The bucket each joining party chose for itself. A target's member list also names other joiners that are
+  // compatible with it, but each of those goes only where it chose to go (never into two groups at once).
+  const chosenBucket = new Map<string, string>();
   for (const partyId of joinExisting) {
     const possibleTargets: { id: string; name: string; members: string[]; type: "PLAYER" | "PREDEFINED" }[] = [];
     for (const group of groups) {
@@ -755,13 +758,14 @@ function buildStateAllianceGroups(
     if (canJoinGroup(partyId, bucket, state, mutuallySelectedConditionalPairs)) {
       bucket.push(partyId);
       allianceBuckets.set(target.id, bucket);
+      chosenBucket.set(partyId, target.id);
     } else {
       independent.push(partyId);
     }
   }
 
   for (const [id, memberIds] of allianceBuckets) {
-    const uniqueMembers = [...new Set(memberIds)].filter((id) => eligible.has(id));
+    const uniqueMembers = [...new Set(memberIds)].filter((member) => eligible.has(member) && (!joinExisting.includes(member) || chosenBucket.get(member) === id));
     if (uniqueMembers.length < 2) continue;
     const existingGroup = groups.find((group) => group.id === id);
     if (existingGroup) {

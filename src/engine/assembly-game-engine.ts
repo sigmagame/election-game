@@ -9,6 +9,7 @@ import {
   buildElectionField,
   distributeByStrength,
   getPartyStrength,
+  getSoloCampaignGroupName,
   partyCanContestInState,
   type CreateLokSabhaGameInput,
 } from "@/engine/lok-sabha-game-engine";
@@ -109,7 +110,23 @@ export function generateAssemblyField(setup: AssemblyGameSetup, seatCount: numbe
     customAllianceName: alliance.name,
     customPartnerPartyIds: alliance.memberPartyIds.filter((id) => id !== setup.playerPartyId),
   };
-  return buildElectionField(input, alliance, Array.from({ length: seatCount }, () => ({ state: setup.state })), "ASSEMBLY");
+  const field = buildElectionField(input, alliance, Array.from({ length: seatCount }, () => ({ state: setup.state })), "ASSEMBLY");
+  // The player's seat sharing covers only the parties the player chose. An AI party that the field draw put into
+  // the player's alliance would get no seats and silently vanish from the election (no candidates, no votes), so it
+  // contests on its own instead.
+  const groups = field.stateAllianceGroups[setup.state] ?? [];
+  const playerGroup = groups.find((group) => group.isPlayerAlliance) ?? groups.find((group) => group.memberPartyIds.includes(setup.playerPartyId));
+  if (playerGroup) {
+    const chosen = new Set(setup.partyIds);
+    const strays = playerGroup.memberPartyIds.filter((id) => !chosen.has(id));
+    if (strays.length) {
+      playerGroup.memberPartyIds = playerGroup.memberPartyIds.filter((id) => chosen.has(id));
+      for (const partyId of strays) {
+        groups.push({ id: `INDEPENDENT:${partyId}`, name: getSoloCampaignGroupName(partyId), type: "INDEPENDENT", memberPartyIds: [partyId], isPlayerAlliance: false });
+      }
+    }
+  }
+  return field;
 }
 
 export interface AssemblyAiRegionPlan {
