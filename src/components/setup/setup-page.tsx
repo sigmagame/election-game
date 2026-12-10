@@ -162,8 +162,8 @@ export function SetupPage() {
     setConfirmDelete(null);
     const left = gamesInProgress();
     setRunning(left);
-    // Nothing left to protect: carry on to the party step the player was heading for.
-    if (guardOpen && left.length === 0) {
+    // Nothing left to protect in the chosen election type: carry on to the party step the player was heading for.
+    if (guardOpen && !left.includes(k)) {
       setGuardOpen(false);
       setStep(2);
     }
@@ -293,8 +293,10 @@ export function SetupPage() {
 
   if (running === null) return <main className="mx-auto max-w-[1280px] px-6 py-8 text-muted-foreground">Loading…</main>;
   // Leaving step 1 would start a new game, so a game that is already running is raised first.
+  // Only a game of the election type being set up is at risk: a saved Lok Sabha game is untouched by a new Assembly game, and the other way round.
+  const runningHere = kind ? running.filter((k) => k === kind) : [];
   function goStep(n: number) {
-    if (step === 1 && n >= 2 && (running?.length ?? 0) > 0) {
+    if (step === 1 && n >= 2 && runningHere.length > 0) {
       setGuardOpen(true);
       return;
     }
@@ -304,7 +306,7 @@ export function SetupPage() {
   return (
     <main className="mx-auto max-w-[1280px] px-6 py-8 tablet:px-4 tablet:py-4">
       <Dialog
-        open={guardOpen && (running?.length ?? 0) > 0}
+        open={guardOpen && runningHere.length > 0}
         onOpenChange={(open) => {
           setGuardOpen(open);
           if (!open) setConfirmDelete(null);
@@ -318,7 +320,7 @@ export function SetupPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-          {running.map((k) => (
+          {runningHere.map((k) => (
             <div key={k} className="rounded-xl border border-border bg-card p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
