@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CampaignHeader } from "@/components/campaign/campaign-header";
+import { CampaignHeader } from "@/components/lok-sabha/campaign/campaign-header";
 import { CampaignBoard } from "./campaign-board";
 import { CampaignFinal } from "./campaign-final";
 import { Button } from "@/components/ui/button";
 import { Play, RefreshCw } from "lucide-react";
-import { getEligiblePartyIdsForState, loadLokSabhaGame } from "@/engine/lok-sabha-game-engine";
-import { CAMPAIGN_ACTIONS, acknowledgeCampaignEvent, completeCampaignWeek, continueToNextCampaignWeek, createLokSabhaCampaignSave, loadLokSabhaCampaign, queuePlayerCampaignAction, removePlayerCampaignAction, saveLokSabhaCampaign, lockCampaignForVoting, skipToVoting } from "@/engine/lok-sabha-campaign-engine";
-import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
-import type { CampaignActionType, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
+import { getEligiblePartyIdsForState, loadLokSabhaGame } from "@/engine/lok-sabha/game-engine";
+import { CAMPAIGN_ACTIONS, acknowledgeCampaignEvent, completeCampaignWeek, continueToNextCampaignWeek, createLokSabhaCampaignSave, loadLokSabhaCampaign, queuePlayerCampaignAction, removePlayerCampaignAction, saveLokSabhaCampaign, lockCampaignForVoting, skipToVoting } from "@/engine/lok-sabha/campaign-engine";
+import type { LokSabhaGameSave } from "@/types/lok-sabha/game";
+import type { CampaignActionType, LokSabhaCampaignSave } from "@/types/lok-sabha/campaign";
 import { allianceShort } from "@/lib/party-style";
 
 export default function LokSabhaCampaignPage() {

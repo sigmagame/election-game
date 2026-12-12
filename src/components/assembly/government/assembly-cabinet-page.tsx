@@ -24,19 +24,19 @@ import {
   type AssemblyCabinetSave,
   type AssemblyMinistry,
   type PostKind,
-} from "@/engine/assembly-cabinet-engine";
-import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
-import { getEffectiveAssemblyOutcome } from "@/engine/assembly-government";
-import { loadAssemblyVoting, type AssemblyGovernmentOutcome } from "@/engine/assembly-voting-engine";
-import { loadNegotiationSave } from "@/engine/lok-sabha-negotiation-engine";
-import { HouseSeatingAuto } from "@/components/government/house-seating-auto";
+} from "@/engine/assembly/cabinet-engine";
+import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
+import { getEffectiveAssemblyOutcome } from "@/engine/assembly/government";
+import { loadAssemblyVoting, type AssemblyGovernmentOutcome } from "@/engine/assembly/voting-engine";
+import { loadNegotiationSave } from "@/engine/assembly/negotiation-engine";
+import { AssemblyHouseSeatingAuto } from "@/components/assembly/government/assembly-house-seating-auto";
 import partiesData from "@/data/parties.json";
 import { deleteGameData, markGameComplete } from "@/lib/game-progress";
 import { allianceShort } from "@/lib/party-style";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PartyMark } from "@/components/party-mark";
-import { GovernmentView } from "@/components/government/government-view";
+import { GovernmentView } from "@/components/assembly/government/assembly-government-view";
 
 const partyNames = Object.fromEntries(
   (partiesData.parties as Array<{ id: string; name: string }>).map((party) => [party.id, party.name]),
@@ -281,7 +281,7 @@ export default function AssemblyCabinetPage() {
         <div className="mt-4">
           <GovernmentView
             title={`Government of ${game.state}`}
-            actions={<HouseSeatingAuto election="ASSEMBLY" />}
+            actions={<AssemblyHouseSeatingAuto />}
             blocName={ruling.name}
             statusNote={cabinet.autoAllocated ? "The ruling parties shared the ministries by seat strength." : "Your ministry list is confirmed."}
             totalSeats={game.totalConstituencies}
@@ -405,7 +405,7 @@ export default function AssemblyCabinetPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           {rulingLabel} · {ruling.seats} seats · Share {TOTAL_MINISTRY_POINTS} points across {MINISTER_COUNT} ministers. Deputy ministers are added afterwards in the last tab. Legal limit: {profile.cap} ministers in all, the Chief Minister and deputies included ({profile.rule}).
         </p>
-        <div className="mt-3 tablet:hidden"><HouseSeatingAuto election="ASSEMBLY" /></div>
+        <div className="mt-3 tablet:hidden"><AssemblyHouseSeatingAuto /></div>
       </header>
 
             <section aria-label="Parties in government" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 tablet:hidden">
@@ -506,7 +506,7 @@ export default function AssemblyCabinetPage() {
               <button onClick={autoAllocate} className="min-h-11 flex-[1_1_110px] rounded-lg border border-brand px-4 text-sm font-semibold text-brand hover:bg-brand/10">Auto-allocate</button>
               <button onClick={clearAll} className="min-h-11 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted">Clear</button>
             </div>
-            <div className="mt-3 hidden tablet:block"><HouseSeatingAuto election="ASSEMBLY" /></div>
+            <div className="mt-3 hidden tablet:block"><AssemblyHouseSeatingAuto /></div>
             <div className="mt-4">
               <p className="flex items-baseline justify-between">
                 <b className="text-2xl font-black">{mainDone}<span className="text-sm font-medium text-muted-foreground"> / {MINISTER_COUNT} ministers</span></b>

@@ -6,21 +6,21 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ElectionMap } from "@/components/map/election-map";
 import { AssemblyExitPollDrawer } from "./assembly-exit-poll";
-import { POLL_MS, useReveal, type Speed } from "@/components/voting/use-reveal";
-import { Notice, SpeedControl, PhaseStrip, ProgressPanel, UpdatesFeed, VotingHeader, type PhaseCard } from "@/components/voting/voting-parts";
-import { loadAssemblyCampaign } from "@/engine/assembly-campaign-engine";
+import { POLL_MS, useReveal, type Speed } from "@/components/assembly/voting/assembly-use-reveal";
+import { Notice, SpeedControl, PhaseStrip, ProgressPanel, UpdatesFeed, VotingHeader, type PhaseCard } from "@/components/assembly/voting/assembly-voting-parts";
+import { loadAssemblyCampaign } from "@/engine/assembly/campaign-engine";
 import {
   loadAssemblyGame,
   saveAssemblyGame,
   type AssemblyGameSave,
-} from "@/engine/assembly-game-engine";
+} from "@/engine/assembly/game-engine";
 import {
   loadAssemblyVoting,
   runAssemblyVoting,
   saveAssemblyVoting,
   type AssemblyVotingSave,
-} from "@/engine/assembly-voting-engine";
-import type { LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
+} from "@/engine/assembly/voting-engine";
+import type { AssemblyCampaignSave } from "@/types/assembly/campaign";
 
 /** The regions of the state in polling order, each with its seats. */
 function regionPlan(game: AssemblyGameSave) {
@@ -34,7 +34,7 @@ export default function AssemblyVotingPage() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [game, setGame] = useState<AssemblyGameSave | null>(null);
-  const [campaign, setCampaign] = useState<LokSabhaCampaignSave | null>(null);
+  const [campaign, setCampaign] = useState<AssemblyCampaignSave | null>(null);
   const [voting, setVoting] = useState<AssemblyVotingSave | null>(null);
   const [error, setError] = useState("");
   const [speed, setSpeed] = useState<Speed>("normal");

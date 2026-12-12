@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Flag, Landmark, MapPin, Search, Trash2, Users } from "lucide-react";
-import { deleteAssemblyGame, loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
+import { deleteAssemblyGame, loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
 import partiesData from "@/data/parties.json";
 
 const parties = partiesData.parties as { id: string; name: string }[];

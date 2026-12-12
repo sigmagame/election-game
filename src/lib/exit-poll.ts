@@ -1,8 +1,8 @@
 import { isShownAsAlliance } from "@/lib/alliance-naming";
 import { blocColor, partyColor } from "@/lib/party-style";
-import { hashSeed, randomFor } from "@/engine/lok-sabha-voting-engine";
+import { hashSeed, randomFor } from "@/engine/shared/vote-math";
 import { allianceMemberUnion, blocKey, type LocalGroup } from "@/lib/seat-projection";
-import type { VotingConstituencyResult } from "@/types/lok-sabha-voting";
+import type { VotingConstituencyResult } from "@/types/lok-sabha/voting";
 
 /** Seat ranges in the exit poll are this share either side of the estimate (opinion polls use 10%). */
 export const EXIT_POLL_MARGIN = 0.05;

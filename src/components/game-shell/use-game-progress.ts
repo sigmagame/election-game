@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import partiesData from "@/data/parties.json";
-import { loadAssemblyGame } from "@/engine/assembly-game-engine";
-import { getAssemblyGovernmentOutcome, loadAssemblyVoting } from "@/engine/assembly-voting-engine";
+import { loadAssemblyGame } from "@/engine/assembly/game-engine";
+import { getAssemblyGovernmentOutcome, loadAssemblyVoting } from "@/engine/assembly/voting-engine";
 import type { ElectionKind } from "./game-stages";
 
 const KEYS = {

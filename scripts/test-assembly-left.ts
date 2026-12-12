@@ -1,6 +1,6 @@
 /** State elections: CPI and CPM vary by state (INDIA, Left Front, regional front or alone). Run: npx tsx scripts/test-assembly-left.ts */
 import assert from "node:assert/strict";
-import { buildElectionField } from "@/engine/lok-sabha-game-engine";
+import { buildElectionField } from "@/engine/assembly/election-field";
 
 type G = { name: string; memberPartyIds: string[] };
 const tally: Record<string, Record<string, number>> = {};
@@ -8,7 +8,7 @@ for (const state of ["Andhra Pradesh", "West Bengal", "Kerala", "Tamil Nadu", "B
   tally[state] = {};
   for (let i = 0; i < 150; i++) {
     const alliance = { id: null, name: "Independent", type: "INDEPENDENT" as const, memberPartyIds: ["BJP"] };
-    const field = buildElectionField({ playerPartyId: "BJP", allianceChoice: "Independent" } as never, alliance as never, Array.from({ length: 40 }, () => ({ state })), "ASSEMBLY") as { stateAllianceGroups: Record<string, G[]> };
+    const field = buildElectionField({ playerPartyId: "BJP", allianceChoice: "Independent" } as never, alliance as never, Array.from({ length: 40 }, () => ({ state }))) as { stateAllianceGroups: Record<string, G[]> };
     const groups = field.stateAllianceGroups[state];
     for (const id of ["CPI", "CPM"]) {
       const g = groups.find((x) => x.memberPartyIds.includes(id));

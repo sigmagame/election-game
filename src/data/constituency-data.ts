@@ -4,7 +4,7 @@ import type {
   AssemblyConstituency,
   ConstituencyDataset,
   LokSabhaConstituency,
-} from "@/types/constituency";
+} from "@/types/shared/constituency";
 
 const assemblyDataset =
   assemblyData as ConstituencyDataset<AssemblyConstituency>;

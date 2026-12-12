@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {
   DEPUTY_COUNT, MINISTER_COUNT, MINISTER_POSTS, assignPromisedDeputies, autoAllocateMinistries, autoAssignDeputies,
   buildCabinetParties, negotiatedAssemblyTerms, validateCabinet, type AssemblyCabinetSave,
-} from "../src/engine/assembly-cabinet-engine";
+} from "@/engine/assembly/cabinet-engine";
 
 const offer = (id: string, target: string, terms: string) => ({ id, status: "ACCEPTED", arrangement: "JOIN", terms, targetPartyIds: [target] });
 const seats = { CM: 70, A: 30, B: 24, C: 16 };

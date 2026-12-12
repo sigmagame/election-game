@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import lokSabha from "../src/data/lok-sabha-constituencies-2024.json";
 import assembly from "../src/data/assembly-constituencies-2024.json";
-import { generateTurnout, generateNotaRate, TURNOUT_MIN, TURNOUT_MAX, NOTA_MIN, NOTA_MAX } from "../src/engine/turnout-model";
-import { hashSeed, randomFor } from "../src/engine/lok-sabha-voting-engine";
+import { generateTurnout, generateNotaRate, TURNOUT_MIN, TURNOUT_MAX, NOTA_MIN, NOTA_MAX } from "@/engine/shared/turnout-model";
+import { hashSeed, randomFor } from "@/engine/shared/vote-math";
 
 let n = 0;
 const ok = (name: string, fn: () => void) => { fn(); n++; console.log("ok -", name); };

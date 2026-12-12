@@ -8,13 +8,13 @@ import { PartyMark } from "@/components/party-mark";
 import { AllianceName } from "@/components/alliance-name";
 import { allianceFull, allianceShort } from "@/lib/party-style";
 import WorkspacePage from "@/components/election-workspace/workspace-page";
-import { HouseSeatingAuto } from "@/components/government/house-seating-auto";
-import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
+import { AssemblyHouseSeatingAuto } from "@/components/assembly/government/assembly-house-seating-auto";
+import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
 import {
   getAssemblyGovernmentOutcome,
   loadAssemblyVoting,
   type AssemblyVotingSave,
-} from "@/engine/assembly-voting-engine";
+} from "@/engine/assembly/voting-engine";
 import partiesData from "@/data/parties.json";
 
 const partyNames = Object.fromEntries(
@@ -201,7 +201,7 @@ export default function AssemblyGovernmentFormationPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <HouseSeatingAuto election="ASSEMBLY" />
+          <AssemblyHouseSeatingAuto />
           <Link href="/elections/assembly/results" className="inline-flex min-h-11 items-center rounded-xl border border-border px-5 py-3 text-sm font-semibold hover:bg-muted">Election results</Link>
           <button onClick={() => router.push("/elections/assembly/government-formation/cabinet")} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-brand-foreground hover:opacity-90">
             Next: Cabinet formation <ArrowRight size={17} />

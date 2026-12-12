@@ -1,5 +1,5 @@
 // Builds src/data/lok-sabha-segments-2024.json: for every Lok Sabha seat, the polling stations of each of its
-// assembly segments. The Lok Sabha counting rounds are worked out per segment (see src/lib/lok-sabha-counting-rounds.ts).
+// assembly segments. The Lok Sabha counting rounds are worked out per segment (see src/lib/lok-sabha/counting-rounds.ts).
 // Run after changing an assembly constituency list: node scripts/build-lok-sabha-segments.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 

@@ -4,14 +4,14 @@ import { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { PartyMark } from "@/components/party-mark";
 import { Button } from "@/components/ui/button";
-import { PollShareList, RangeBar } from "@/components/lok-sabha/campaign/poll-projection";
+import { PollShareList, RangeBar } from "@/components/assembly/campaign/assembly-poll-parts";
 import { UnitName, pct, unitLabel } from "@/components/assembly/campaign/assembly-poll";
-import { toCampaignGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
+import { toCampaignGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
 import { EXIT_POLL_MARGIN, buildExitPoll, contestedSeats, type ExitStatePoll, type ExitUnit } from "@/lib/exit-poll";
 import { partyColor } from "@/lib/party-style";
 import { rangeText } from "@/lib/seat-projection";
-import { majorityMark } from "@/types/campaign-profile";
-import type { VotingConstituencyResult } from "@/types/lok-sabha-voting";
+import { majorityMark } from "@/types/shared/campaign-profile";
+import type { AssemblyBaseResult } from "@/types/assembly/voting";
 
 type Tab = "statevote" | "regionvote" | "alliances" | "stateproj" | "regionproj";
 const TABS: Array<[Tab, string]> = [["statevote", "State Vote Share"], ["regionvote", "Regional Vote Share"], ["alliances", "Alliances"], ["stateproj", "State Projection"], ["regionproj", "Regional Projection"]];
@@ -73,7 +73,7 @@ function ProjectionView({ poll, label, game }: { poll: ExitStatePoll | undefined
 }
 
 /** The exit poll for an Assembly election, drawn over the map once polling has closed. */
-export function AssemblyExitPollDrawer({ game, results, onClose }: { game: AssemblyGameSave; results: VotingConstituencyResult[]; onClose: () => void }) {
+export function AssemblyExitPollDrawer({ game, results, onClose }: { game: AssemblyGameSave; results: AssemblyBaseResult[]; onClose: () => void }) {
   const [tab, setTab] = useState<Tab>("alliances");
   const regions = useMemo(() => toCampaignGame(game).regions?.[game.state] ?? [], [game]);
   const [regionId, setRegionId] = useState(regions[0]?.id ?? "");

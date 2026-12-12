@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {
   autoAllocateMinistries, autoAssignDeputies, createAssemblyCabinet, ministryCap, ministryProfile, validateCabinet,
   profileOfSave, toggleMinistrySelection, cabinetRequirement,
-} from "@/engine/assembly-cabinet-engine";
-import { assemblyNegotiationRules, postsLeft } from "@/engine/lok-sabha-negotiation-engine";
+} from "@/engine/assembly/cabinet-engine";
+import { assemblyNegotiationRules, postsLeft } from "@/engine/assembly/negotiation-engine";
 
 const SEATS: Record<string, number> = {
   Puducherry: 30, Sikkim: 32, Goa: 40, "Arunachal Pradesh": 60, "Himachal Pradesh": 68, Uttarakhand: 70, Delhi: 70, Jharkhand: 81,

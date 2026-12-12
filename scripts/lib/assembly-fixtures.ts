@@ -1,7 +1,7 @@
 /** Shared fixtures for the Assembly tests: real datasets, a seeded generator and a full-campaign player. */
 import regionData from "@/data/assembly-regions-2024.json";
 import constituencyData from "@/data/assembly-constituencies-2024.json";
-import { getPoliticalRelationship } from "@/engine/alliance-engine";
+import { getPoliticalRelationship } from "@/engine/shared/alliance-engine";
 import {
   ASSEMBLY_CAMPAIGN_ACTIONS_PER_WEEK,
   ASSEMBLY_CAMPAIGN_WEEKS,
@@ -11,11 +11,11 @@ import {
   continueAssemblyCampaignWeek,
   createAssemblyCampaign,
   queueAssemblyCampaignAction,
-} from "@/engine/assembly-campaign-engine";
-import { createAssemblyGame, toCampaignGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
-import type { AssemblyRegionState, AssemblySeatAllocation } from "@/engine/assembly-seat-allocation-engine";
-import { distributeByStrength, getEligiblePartyIdsForState, getPartyStrength } from "@/engine/lok-sabha-game-engine";
-import type { AssemblyConstituency } from "@/types/constituency";
+} from "@/engine/assembly/campaign-engine";
+import { createAssemblyGame, toCampaignGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
+import type { AssemblyRegionState, AssemblySeatAllocation } from "@/engine/assembly/seat-allocation-engine";
+import { distributeByStrength, getEligiblePartyIdsForState, getPartyStrength } from "@/engine/assembly/election-field";
+import type { AssemblyConstituency } from "@/types/shared/constituency";
 
 export function mulberry32(seed: number) {
   let a = seed;

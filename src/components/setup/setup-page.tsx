@@ -12,7 +12,7 @@ import alignmentRulesData from "@/data/party-alignment-rules.json";
 import allianceData from "@/data/alliances.json";
 import partiesData from "@/data/parties.json";
 import strengthData from "@/data/party-strength-by-region.json";
-import { getPoliticalRelationship } from "@/engine/alliance-engine";
+import { getPoliticalRelationship } from "@/engine/shared/alliance-engine";
 import {
   createLokSabhaGame,
   getEligiblePartyIdsForState,
@@ -21,7 +21,7 @@ import {
   normalizeElectionRegion,
   partyCanContestInState,
   saveLokSabhaGame,
-} from "@/engine/lok-sabha-game-engine";
+} from "@/engine/lok-sabha/game-engine";
 import regionsData from "@/data/assembly-regions-2024.json";
 import { partyColor, allianceShort } from "@/lib/party-style";
 import { PartyFlag } from "@/components/party-flag";

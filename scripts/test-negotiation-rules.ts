@@ -1,6 +1,6 @@
 /** Phase 7 rules: 80% satisfaction and the remaining-posts limits. Run: npx tsx scripts/test-negotiation-rules.ts */
 import assert from "node:assert/strict";
-import { assemblyNegotiationRules, partyJoinPrice, postShortage, postsLeft, promisedPosts, satisfiedAt } from "@/engine/lok-sabha-negotiation-engine";
+import { assemblyNegotiationRules, partyJoinPrice, postShortage, postsLeft, promisedPosts, satisfiedAt } from "@/engine/assembly/negotiation-engine";
 
 assert.equal(satisfiedAt(10), 8);
 assert.equal(satisfiedAt(11), 9, "rounds up");

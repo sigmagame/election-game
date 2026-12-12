@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import { CampaignMap } from "@/components/campaign/campaign-map";
+import { CampaignMap } from "@/components/lok-sabha/campaign/campaign-map";
 import { PartyMark } from "@/components/party-mark";
 import { Button } from "@/components/ui/button";
 import { allianceShort, partyColor } from "@/lib/party-style";
 import { rangeText } from "@/lib/seat-projection";
 import { AllianceName } from "@/components/alliance-name";
 import { AlliancesPollTab, RangeBar, StatePollTab, useSeatProjection } from "./poll-projection";
-import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
-import type { FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
+import type { LokSabhaGameSave } from "@/types/lok-sabha/game";
+import type { FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha/campaign";
 
 type Tab = "share" | "alliances" | "state" | "compare" | "statevote";
 const TABS: Array<[Tab, string]> = [["share", "Vote share"], ["alliances", "Alliances"], ["state", "State projection"], ["compare", "Week 1 vs 12"], ["statevote", "State vote share"]];
@@ -89,7 +89,6 @@ export function CampaignFinal({
 
       <div className="mt-5 grid gap-4 lg:h-[780px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-auto tablet:min-h-0 tablet:grid-rows-none tablet:items-start tablet:grid-cols-[minmax(0,1fr)_minmax(300px,32%)]">
         <CampaignMap
-          kind="lok-sabha"
           title="Constituency map"
           subtitle="Seat leads are hidden now so voting day stays a surprise. Pick a state to highlight it."
           support={campaign.constituencySupport}

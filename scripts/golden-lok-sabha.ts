@@ -11,15 +11,15 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { createLokSabhaGame, randomlyAllocateSeats } from "@/engine/lok-sabha-game-engine";
+import { createLokSabhaGame, randomlyAllocateSeats } from "@/engine/lok-sabha/game-engine";
 import {
   acknowledgeCampaignEvent,
   completeCampaignWeek,
   continueToNextCampaignWeek,
   createLokSabhaCampaignSave,
   queuePlayerCampaignAction,
-} from "@/engine/lok-sabha-campaign-engine";
-import type { CampaignActionType } from "@/types/lok-sabha-campaign";
+} from "@/engine/lok-sabha/campaign-engine";
+import type { CampaignActionType } from "@/types/lok-sabha/campaign";
 
 // ---- deterministic environment -------------------------------------------------------------
 function mulberry32(seed: number) {

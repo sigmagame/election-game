@@ -1,5 +1,5 @@
-import { buildCounts, seatAt, longestRound, countedShare, type CountingSeatInput } from "../src/engine/counting-engine";
-import { countingPlanFor } from "../src/lib/lok-sabha-counting-rounds";
+import { buildCounts, seatAt, longestRound, countedShare, type CountingSeatInput } from "@/engine/shared/counting-engine";
+import { countingPlanFor } from "@/lib/lok-sabha/counting-rounds";
 
 let failed = 0;
 const check = (n: string, ok: boolean) => { if (!ok) failed++; console.log(`${ok ? "PASS" : "FAIL"} ${n}`); };

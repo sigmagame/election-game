@@ -1,4 +1,4 @@
-import { unitOf } from "../src/engine/counting-engine";
+import { unitOf } from "@/engine/shared/counting-engine";
 const ctx = { playerAllianceName: "Bharat Front", playerPartyId: "BF", groupsByState: { UP: [
   { name: "NDA", type: "PREDEFINED", memberPartyIds: ["BJP", "RLD"], isPlayerAlliance: false },
   { name: "Bharat Front", type: "PLAYER", memberPartyIds: ["BF", "SP"], isPlayerAlliance: true },

@@ -1,4 +1,4 @@
-import { generateAssemblyField } from "../src/engine/assembly-game-engine";
+import { generateAssemblyField } from "@/engine/assembly/game-engine";
 let bad = 0; const t = (n: string, ok: boolean) => { if (!ok) bad++; console.log(ok ? "PASS" : "FAIL", n); };
 const names = (setup: Parameters<typeof generateAssemblyField>[0]) => (generateAssemblyField(setup, 175).stateAllianceGroups["Andhra Pradesh"] ?? []).map((g) => g.name);
 const a = names({ state: "Andhra Pradesh", playerPartyId: "TDP", allianceName: "N.D.A", partyIds: ["TDP", "BJP"] });

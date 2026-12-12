@@ -8,7 +8,7 @@
  *   Independents 127  YSRCP 40, BSP 30, AIMIM 20, BJD 37
  */
 import assert from "node:assert/strict";
-import { createCabinetSave } from "@/engine/lok-sabha-cabinet-engine";
+import { createCabinetSave } from "@/engine/lok-sabha/cabinet-engine";
 import {
   advanceNegotiationDay as advanceWithAi,
   buildNegotiationOverview,
@@ -40,7 +40,7 @@ import {
   type NegotiationArrangement,
   type NegotiationOverview,
   type NegotiationSave,
-} from "@/engine/lok-sabha-negotiation-engine";
+} from "@/engine/lok-sabha/negotiation-engine";
 
 /** The tests below pin the player's own deals, so the other blocs stay out unless a test turns them on. */
 const advanceNegotiationDay = (s: NegotiationSave, o?: NegotiationOverview) => advanceWithAi(s, o, { ai: false });
@@ -744,28 +744,6 @@ test("merging with NDA keeps the name NDA (and its Prime Minister) whatever the 
   assert.ok(!getNegotiationBlocTally(o, s).some(b => b.name === "Peoples Alliance"));
 });
 
-test("State Assembly: a coalition formed by joining an existing alliance can be renamed, except NDA and INDIA", () => {
-  const lok = overviewFor("YSRCP", MERGE_PLAN);
-  const o = { ...lok, rules: { ...lok.rules, kind: "ASSEMBLY" as const } } as NegotiationOverview;
-  // Joining Rival Front (a regional alliance): the coalition may take a new name.
-  let s = propose(freshSave(), o, "BLOC:Rival Front", ["TVK", "AITC"], "Rival Front", 70);
-  s = advanceNegotiationDay(s, o);
-  const co = getPlayerCoalition(o, s)!;
-  assert.ok(co, "the merged coalition is offered for renaming");
-  assert.equal(co.ownBuilt, false);
-  s = nameCoalition(s, o, "Regional Union");
-  assert.equal(playerBlocOf(o, s).name, "Regional Union");
-  assert.throws(() => nameCoalition(s, o, "INDIA"), /reserved/);
-  // Joining NDA: the name stays NDA and cannot be changed.
-  let t = propose(freshSave(), o, "BLOC:NDA", ["BJP", "TDP"], "NDA", 100);
-  t = advanceNegotiationDay(t, o);
-  assert.equal(getPlayerCoalition(o, t), null, "NDA keeps its name");
-  // Lok Sabha keeps its old rule: joining another bloc offers no renaming.
-  let u = propose(freshSave(), lok, "BLOC:Rival Front", ["TVK", "AITC"], "Rival Front", 70);
-  u = advanceNegotiationDay(u, lok);
-  assert.equal(getPlayerCoalition(lok, u), null);
-});
-
 test("two coalitions merge under the name of the one with more seats; a tie goes to the player's coalition", () => {
   const o = overviewFor("YSRCP", MERGE_PLAN);
   const rival = ["TVK", "AITC"];
@@ -802,16 +780,6 @@ test("outside support never merges or renames anything", () => {
   assert.ok(blocIn(o, s, "YSRCP Front").outsideSupporters.length <= 1, "BJD backs it from outside, or declines");
   assert.deepEqual(before.includes("YSRCP Front"), true);
   assert.ok(!(s.partyAssignments ?? {}).BJD, "outside supporters are not members");
-});
-
-test("state cabinet packages use Ministers (4 points) and Deputy Ministers (2 points) only", () => {
-  const p = buildPortfolioPackage(12, "ASSEMBLY");
-  assert.equal(p.key + p.independent + p.regular, 0);
-  assert.equal(p.big * 4 + p.small * 2, 12);
-  const text = portfolioPackageText(p, true, "Deputy Chief Minister", "ASSEMBLY");
-  assert.match(text, /Ministry package/);
-  assert.match(text, /Deputy Chief Minister post: Yes/);
-  assert.doesNotMatch(text, /MoS/);
 });
 
 test("alliance leader: parties approach with join requests or outside support, and the leader answers", () => {
@@ -903,12 +871,6 @@ test("independent player: outside support to an alliance is allowed and counts f
   const bloc = getNegotiationBlocTally(o, done).find((b) => b.parties.some((p) => p.partyId === "BJP"));
   assert.ok(bloc?.outsideSupporters.some((p) => p.partyId === "BJD"));
   assert.ok(bloc && bloc.seats >= 272, "NDA plus BJD reaches 272");
-});
-
-test("the Assembly rules are untouched: no party requests, outside support to alliances still refused", () => {
-  const o = overviewFor("BJP");
-  const asm = { ...o, rules: { ...o.rules, kind: "ASSEMBLY" as const } } as NegotiationOverview;
-  assert.equal(playerLeadsBloc(asm), false);
 });
 
 // ---- Tiny parties: priced and limited by their seats; a party that decides the government may ask for a Key ministry ----

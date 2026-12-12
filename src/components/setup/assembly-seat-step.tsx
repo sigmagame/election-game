@@ -17,9 +17,9 @@ import {
   validateAssemblySeatAllocation,
   type AssemblyRegionState,
   type RegionalSeatShare,
-} from "@/engine/assembly-seat-allocation-engine";
-import type { AssemblyConstituency } from "@/types/constituency";
-import { createAssemblyGame, saveAssemblyGame, generateAssemblyField, planAssemblyAiSeats, type AssemblyField } from "@/engine/assembly-game-engine";
+} from "@/engine/assembly/seat-allocation-engine";
+import type { AssemblyConstituency } from "@/types/shared/constituency";
+import { createAssemblyGame, saveAssemblyGame, generateAssemblyField, planAssemblyAiSeats, type AssemblyField } from "@/engine/assembly/game-engine";
 
 type Setup = {
   state: string;

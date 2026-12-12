@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { loadLokSabhaCampaign } from "@/engine/lok-sabha-campaign-engine";
-import { loadLokSabhaGame } from "@/engine/lok-sabha-game-engine";
-import { createVotingSave, getVotingSchedule, LOK_SABHA_VOTING_SAVE_KEY, runVotingPhase } from "@/engine/lok-sabha-voting-engine";
+import { loadLokSabhaCampaign } from "@/engine/lok-sabha/campaign-engine";
+import { loadLokSabhaGame } from "@/engine/lok-sabha/game-engine";
+import { createVotingSave, getVotingSchedule, LOK_SABHA_VOTING_SAVE_KEY, runVotingPhase } from "@/engine/lok-sabha/voting-engine";
 import { Button } from "@/components/ui/button";
 import { ElectionMap } from "@/components/map/election-map";
-import { ExitPollDrawer } from "@/components/voting/exit-poll-drawer";
+import { ExitPollDrawer } from "@/components/lok-sabha/voting/exit-poll-drawer";
 import { buildExitPoll } from "@/lib/exit-poll";
-import { majorityMark } from "@/types/campaign-profile";
-import { POLL_MS, useReveal, type Speed } from "@/components/voting/use-reveal";
-import { Notice, SpeedControl, PhaseStrip, ProgressPanel, UpdatesFeed, VotingHeader, type PhaseCard } from "@/components/voting/voting-parts";
-import type { LokSabhaVotingSave } from "@/types/lok-sabha-voting";
+import { majorityMark } from "@/types/shared/campaign-profile";
+import { POLL_MS, useReveal, type Speed } from "@/components/lok-sabha/voting/use-reveal";
+import { Notice, SpeedControl, PhaseStrip, ProgressPanel, UpdatesFeed, VotingHeader, type PhaseCard } from "@/components/lok-sabha/voting/voting-parts";
+import type { LokSabhaVotingSave } from "@/types/lok-sabha/voting";
 
 const schedule = getVotingSchedule();
 

@@ -7,13 +7,13 @@ import { X } from "lucide-react";
 import { AllianceName } from "@/components/alliance-name";
 import { PartyMark } from "@/components/party-mark";
 import { Button } from "@/components/ui/button";
-import { PollShareList, RangeBar } from "@/components/lok-sabha/campaign/poll-projection";
-import { toCampaignGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
-import type { getLastWeeklySummary } from "@/engine/assembly-campaign-engine";
+import { PollShareList, RangeBar } from "@/components/assembly/campaign/assembly-poll-parts";
+import { toCampaignGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
+import type { getLastWeeklySummary } from "@/engine/assembly/campaign-engine";
 import { allianceFull, allianceShort, blocColor, partyColor } from "@/lib/party-style";
 import { clubRanges, projectPartyRanges, rangeText, type PartyRange } from "@/lib/seat-projection";
-import type { CampaignRegion } from "@/types/campaign-profile";
-import type { ConstituencyPartySupport, FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
+import type { CampaignRegion } from "@/types/shared/campaign-profile";
+import type { ConstituencyPartySupport, FinalCampaignReport, AssemblyCampaignSave } from "@/types/assembly/campaign";
 
 export const pct = (v: number) => `${v.toFixed(1)}%`;
 export const signed = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
@@ -89,7 +89,7 @@ export function leaderOf(units: PollUnit[], exact: boolean) {
   return { leader, clear, split };
 }
 
-export function useAssemblyProjection(game: AssemblyGameSave, campaign: LokSabhaCampaignSave, report: FinalCampaignReport | null, exact: boolean) {
+export function useAssemblyProjection(game: AssemblyGameSave, campaign: AssemblyCampaignSave, report: FinalCampaignReport | null, exact: boolean) {
   const regions: CampaignRegion[] = useMemo(() => toCampaignGame(game).regions?.[game.state] ?? [], [game]);
   const winnerBySeat = useMemo(() => new Map((report?.projectedConstituencyWinners ?? []).map((w) => [w.constituencyId, w.partyId])), [report]);
   const shareOf = useMemo(() => Object.fromEntries((report?.partyRows ?? []).map((r) => [r.partyId, r.voteShare])), [report]);
@@ -273,7 +273,7 @@ export function AssemblyPollDrawer({
   onClose,
 }: {
   game: AssemblyGameSave;
-  campaign: LokSabhaCampaignSave;
+  campaign: AssemblyCampaignSave;
   report: FinalCampaignReport | null;
   proj: AssemblyProjection;
   exact: boolean;

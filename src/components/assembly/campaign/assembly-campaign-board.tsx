@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { Check, Newspaper } from "lucide-react";
-import { CampaignMap, type CampaignMapView } from "@/components/campaign/campaign-map";
+import { CampaignMap, type CampaignMapView } from "@/components/assembly/campaign/assembly-campaign-map";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { CAMPAIGN_ACTIONS, buildAssemblyReport, getLastWeeklySummary } from "@/engine/assembly-campaign-engine";
-import type { AssemblyGameSave } from "@/engine/assembly-game-engine";
-import type { CampaignRegion } from "@/types/campaign-profile";
-import type { CampaignActionType, FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
+import { CAMPAIGN_ACTIONS, buildAssemblyReport, getLastWeeklySummary } from "@/engine/assembly/campaign-engine";
+import type { AssemblyGameSave } from "@/engine/assembly/game-engine";
+import type { CampaignRegion } from "@/types/shared/campaign-profile";
+import type { CampaignActionType, FinalCampaignReport, AssemblyCampaignSave } from "@/types/assembly/campaign";
 import { AssemblyPollDrawer, useAssemblyProjection, type PollTab } from "./assembly-poll";
 
 /** "Whole state" plus one chip per region, each with its seat count. */
@@ -46,13 +46,13 @@ export function AssemblyCampaignBoard({
   actionsPerWeek,
 }: {
   game: AssemblyGameSave;
-  campaign: LokSabhaCampaignSave;
+  campaign: AssemblyCampaignSave;
   regions: CampaignRegion[];
   selectedRegion: string;
   setSelectedRegion: (id: string) => void;
   seatNames: Record<string, string>;
   weekCompleted: boolean;
-  currentWeekActions: LokSabhaCampaignSave["playerActions"];
+  currentWeekActions: AssemblyCampaignSave["playerActions"];
   onRunAction: (type: CampaignActionType, regionId: string) => void;
   onRemoveAction: (id: string) => void;
   onAcknowledge: (id: string) => void;
@@ -129,7 +129,6 @@ export function AssemblyCampaignBoard({
 
       <div className="mt-5 grid gap-4 lg:h-[880px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-auto tablet:min-h-0 tablet:grid-rows-none tablet:items-start tablet:grid-cols-[minmax(0,1fr)_minmax(300px,32%)]">
         <CampaignMap
-          kind="assembly"
           state={game.state}
           title="Who leads where"
           subtitle="Latest simulated opinion poll, constituency by constituency."

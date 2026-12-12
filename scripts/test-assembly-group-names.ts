@@ -1,6 +1,6 @@
 /** State elections: an alliance name needs two or more parties; BJP and INC stay N.D.A and I.N.D.I.A. Run: npx tsx scripts/test-assembly-group-names.ts */
 import assert from "node:assert/strict";
-import { buildElectionField } from "@/engine/lok-sabha-game-engine";
+import { buildElectionField } from "@/engine/assembly/election-field";
 
 const STATES = ["Assam", "Tamil Nadu", "Kerala", "West Bengal", "Uttar Pradesh", "Maharashtra"];
 let checked = 0;
@@ -11,7 +11,6 @@ for (const state of STATES) {
       { playerPartyId, allianceChoice: "Independent" } as never,
       alliance as never,
       Array.from({ length: 40 }, () => ({ state })),
-      "ASSEMBLY",
     ) as { stateAllianceGroups: Record<string, Array<{ name: string; memberPartyIds: string[]; isPlayerAlliance: boolean }>> };
     for (const group of field.stateAllianceGroups[state] ?? []) {
       checked += 1;

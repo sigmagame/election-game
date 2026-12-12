@@ -1,8 +1,8 @@
 /** AI cabinet allocation: run with  npx tsx scripts/test-lok-sabha-cabinet.ts */
 import assert from "node:assert/strict";
 import ministriesData from "@/data/union-ministries.json";
-import { maxPostsWithMos, POINT_TOLERANCE, TOTAL_UNION_POINTS, buildCabinetMinistries, createAiCabinet, postTier, type PostCounts } from "@/engine/lok-sabha-cabinet-engine";
-import { portfolioPackageText } from "@/engine/lok-sabha-negotiation-engine";
+import { maxPostsWithMos, POINT_TOLERANCE, TOTAL_UNION_POINTS, buildCabinetMinistries, createAiCabinet, postTier, type PostCounts } from "@/engine/lok-sabha/cabinet-engine";
+import { portfolioPackageText } from "@/engine/lok-sabha/negotiation-engine";
 
 const ministries = buildCabinetMinistries(ministriesData);
 const byId = new Map(ministries.map((m) => [m.id, m]));

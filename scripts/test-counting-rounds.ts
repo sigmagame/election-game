@@ -1,5 +1,5 @@
-import * as ls from "../src/lib/lok-sabha-counting-rounds";
-import * as ac from "../src/lib/assembly-counting-rounds";
+import * as ls from "@/lib/lok-sabha/counting-rounds";
+import * as ac from "@/lib/assembly/counting-rounds";
 
 let failed = 0;
 const check = (name: string, ok: boolean) => { if (!ok) failed++; console.log(`${ok ? "PASS" : "FAIL"} ${name}`); };

@@ -15,8 +15,8 @@ import {
   getSeatSharePreview,
   getPartyStrength,
   partyCanContestInState,
-} from "@/engine/lok-sabha-game-engine";
-import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
+} from "@/engine/lok-sabha/game-engine";
+import type { LokSabhaGameSave } from "@/types/lok-sabha/game";
 import partiesData from "@/data/parties.json";
 
 const parties = partiesData.parties as { id: string; name: string }[];

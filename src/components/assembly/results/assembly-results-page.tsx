@@ -6,13 +6,13 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { AllianceName } from "@/components/alliance-name";
 import { PartyMark } from "@/components/party-mark";
-import { ResultsMaps } from "@/components/results/results-maps";
+import { ResultsMaps } from "@/components/assembly/results/assembly-results-maps";
 import { blocColor, allianceFull, allianceShort } from "@/lib/party-style";
-import { ResultsOverview, StatBox } from "@/components/results/results-overview";
+import { ResultsOverview, StatBox } from "@/components/assembly/results/assembly-results-overview";
 import { Button } from "@/components/ui/button";
-import { getAssemblyMajority } from "@/engine/assembly-campaign-engine";
-import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
-import { loadAssemblyVoting, type AssemblyVotingSave } from "@/engine/assembly-voting-engine";
+import { getAssemblyMajority } from "@/engine/assembly/campaign-engine";
+import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
+import { loadAssemblyVoting, type AssemblyVotingSave } from "@/engine/assembly/voting-engine";
 import partiesData from "@/data/parties.json";
 
 const partyNames = Object.fromEntries(
@@ -441,7 +441,6 @@ export default function AssemblyResultsPage() {
         {tab === "Maps" && (
           <div className="mt-6">
             <ResultsMaps
-              kind="assembly"
               state={game.state}
               seats={data.seats.map((r) => ({ constituencyId: r.id, name: r.name, winnerPartyId: r.winnerId, winnerName: r.winnerName, allianceName: r.allianceName, margin: r.margin }))}
               groups={groupList.map((g) => ({ name: g.name, seats: g.seats, color: g.color }))}

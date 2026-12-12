@@ -19,16 +19,16 @@ import {
   getAssemblyMajority,
   lockCampaignForVoting,
   queueAssemblyCampaignAction,
-} from "@/engine/assembly-campaign-engine";
+} from "@/engine/assembly/campaign-engine";
 import {
   createAssemblyGame,
   toCampaignGame,
   type AssemblyGameSave,
-} from "@/engine/assembly-game-engine";
+} from "@/engine/assembly/game-engine";
 import type {
   AssemblyRegionState,
   AssemblySeatAllocation,
-} from "@/engine/assembly-seat-allocation-engine";
+} from "@/engine/assembly/seat-allocation-engine";
 import {
   ASSEMBLY_MINISTRIES,
   MINISTER_POSTS,
@@ -39,18 +39,18 @@ import {
   createAssemblyCabinet,
   validateCabinet,
   type AssemblyCabinetSave,
-} from "@/engine/assembly-cabinet-engine";
+} from "@/engine/assembly/cabinet-engine";
 import {
   getAssemblyGovernmentOutcome,
   runAssemblyVoting,
   type AssemblyVotingSave,
-} from "@/engine/assembly-voting-engine";
+} from "@/engine/assembly/voting-engine";
 import {
   distributeByStrength,
   getEligiblePartyIdsForState,
   getPartyStrength,
-} from "@/engine/lok-sabha-game-engine";
-import type { AssemblyConstituency } from "@/types/constituency";
+} from "@/engine/assembly/election-field";
+import type { AssemblyConstituency } from "@/types/shared/constituency";
 
 function mulberry32(seed: number) {
   let a = seed;

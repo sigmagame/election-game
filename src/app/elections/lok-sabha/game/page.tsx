@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import {
   loadLokSabhaGame,
   deleteLokSabhaGame,
-} from "@/engine/lok-sabha-game-engine";
-import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
+} from "@/engine/lok-sabha/game-engine";
+import type { LokSabhaGameSave } from "@/types/lok-sabha/game";
 import { ArrowLeft, Search, Users, Landmark, Flag, Trash2, ListChecks } from "lucide-react";
 import { allianceShort } from "@/lib/party-style";
 

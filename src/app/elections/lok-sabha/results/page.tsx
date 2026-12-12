@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { loadLokSabhaGame } from "@/engine/lok-sabha-game-engine";
-import { getVotingSchedule, LOK_SABHA_VOTING_SAVE_KEY } from "@/engine/lok-sabha-voting-engine";
-import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
-import type { LokSabhaVotingSave, VotingConstituencyResult } from "@/types/lok-sabha-voting";
-import { ResultsMaps } from "@/components/results/results-maps";
+import { loadLokSabhaGame } from "@/engine/lok-sabha/game-engine";
+import { getVotingSchedule, LOK_SABHA_VOTING_SAVE_KEY } from "@/engine/lok-sabha/voting-engine";
+import type { LokSabhaGameSave } from "@/types/lok-sabha/game";
+import type { LokSabhaVotingSave, VotingConstituencyResult } from "@/types/lok-sabha/voting";
+import { ResultsMaps } from "@/components/lok-sabha/results/results-maps";
 import { blocColor, allianceShort, plainGroupName } from "@/lib/party-style";
 import { AllianceName } from "@/components/alliance-name";
 import { PartyMark } from "@/components/party-mark";
-import { ResultsOverview, StatBox } from "@/components/results/results-overview";
+import { ResultsOverview, StatBox } from "@/components/lok-sabha/results/results-overview";
 import { Button } from "@/components/ui/button";
 import partiesData from "@/data/parties.json";
 

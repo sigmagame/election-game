@@ -1,6 +1,6 @@
 /** Every party that can contest an assembly state must stay in the field (no party silently dropped). Run: npx tsx scripts/test-assembly-all-parties.ts */
 import assert from "node:assert/strict";
-import { generateAssemblyField, planAssemblyAiSeats } from "@/engine/assembly-game-engine";
+import { generateAssemblyField, planAssemblyAiSeats } from "@/engine/assembly/game-engine";
 
 for (const [state, player, partners] of [["Andhra Pradesh", "TDP", ["JSP"]], ["Andhra Pradesh", "TDP", []], ["Andhra Pradesh", "YSRCP", ["CPI"]]] as const) {
   for (let i = 0; i < 400; i++) {

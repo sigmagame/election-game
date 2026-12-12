@@ -17,18 +17,18 @@ import {
   getAssemblyMajority,
   lockCampaignForVoting,
   queueAssemblyCampaignAction,
-} from "@/engine/assembly-campaign-engine";
+} from "@/engine/assembly/campaign-engine";
 import {
   createAssemblyGame,
   generateAssemblyField,
   planAssemblyAiSeats,
   toCampaignGame,
   type AssemblyGameSave,
-} from "@/engine/assembly-game-engine";
+} from "@/engine/assembly/game-engine";
 import type {
   AssemblyRegionState,
   AssemblySeatAllocation,
-} from "@/engine/assembly-seat-allocation-engine";
+} from "@/engine/assembly/seat-allocation-engine";
 import {
   ASSEMBLY_MINISTRIES,
   TOTAL_MINISTRY_POINTS,
@@ -38,19 +38,19 @@ import {
   createAssemblyCabinet,
   validateCabinet,
   type AssemblyCabinetSave,
-} from "@/engine/assembly-cabinet-engine";
+} from "@/engine/assembly/cabinet-engine";
 import {
   getAssemblyGovernmentOutcome,
   runAssemblyVoting,
   type AssemblyVotingSave,
-} from "@/engine/assembly-voting-engine";
+} from "@/engine/assembly/voting-engine";
 import {
   distributeByStrength,
   getEligiblePartyIdsForState,
   getPartyStrength,
-} from "@/engine/lok-sabha-game-engine";
-import type { AssemblyConstituency } from "@/types/constituency";
-import { applyNegotiationToOutcome } from "@/engine/assembly-government";
+} from "@/engine/assembly/election-field";
+import type { AssemblyConstituency } from "@/types/shared/constituency";
+import { applyNegotiationToOutcome } from "@/engine/assembly/government";
 import {
   ASSEMBLY_NEGOTIATION_DAYS,
   ASSEMBLY_NEGOTIATION_EXTENSION_DAYS,
@@ -62,7 +62,7 @@ import {
   joinAcceptancePoints,
   portfolioPackageText,
   type NegotiationSave,
-} from "@/engine/lok-sabha-negotiation-engine";
+} from "@/engine/assembly/negotiation-engine";
 
 function mulberry32(seed: number) {
   let a = seed;

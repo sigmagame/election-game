@@ -5,8 +5,8 @@ import { PartyMark } from "@/components/party-mark";
 import { AllianceName } from "@/components/alliance-name";
 import { allianceShort, blocColor, partyColor } from "@/lib/party-style";
 import { CLOSE_MARGIN, clubRanges, projectNational, projectPartyRanges, rangeText } from "@/lib/seat-projection";
-import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
-import type { FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
+import type { LokSabhaGameSave } from "@/types/lok-sabha/game";
+import type { FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha/campaign";
 
 const pct = (v: number) => `${v.toFixed(1)}%`;
 

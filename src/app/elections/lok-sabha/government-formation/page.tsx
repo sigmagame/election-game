@@ -1,5 +1,5 @@
-import NegotiationPage from "@/components/government/negotiation-page";
+import NegotiationPage from "@/components/lok-sabha/government/negotiation-page";
 
 export default function GovernmentFormationPage() {
-  return <NegotiationPage election="LOK_SABHA" />;
+  return <NegotiationPage />;
 }

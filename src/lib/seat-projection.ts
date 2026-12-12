@@ -1,4 +1,4 @@
-import type { ConstituencyPartySupport } from "@/types/lok-sabha-campaign";
+import type { ConstituencyPartySupport } from "@/types/lok-sabha/campaign";
 
 /** A seat decided by this many points or fewer could still go to the runner-up. */
 export const CLOSE_MARGIN = 4;

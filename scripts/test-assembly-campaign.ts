@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import regionData from "@/data/assembly-regions-2024.json";
 import constituencyData from "@/data/assembly-constituencies-2024.json";
-import { getPoliticalRelationship } from "@/engine/alliance-engine";
+import { getPoliticalRelationship } from "@/engine/shared/alliance-engine";
 import {
   ASSEMBLY_CAMPAIGN_ACTIONS_PER_WEEK,
   ASSEMBLY_CAMPAIGN_WEEKS,
@@ -21,18 +21,18 @@ import {
   queueAssemblyCampaignAction,
   removeAssemblyCampaignAction,
   CAMPAIGN_ACTIONS,
-} from "@/engine/assembly-campaign-engine";
-import { createAssemblyGame, loadAssemblyGame, toCampaignGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
-import type { AssemblyRegionState, AssemblySeatAllocation } from "@/engine/assembly-seat-allocation-engine";
+} from "@/engine/assembly/campaign-engine";
+import { createAssemblyGame, loadAssemblyGame, toCampaignGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
+import type { AssemblyRegionState, AssemblySeatAllocation } from "@/engine/assembly/seat-allocation-engine";
 import {
   buildFinalCampaignReport,
   calculateConstituencyCampaignImpact,
   getActionRepetitionMultiplier,
-} from "@/engine/lok-sabha-campaign-engine";
-import { ASSEMBLY_PROFILE } from "@/types/campaign-profile";
-import { distributeByStrength, getEligiblePartyIdsForState, getPartyStrength } from "@/engine/lok-sabha-game-engine";
-import type { AssemblyConstituency } from "@/types/constituency";
-import type { CampaignActionRecord, CampaignActionType, ConstituencyPartySupport } from "@/types/lok-sabha-campaign";
+} from "@/engine/assembly/campaign-core";
+import { ASSEMBLY_PROFILE } from "@/types/shared/campaign-profile";
+import { distributeByStrength, getEligiblePartyIdsForState, getPartyStrength } from "@/engine/assembly/election-field";
+import type { AssemblyConstituency } from "@/types/shared/constituency";
+import type { CampaignActionRecord, CampaignActionType, ConstituencyPartySupport } from "@/types/assembly/campaign";
 
 // ---- seeded environment ----------------------------------------------------------------------
 function mulberry32(seed: number) {

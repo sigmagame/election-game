@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CountingBoard } from "@/components/counting/counting-board";
+import { CountingBoard } from "@/components/lok-sabha/counting/counting-board";
 import { Button } from "@/components/ui/button";
-import type { CountingSeatInput, UnitContext } from "@/engine/counting-engine";
-import { loadLokSabhaGame } from "@/engine/lok-sabha-game-engine";
-import { LOK_SABHA_VOTING_SAVE_KEY } from "@/engine/lok-sabha-voting-engine";
+import type { CountingSeatInput, UnitContext } from "@/engine/shared/counting-engine";
+import { loadLokSabhaGame } from "@/engine/lok-sabha/game-engine";
+import { LOK_SABHA_VOTING_SAVE_KEY } from "@/engine/lok-sabha/voting-engine";
 import { buildExitPoll, contestedSeats } from "@/lib/exit-poll";
-import { countingPlanFor, segmentStationsFor } from "@/lib/lok-sabha-counting-rounds";
-import { majorityMark } from "@/types/campaign-profile";
-import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
-import type { LokSabhaVotingSave } from "@/types/lok-sabha-voting";
+import { countingPlanFor, segmentStationsFor } from "@/lib/lok-sabha/counting-rounds";
+import { majorityMark } from "@/types/shared/campaign-profile";
+import type { LokSabhaGameSave } from "@/types/lok-sabha/game";
+import type { LokSabhaVotingSave } from "@/types/lok-sabha/voting";
 
 export default function LokSabhaCountingPage() {
   const [ready, setReady] = useState(false);
@@ -73,7 +73,6 @@ export default function LokSabhaCountingPage() {
 
   return (
     <CountingBoard
-      kind="lok-sabha"
       gameId={game.gameId}
       title="Counting day"
       subtitle="Lok Sabha general election"

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Play } from "lucide-react";
-import { CampaignHeader } from "@/components/campaign/campaign-header";
+import { CampaignHeader } from "@/components/assembly/campaign/assembly-campaign-header";
 import {
   ASSEMBLY_CAMPAIGN_ACTIONS_PER_WEEK,
   ASSEMBLY_CAMPAIGN_WEEKS,
@@ -18,16 +18,16 @@ import {
   removeAssemblyCampaignAction,
   saveAssemblyCampaign,
   skipAssemblyToVoting,
-} from "@/engine/assembly-campaign-engine";
-import { loadAssemblyGame, toCampaignGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
-import type { CampaignActionType, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
+} from "@/engine/assembly/campaign-engine";
+import { loadAssemblyGame, toCampaignGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
+import type { CampaignActionType, AssemblyCampaignSave } from "@/types/assembly/campaign";
 import { AssemblyCampaignBoard } from "./assembly-campaign-board";
 import { AssemblyCampaignFinal } from "./assembly-campaign-final";
 
 export default function AssemblyCampaignPage() {
   const router = useRouter();
   const [game, setGame] = useState<AssemblyGameSave | null>(null);
-  const [campaign, setCampaign] = useState<LokSabhaCampaignSave | null>(null);
+  const [campaign, setCampaign] = useState<AssemblyCampaignSave | null>(null);
   const [selectedRegion, setSelectedRegion] = useState("ALL");
   const [error, setError] = useState("");
 
@@ -53,7 +53,7 @@ export default function AssemblyCampaignPage() {
   const weekDone = Boolean(campaign?.completedWeeks.includes(campaign.currentWeek));
   const thisWeek = campaign?.playerActions.filter((action) => action.week === campaign.currentWeek) ?? [];
 
-  function update(change: (current: LokSabhaCampaignSave) => LokSabhaCampaignSave) {
+  function update(change: (current: AssemblyCampaignSave) => AssemblyCampaignSave) {
     if (!campaign) return;
     setError("");
     try {

@@ -2,15 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { Check, Newspaper, X } from "lucide-react";
-import { CampaignMap, type CampaignMapView } from "@/components/campaign/campaign-map";
+import { CampaignMap, type CampaignMapView } from "@/components/lok-sabha/campaign/campaign-map";
 import { PartyMark } from "@/components/party-mark";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { partyColor } from "@/lib/party-style";
 import { AlliancesPollTab, StatePollTab, useSeatProjection } from "./poll-projection";
-import { CAMPAIGN_ACTIONS, buildFinalCampaignReport, getLastWeeklySummary, summarizeSupport } from "@/engine/lok-sabha-campaign-engine";
-import type { LokSabhaGameSave } from "@/types/lok-sabha-game";
-import type { CampaignActionType, FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
+import { CAMPAIGN_ACTIONS, buildFinalCampaignReport, getLastWeeklySummary, summarizeSupport } from "@/engine/lok-sabha/campaign-engine";
+import type { LokSabhaGameSave } from "@/types/lok-sabha/game";
+import type { CampaignActionType, FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha/campaign";
 
 type PollTab = "national" | "alliances" | "state" | "summary" | "natsupport" | "statesupport";
 
@@ -114,7 +114,6 @@ export function CampaignBoard({
 
       <div className="mt-5 grid gap-4 lg:h-[880px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-auto tablet:min-h-0 tablet:grid-rows-none tablet:items-start tablet:grid-cols-[minmax(0,1fr)_minmax(300px,32%)]">
         <CampaignMap
-          kind="lok-sabha"
           title="Who leads where"
           subtitle="Latest simulated opinion poll, constituency by constituency."
           support={campaign.constituencySupport}

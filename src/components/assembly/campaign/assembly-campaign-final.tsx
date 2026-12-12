@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CampaignMap } from "@/components/campaign/campaign-map";
+import { CampaignMap } from "@/components/assembly/campaign/assembly-campaign-map";
 import { PartyMark } from "@/components/party-mark";
 import { Button } from "@/components/ui/button";
-import { RangeBar } from "@/components/lok-sabha/campaign/poll-projection";
-import type { AssemblyGameSave } from "@/engine/assembly-game-engine";
+import { RangeBar } from "@/components/assembly/campaign/assembly-poll-parts";
+import type { AssemblyGameSave } from "@/engine/assembly/game-engine";
 import { rangeText } from "@/lib/seat-projection";
-import type { FinalCampaignReport, LokSabhaCampaignSave } from "@/types/lok-sabha-campaign";
+import type { FinalCampaignReport, AssemblyCampaignSave } from "@/types/assembly/campaign";
 import { RegionChips } from "./assembly-campaign-board";
 import { AssemblyPollDrawer, UnitName, pct, signed, tone, unitLabel, useAssemblyProjection, type PollTab } from "./assembly-poll";
 
@@ -22,7 +22,7 @@ export function AssemblyCampaignFinal({
   onProceed,
 }: {
   game: AssemblyGameSave;
-  campaign: LokSabhaCampaignSave;
+  campaign: AssemblyCampaignSave;
   report: FinalCampaignReport;
   seatNames: Record<string, string>;
   majority: number;
@@ -88,7 +88,6 @@ export function AssemblyCampaignFinal({
 
       <div className="mt-5 grid gap-4 lg:h-[780px] lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[minmax(0,1fr)] tablet:h-auto tablet:min-h-0 tablet:grid-rows-none tablet:items-start tablet:grid-cols-[minmax(0,1fr)_minmax(300px,32%)]">
         <CampaignMap
-          kind="assembly"
           state={game.state}
           title="Constituency map"
           subtitle="Seat leads are hidden now so voting day stays a surprise. Pick a region to highlight it."

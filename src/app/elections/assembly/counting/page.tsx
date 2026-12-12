@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { CountingBoard } from "@/components/counting/counting-board";
+import { CountingBoard } from "@/components/assembly/counting/assembly-counting-board";
 import { Button } from "@/components/ui/button";
-import type { CountingSeatInput, UnitContext } from "@/engine/counting-engine";
-import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly-game-engine";
-import { loadAssemblyVoting, type AssemblyVotingSave } from "@/engine/assembly-voting-engine";
-import { countingPlanFor } from "@/lib/assembly-counting-rounds";
+import type { CountingSeatInput, UnitContext } from "@/engine/shared/counting-engine";
+import { loadAssemblyGame, type AssemblyGameSave } from "@/engine/assembly/game-engine";
+import { loadAssemblyVoting, type AssemblyVotingSave } from "@/engine/assembly/voting-engine";
+import { countingPlanFor } from "@/lib/assembly/counting-rounds";
 import { buildExitPoll, contestedSeats } from "@/lib/exit-poll";
-import { majorityMark } from "@/types/campaign-profile";
+import { majorityMark } from "@/types/shared/campaign-profile";
 
 export default function AssemblyCountingPage() {
   const router = useRouter();
@@ -72,7 +72,6 @@ export default function AssemblyCountingPage() {
 
   return (
     <CountingBoard
-      kind="assembly"
       state={game.state}
       gameId={game.gameId}
       title="Counting day"
