@@ -118,6 +118,16 @@ export function generateAssemblyField(setup: AssemblyGameSetup, seatCount: numbe
   const playerGroup = groups.find((group) => group.isPlayerAlliance) ?? groups.find((group) => group.memberPartyIds.includes(setup.playerPartyId));
   if (playerGroup) {
     const chosen = new Set(setup.partyIds);
+    // A party the player chose must sit in the player's alliance only. The field draw can leave one of them in an
+    // AI group of its own, which would make it contest every seat there on top of the seats the player gave it.
+    for (const partyId of chosen) {
+      if (!(field.statePartyParticipation[setup.state] ?? []).includes(partyId)) continue;
+      for (const group of groups) {
+        if (group !== playerGroup) group.memberPartyIds = group.memberPartyIds.filter((id) => id !== partyId);
+      }
+      if (!playerGroup.memberPartyIds.includes(partyId)) playerGroup.memberPartyIds.push(partyId);
+    }
+    for (let i = groups.length - 1; i >= 0; i -= 1) if (!groups[i].memberPartyIds.length) groups.splice(i, 1);
     const strays = playerGroup.memberPartyIds.filter((id) => !chosen.has(id));
     if (strays.length) {
       playerGroup.memberPartyIds = playerGroup.memberPartyIds.filter((id) => chosen.has(id));

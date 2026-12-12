@@ -65,9 +65,9 @@ export function strongestParty(state: string): string {
   return [...getEligiblePartyIdsForState(state)].sort((a, b) => (getPartyStrength(b, state) ?? 0) - (getPartyStrength(a, state) ?? 0))[0];
 }
 
-export function newGame(stateData: AssemblyRegionState, withPartner = false): AssemblyGameSave {
+export function newGame(stateData: AssemblyRegionState, withPartner = false, playerId?: string): AssemblyGameSave {
   const state = stateData.state;
-  const player = strongestParty(state);
+  const player = playerId ?? strongestParty(state);
   const partners = withPartner
     ? getEligiblePartyIdsForState(state).filter((id) => {
         if (id === player) return false;
