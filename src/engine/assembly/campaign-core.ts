@@ -1061,8 +1061,8 @@ export function lockCampaignForVoting(campaign: AssemblyCampaignSave): AssemblyC
 
 export function continueToNextCampaignWeek(campaign: AssemblyCampaignSave, profile: CampaignProfile = ASSEMBLY_PROFILE): AssemblyCampaignSave {
   if (!campaign.completedWeeks.includes(campaign.currentWeek)) throw new Error("Complete the current week before moving forward.");
+  if (campaign.currentWeek >= profile.weeks) throw new Error(`The ${profile.weeks}-week campaign is complete. Review the final campaign report and proceed to Voting.`);
   const pendingCritical = (campaign.activeEvents ?? []).find((event) => event.priority === "CRITICAL" && !event.acknowledged && campaign.currentWeek < event.week + event.durationWeeks);
   if (pendingCritical) throw new Error("Acknowledge the critical random-event notification before continuing the campaign.");
-  if (campaign.currentWeek >= profile.weeks) throw new Error(`The ${profile.weeks}-week campaign is complete. Review the final campaign report and proceed to Voting.`);
   return { ...campaign, currentWeek: campaign.currentWeek + 1, actionsRemaining: profile.actionsPerWeek, lastWeeklySummary: null, updatedAt: new Date().toISOString() };
 }

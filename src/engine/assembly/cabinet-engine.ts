@@ -118,15 +118,18 @@ export const TOTAL_POINTS_WITH_DEPUTIES = ASSEMBLY_MINISTRIES.reduce((sum, post)
 
 /**
  * The most ministers a government may have, the Chief Minister included, and the law behind it. A State's Council of
- * Ministers is at most 15% of its Assembly (Article 164(1A)), never fewer than 12. Delhi (Article 239AA) and Jammu and
- * Kashmir are held to 10% of the House. Puducherry's cabinet is six.
+ * Ministers is at most 15% of its Assembly (Article 164(1A)), never fewer than 12. Delhi (Article 239AA(4)) and Jammu and
+ * Kashmir (Reorganisation Act 2019, s. 53) are held to 10% of the House; neither text sets a minimum. Puducherry is a Union territory without a statutory number (the Government of
+ * Union Territories Act, ss. 44-45, sets none and Article 164(1A) does not apply), so the game keeps its long-standing
+ * convention of six. Any ruling group in these Assemblies holds a majority, which is always more than the cap, so a
+ * cabinet can never need more ministers than the group has members.
  */
 export function ministryCap(totalSeats: number, state: string): { cap: number; rule: string } {
   const name = state.trim().toLowerCase();
-  if (name === "delhi") return { cap: Math.floor(totalSeats * 0.1), rule: "10% of the Assembly (Article 239AA)" };
+  if (name === "delhi") return { cap: Math.floor(totalSeats * 0.1), rule: "10% of the Assembly (Article 239AA(4))" };
   if (name === "jammu and kashmir" || name === "jammu & kashmir")
-    return { cap: Math.floor(totalSeats * 0.1), rule: "10% of the Assembly" };
-  if (name === "puducherry") return { cap: 6, rule: "a six-member cabinet" };
+    return { cap: Math.floor(totalSeats * 0.1), rule: "10% of the Assembly (Jammu and Kashmir Reorganisation Act, 2019, s. 53)" };
+  if (name === "puducherry") return { cap: 6, rule: "by convention a six-member Council of Ministers; the Government of Union Territories Act sets no number" };
   return { cap: Math.max(12, Math.floor(totalSeats * 0.15)), rule: "15% of the Assembly, at least 12 (Article 164(1A))" };
 }
 

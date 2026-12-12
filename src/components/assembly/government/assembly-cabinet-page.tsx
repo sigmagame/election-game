@@ -403,7 +403,7 @@ export default function AssemblyCabinetPage() {
         {header}
         <h1 className="mt-4 font-heading text-2xl font-semibold">Council of Ministers</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {rulingLabel} · {ruling.seats} seats · Share {TOTAL_MINISTRY_POINTS} points across {MINISTER_COUNT} ministers. Deputy ministers are added afterwards in the last tab. Legal limit: {profile.cap} ministers in all, the Chief Minister and deputies included ({profile.rule}).
+          {rulingLabel} · {ruling.seats} seats · Share {TOTAL_MINISTRY_POINTS} points across {MINISTER_COUNT} ministers. Deputy ministers are added afterwards in the last tab. Limit: {profile.cap} ministers in all, the Chief Minister and deputies included ({profile.rule}).
         </p>
         <div className="mt-3 tablet:hidden"><AssemblyHouseSeatingAuto /></div>
       </header>
