@@ -444,6 +444,8 @@ export interface HouseSeating {
   playerPartyId: string;
   governmentName: string;
   governmentSeats: number;
+  /** The party of the Chief Minister or Prime Minister, who leads the House. */
+  headPartyId?: string;
   blocs: Array<{
     id: string;
     name: string;
@@ -1575,6 +1577,7 @@ export function buildHouseSeating(overview: NegotiationOverview, save: Negotiati
     playerPartyId: overview.playerPartyId,
     governmentName: gov.name,
     governmentSeats: gov.seats,
+    headPartyId: gov.primeMinisterPartyId,
     blocs,
   };
 }

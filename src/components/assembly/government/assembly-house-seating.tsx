@@ -24,6 +24,9 @@ const SIDE_COLOR: Record<HouseSide, string> = { GOVERNMENT: "#d96a0b", OUTSIDE: 
 /** Left to right as seen from the Speaker's chair. */
 const SIDE_ORDER: HouseSide[] = ["OPPOSITION", "OTHERS", "NEUTRAL", "OUTSIDE", "GOVERNMENT"];
 
+const HEAD = "CM";
+const BODY = "legislative";
+
 type Selection = { kind: "bloc"; id: string } | { kind: "party"; id: string } | null;
 
 /**
@@ -58,6 +61,7 @@ function seatPositions(total: number) {
 /** `fillAbsent`: show every member as a filled seat, even those absent from the floor test (the government is formed). */
 export function HouseSeatingView({ house, fillAbsent = false }: { house: HouseSeating; fillAbsent?: boolean }) {
   const [sel, setSel] = useState<Selection>(null);
+  const [leaderPick, setLeaderPick] = useState(false);
   const roleOf = (side: HouseSide) => (fillAbsent ? FORMED_ROLE[side] : ROLE[side]);
 
   const layout = useMemo(() => {
@@ -72,7 +76,7 @@ export function HouseSeatingView({ house, fillAbsent = false }: { house: HouseSe
     const total = ordered.reduce((n, b) => n + b.parties.reduce((m, p) => m + p.seats, 0), 0);
     const { pts, dot, r1 } = seatPositions(total);
     let i = 0;
-    const dots: Array<{ x: number; y: number; partyId: string; blocId: string; side: HouseSide; absent: boolean }> = [];
+    const dots: Array<{ x: number; y: number; r: number; th: number; partyId: string; blocId: string; side: HouseSide; absent: boolean }> = [];
     const spans = new Map<HouseSide, { a0: number; a1: number }>();
     for (const bloc of ordered)
       for (const party of bloc.parties)
@@ -80,15 +84,69 @@ export function HouseSeatingView({ house, fillAbsent = false }: { house: HouseSe
           const p = pts[i];
           i += 1;
           if (!p) continue;
-          dots.push({ x: CX + p.r * Math.cos(p.th), y: CY - p.r * Math.sin(p.th), partyId: party.partyId, blocId: bloc.id, side: bloc.side, absent: !fillAbsent && k >= party.seats - (party.absent ?? 0) });
+          dots.push({ x: CX + p.r * Math.cos(p.th), y: CY - p.r * Math.sin(p.th), r: p.r, th: p.th, partyId: party.partyId, blocId: bloc.id, side: bloc.side, absent: !fillAbsent && k >= party.seats - (party.absent ?? 0) });
           const span = spans.get(bloc.side);
           spans.set(bloc.side, { a0: span ? span.a0 : p.th, a1: p.th });
         }
-    return { dots, dot, r1, spans, total };
+    // Each party's floor leader sits in the front row (the one nearest the Speaker). A party with no seat there swaps one
+    // of its members with the nearest free front-row seat, so the leader still sits in front. With more parties than
+    // front-row seats, the last ones take the frontmost seat they have.
+    const leaderOf = new Map<string, number>();
+    if (dots.length) {
+      const front = Math.min(...dots.map((d) => d.r));
+      const takenFront = new Set<number>();
+      const partyIds = [...new Set(dots.map((d) => d.partyId))];
+      for (const partyId of partyIds) {
+        const own = dots.map((d, idx) => idx).filter((idx) => dots[idx].partyId === partyId);
+        const ownFront = own.filter((idx) => dots[idx].r === front && !takenFront.has(idx));
+        const pick = ownFront.find((idx) => !dots[idx].absent) ?? ownFront[0];
+        if (pick !== undefined) {
+          takenFront.add(pick);
+          leaderOf.set(partyId, pick);
+          continue;
+        }
+        const mean = own.reduce((n, idx) => n + dots[idx].th, 0) / own.length;
+        const free = dots.map((d, idx) => idx).filter((idx) => dots[idx].r === front && !takenFront.has(idx));
+        free.sort((a, b) => Math.abs(dots[a].th - mean) - Math.abs(dots[b].th - mean));
+        const target = free[0];
+        if (target === undefined) {
+          leaderOf.set(partyId, own.reduce((best, idx) => (dots[idx].r < dots[best].r ? idx : best), own[0]));
+          continue;
+        }
+        const from = own.reduce((best, idx) => (Math.abs(dots[idx].th - dots[target].th) < Math.abs(dots[best].th - dots[target].th) ? idx : best), own[0]);
+        const swap = { partyId: dots[target].partyId, blocId: dots[target].blocId, side: dots[target].side, absent: dots[target].absent };
+        Object.assign(dots[target], { partyId, blocId: dots[from].blocId, side: dots[from].side, absent: dots[from].absent });
+        Object.assign(dots[from], swap);
+        takenFront.add(target);
+        leaderOf.set(partyId, target);
+      }
+    }
+    return { dots, dot, r1, spans, total, leaderOf };
   }, [house]);
 
+  // One bubble per party is its floor leader, seated in the front row. The leader of the governing party is the
+  // CM; the largest party of the Main Opposition has the Main Opposition Leader; the rest of the Opposition has an Opposition Leader.
+  const leaders = useMemo(() => {
+    const label = new Map<string, string>();
+    const dotOf = layout.leaderOf;
+    const gov = house.blocs.find((b) => b.side === "GOVERNMENT");
+    const head = house.headPartyId && gov?.parties.some((p) => p.partyId === house.headPartyId) ? house.headPartyId : [...(gov?.parties ?? [])].sort((a, b) => b.seats - a.seats)[0]?.partyId;
+    const main = house.blocs.find((b) => b.side === "OPPOSITION");
+    const mainLeader = [...(main?.parties ?? [])].sort((a, b) => b.seats - a.seats)[0]?.partyId;
+    for (const bloc of house.blocs)
+      for (const p of bloc.parties) {
+        const role =
+          bloc.side === "GOVERNMENT" ? (p.partyId === head ? `${HEAD}, Leader` : "Leader")
+          : bloc.side === "OUTSIDE" || bloc.side === "NEUTRAL" ? "Leader"
+          : bloc.side === "OPPOSITION" && p.partyId === mainLeader ? "Main Opposition Leader"
+          : "Opposition Leader";
+        label.set(p.partyId, `${role}, ${p.partyId} ${BODY} party`);
+      }
+    return { label, dotOf };
+  }, [house, layout]);
+
   const match = (d: { partyId: string; blocId: string }) => !sel || (sel.kind === "party" ? d.partyId === sel.id : d.blocId === sel.id);
-  const toggle = (next: Selection) => setSel((cur) => (cur && next && cur.kind === next.kind && cur.id === next.id ? null : next));
+  const toggle = (next: Selection, leader = false) => { setLeaderPick(leader && Boolean(next)); setSel((cur) => (cur && next && cur.kind === next.kind && cur.id === next.id ? null : next)); };
   const R = layout.r1 + layout.dot + 9;
   const legendBlocs = [...SIDE_ORDER].reverse().flatMap((side) => house.blocs.filter((b) => b.side === side));
   // Outside support is shown party by party: only a party that really backed the government from outside carries the label.
@@ -102,7 +160,8 @@ export function HouseSeatingView({ house, fillAbsent = false }: { house: HouseSe
     if (sel.kind === "party") {
       const bloc = house.blocs.find((b) => b.parties.some((p) => p.partyId === sel.id));
       const seats = bloc?.parties.find((p) => p.partyId === sel.id)?.seats ?? 0;
-      return `${partyNames[sel.id] ?? sel.id} · ${seats} seats${bloc ? ` · ${allianceShort(bloc.name)} · ${roleOf(bloc.side)}` : ""}`;
+      const leaderText = leaderPick ? leaders.label.get(sel.id) : null;
+      return `${leaderText ? `${leaderText} · ` : ""}${partyNames[sel.id] ?? sel.id} · ${seats} seats${bloc ? ` · ${allianceShort(bloc.name)} · ${roleOf(bloc.side)}` : ""}`;
     }
     const bloc = house.blocs.find((b) => b.id === sel.id);
     return bloc ? `${allianceShort(bloc.name)} · ${bloc.parties.reduce((n, p) => n + p.seats, 0)} seats · ${roleOf(bloc.side)}` : null;
@@ -145,12 +204,17 @@ export function HouseSeatingView({ house, fillAbsent = false }: { house: HouseSe
                   strokeWidth={d.absent ? 1 : picked ? 1.6 : d.side === "OUTSIDE" || mine ? 1.8 : 0.6}
                   filter={picked ? "url(#house-glow)" : undefined}
                   opacity={on ? 1 : 0.14}
-                  onClick={() => toggle({ kind: "party", id: d.partyId })}
+                  onClick={() => toggle({ kind: "party", id: d.partyId }, leaders.dotOf.get(d.partyId) === i)}
                   className="cursor-pointer"
                 >
-                  <title>{`${partyNames[d.partyId] ?? d.partyId} · ${roleOf(d.side)}${d.absent ? " · absent" : ""}`}</title>
+                  <title>{`${leaders.dotOf.get(d.partyId) === i ? `${leaders.label.get(d.partyId) ?? ""} · ` : ""}${partyNames[d.partyId] ?? d.partyId} · ${roleOf(d.side)}${d.absent ? " · absent" : ""}`}</title>
                 </circle>
               );
+            })}
+            {[...leaders.dotOf.entries()].map(([partyId, i]) => {
+              const d = layout.dots[i];
+              if (!d) return null;
+              return <circle key={`leader-${partyId}`} cx={d.x} cy={d.y} r={layout.dot * 1.7} fill="none" stroke="#f5b301" strokeWidth={1.8} opacity={match(d) ? 1 : 0.14} pointerEvents="none" />;
             })}
             <text x={CX} y={CY - 16} textAnchor="middle" fontSize={76} fontWeight={800} className="fill-foreground">{layout.total}</text>
             <rect x={CX - 34} y={CY + 10} width={68} height={22} rx={6} fill="#6b4a00" />
@@ -213,7 +277,7 @@ export function HouseSeatingButton({ house, title = "The House", fillAbsent = fa
           <DialogHeader>
             <DialogTitle>{title}{state ? <span className="font-medium text-muted-foreground"> · {state}</span> : null}</DialogTitle>
             <DialogDescription className={fillAbsent ? "sr-only" : undefined}>
-              {fillAbsent ? "How the government, its outside supporters and the opposition sit in the House." : "Government and outside support sit to the right of the Speaker, the Main Opposition (the party or alliance with the most seats in opposition) to the left, then the rest of the Opposition, then the neutral parties that abstained, then the outside support next to the government. Hollow dots are members who were absent on the day of the vote. Dots take party colours. Click a party or alliance to highlight its seats."}
+              {fillAbsent ? "How the government, its outside supporters and the opposition sit in the House." : "Government and outside support sit to the right of the Speaker, the Main Opposition (the party or alliance with the most seats in opposition) to the left, then the rest of the Opposition, then the neutral parties that abstained, then the outside support next to the government. Hollow dots are members who were absent on the day of the vote. Dots take party colours. Click a party or alliance to highlight its seats. The gold-ringed bubble in each party's front row is its floor leader: hover or click it to see the role."}
             </DialogDescription>
           </DialogHeader>
           <HouseSeatingView house={house} fillAbsent={fillAbsent} />
