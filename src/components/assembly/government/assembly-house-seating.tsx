@@ -95,9 +95,31 @@ export function HouseSeatingView({ house, fillAbsent = false }: { house: HouseSe
     if (dots.length) {
       const front = Math.min(...dots.map((d) => d.r));
       const takenFront = new Set<number>();
-      const partyIds = [...new Set(dots.map((d) => d.partyId))];
+      // The head of the government takes the right-most front-row seat and the Main Opposition Leader the left-most.
+      const govBloc = house.blocs.find((b) => b.side === "GOVERNMENT");
+      const headId = house.headPartyId && govBloc?.parties.some((p) => p.partyId === house.headPartyId) ? house.headPartyId : [...(govBloc?.parties ?? [])].sort((a, b) => b.seats - a.seats)[0]?.partyId;
+      const mainId = [...(house.blocs.find((b) => b.side === "OPPOSITION")?.parties ?? [])].sort((a, b) => b.seats - a.seats)[0]?.partyId;
+      const everyone = [...new Set(dots.map((d) => d.partyId))];
+      const partyIds = [...[headId, mainId].filter((id): id is string => Boolean(id) && everyone.includes(id as string)), ...everyone.filter((id) => id !== headId && id !== mainId)];
       for (const partyId of partyIds) {
+        const edge = partyId === headId ? "RIGHT" : partyId === mainId ? "LEFT" : null;
         const own = dots.map((d, idx) => idx).filter((idx) => dots[idx].partyId === partyId);
+        if (edge) {
+          const row = dots.map((d, idx) => idx).filter((idx) => dots[idx].r === front && !takenFront.has(idx));
+          row.sort((a, b) => (edge === "RIGHT" ? dots[a].th - dots[b].th : dots[b].th - dots[a].th));
+          const spot = row[0];
+          if (spot !== undefined) {
+            if (dots[spot].partyId !== partyId) {
+              const from = own.reduce((best, idx) => (Math.abs(dots[idx].th - dots[spot].th) < Math.abs(dots[best].th - dots[spot].th) ? idx : best), own[0]);
+              const other = { partyId: dots[spot].partyId, blocId: dots[spot].blocId, side: dots[spot].side, absent: dots[spot].absent };
+              Object.assign(dots[spot], { partyId, blocId: dots[from].blocId, side: dots[from].side, absent: dots[from].absent });
+              Object.assign(dots[from], other);
+            }
+            takenFront.add(spot);
+            leaderOf.set(partyId, spot);
+            continue;
+          }
+        }
         const ownFront = own.filter((idx) => dots[idx].r === front && !takenFront.has(idx));
         const pick = ownFront.find((idx) => !dots[idx].absent) ?? ownFront[0];
         if (pick !== undefined) {
