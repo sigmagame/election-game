@@ -337,27 +337,17 @@ test("join offers keep the 28-point rule (10 points on the old 84-point cabinet,
 const saveFor = (gameId: string): NegotiationSave => ({ ...freshSave(), gameId });
 
 test("incoming offers: a bloc is not shut to the player because one small member dislikes it", () => {
-  const ysrcp = getIncomingOfferBlocs(overviewFor("YSRCP"));
-  assert.deepEqual(ysrcp.map(b => [b.id, b.joinable]), [["BLOC:NDA", true], ["BLOC:INDIA", false]]);
   const bsp = getIncomingOfferBlocs(overviewFor("BSP"));
   assert.deepEqual(bsp.map(b => b.id), ["BLOC:NDA", "BLOC:INDIA", "PARTY:YSRCP"]);
 });
 
-test("incoming offers: a bloc with a party the player is at odds with asks only for outside support, and the player decides", () => {
+test("incoming offers: a bloc led by, or full of, the player's main rivals does not approach the player, not even for outside support", () => {
   const o = overviewFor("YSRCP"); // INC (INDIA's leader) is at odds with YSRCP
-  for (let i = 0; i < 30; i += 1) {
-    const s = createSimultaneousIncomingOffers(saveFor(`x${i}`), getIncomingOfferBlocs(o), o);
-    const india = s.offers.find(x => x.targetBlocId === "BLOC:INDIA")!;
-    assert.equal(india.arrangement, "OUTSIDE_SUPPORT");
-    assert.ok(/decision is yours/.test(india.terms));
-  }
-  const s = createSimultaneousIncomingOffers(saveFor("x0"), getIncomingOfferBlocs(o), o);
-  const india = s.offers.find(x => x.targetBlocId === "BLOC:INDIA")!;
-  const accepted = advanceNegotiationDay(respondToNegotiationOffer(s, india.id, "ACCEPT"), o);
-  assert.equal(accepted.outsideSupport?.YSRCP?.blocId, "BLOC:INDIA");
-  assert.equal(tallyOf(o, accepted, "BLOC:INDIA")?.seats, 188 + 40);
-  const rejected = advanceNegotiationDay(respondToNegotiationOffer(s, india.id, "REJECT"), o);
-  assert.equal(rejected.outsideSupport?.YSRCP, undefined);
+  const blocs = getIncomingOfferBlocs(o);
+  assert.ok(blocs.every(b => b.id !== "BLOC:INDIA"), "INDIA, led by INC, stays away");
+  assert.ok(blocs.every(b => b.joinable !== false), "every bloc that does approach would take the player in");
+  const s = createSimultaneousIncomingOffers(saveFor("x0"), blocs, o);
+  assert.ok(s.offers.every(x => x.targetBlocId !== "BLOC:INDIA"));
 });
 
 test("incoming offers: independent player receives them, deterministic, none from incompatible or tiny blocs", () => {
@@ -599,7 +589,7 @@ test("real-shaped game: solo 'Independent – X' parties are recruited, and the 
   const start = getNegotiationBlocTally(o, freshSave());
   assert.equal(start.find(b => b.isPlayerBloc)?.parties.length, 1, "an independent player stands alone");
   let s = createSimultaneousIncomingOffers(freshSave(), getIncomingOfferBlocs(o), o);
-  assert.ok(s.offers.length >= 2, "blocs approach the independent player");
+  assert.ok(s.offers.every((x) => x.arrangement === "JOIN" || !/decision is yours/.test(x.terms)), "no bloc the player is at odds with approaches");
   const deals: string[] = [];
   for (let i = 0; i < 14 && !s.completed; i += 1) {
     s = advanceWithAi(s, o);

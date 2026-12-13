@@ -1693,14 +1693,17 @@ export function previewPlayerFloorVote(
 export function resolveNegotiationDeadline(
   save: NegotiationSave,
   overview: NegotiationOverview,
+  /** Floor tests that already failed (a bloc that reached the majority but lost its vote): those blocs are not tested again. */
+  prior?: { floorTests: FloorTestRecord[]; events: NonNullable<NegotiationSave["events"]> },
 ): NegotiationSave {
   if (save.majoritySnapshot || save.outcome) return save;
   const tally = getNegotiationBlocTally(overview, save);
   // The largest bloc is invited first, then every other bloc, alliance or front with enough seats, in order of
   // seats. Each gets a floor test; the first to carry forms the government, and only if all fail is it hung.
-  const invited = tally.filter((bloc, index) => index === 0 || bloc.seats >= scaledSeats(80, overview));
-  const floorTests: FloorTestRecord[] = [];
-  const events = [...(save.events ?? [])];
+  const tested = new Set((prior?.floorTests ?? []).map((item) => item.blocId));
+  const invited = tally.filter((bloc, index) => index === 0 || bloc.seats >= scaledSeats(80, overview)).filter((bloc) => !tested.has(bloc.id));
+  const floorTests: FloorTestRecord[] = [...(prior?.floorTests ?? [])];
+  const events = [...(prior?.events ?? save.events ?? [])];
   const day = Math.min(save.day, overview.rules.totalDays);
   let winner: { bloc: NegotiationTallyBloc; record: FloorTestRecord } | null = null;
   for (const bloc of invited) {
@@ -1779,6 +1782,15 @@ function completeMajority(
       pendingFloorVote: { ...step.pending, stage: "MAJORITY" },
     });
   const record = step.record;
+  if (!record.passed) {
+    // The bloc counted on outside support that broke ranks, so it lost its floor test and cannot form the government.
+    // The next blocs are invited in turn; only if all of them fail is the House hung.
+    const events = [
+      ...(save.events ?? []),
+      { day, text: `${majority.name} reached ${majority.seats} seats with outside support, but ${record.forSeats} voted for and ${record.againstSeats} against. It failed the floor test.` },
+    ];
+    return resolveNegotiationDeadline({ ...save, pendingFloorVote: undefined }, overview, { floorTests: [record], events });
+  }
   const snapshotForMajority = withPlayerBacking(withoutDefectors(snapshotOf(majority, false), record), record);
   return persistWithHouse(overview, {
     ...save,
@@ -2789,7 +2801,11 @@ export function getIncomingOfferBlocs(
   const serious = candidates.filter(
     (bloc) => bloc.seats >= Math.ceil(overview.rules.majority / 4) || tally.indexOf(bloc) < 3,
   );
-  return (serious.length ? serious : candidates.slice(0, 2)).map((bloc) => ({
+  // A bloc with a party the player is at odds with (a main rival) does not approach the player at all, not even for
+  // outside support, and the player cannot approach it either.
+  const welcoming = (bloc: NegotiationTallyBloc) => blocWelcomes(player, bloc.parties, bloc.convenerPartyId).ok;
+  const pool = serious.length ? serious : candidates.slice(0, 2);
+  return pool.filter(welcoming).map((bloc) => ({
     id: bloc.id,
     name: bloc.name,
     partyIds: bloc.parties.map((party) => party.partyId),

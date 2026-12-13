@@ -93,6 +93,8 @@ for (const stateData of states) {
     }
     if (save?.majoritySnapshot || (save?.outcome && save.outcome.kind !== "HUNG_PARLIAMENT")) {
       governments += 1;
+      const test = save!.outcome?.floorTests.find((t) => t.blocId === save!.winningBlocId);
+      if (test) assert.ok(test.passed, `${label}: a bloc that lost its floor test cannot form the government`);
       const effective = applyNegotiationToOutcome(game, outcome, save!);
       assert.equal(effective.status, "MAJORITY", `${label}: government formed`);
       const house = save!.outcome?.house ?? buildAssemblyHouse(overview, save!);
@@ -143,6 +145,8 @@ for (const [player, choice] of lokCases) {
     save = recordLokSabhaMajority(game.gameId, overview);
   }
   const governed = save?.majoritySnapshot || (save?.outcome && save.outcome.kind !== "HUNG_PARLIAMENT");
-  if (governed) assert.ok(save!.outcome?.house ?? buildLokSabhaHouse(overview, save!), `${label}: the House can be seated`);
+  const lsTest = save?.outcome?.floorTests.find((t: { blocId: string; passed: boolean }) => t.blocId === save?.winningBlocId);
+  if (governed && lsTest) assert.ok(lsTest.passed, `${label}: a bloc that lost its floor test cannot form the government`);
+    if (governed) assert.ok(save!.outcome?.house ?? buildLokSabhaHouse(overview, save!), `${label}: the House can be seated`);
   console.log(`ok - ${label}: ${results.length} seats, ${overview.triggerNegotiations ? "talks needed" : "clear majority"}, ${governed ? "government formed" : "hung"}`);
 }
