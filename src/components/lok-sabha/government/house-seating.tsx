@@ -143,6 +143,13 @@ export function HouseSeatingView({ house, fillAbsent = false }: { house: HouseSe
         leaderOf.set(partyId, target);
       }
     }
+    // A floor leader is never shown absent: the absence moves to another member of the same party.
+    for (const [partyId, idx] of leaderOf) {
+      if (!dots[idx].absent) continue;
+      const other = dots.findIndex((d, j) => d.partyId === partyId && !d.absent && j !== idx);
+      if (other >= 0) dots[other].absent = true;
+      dots[idx].absent = false;
+    }
     return { dots, dot, r1, spans, total, leaderOf };
   }, [house]);
 

@@ -173,7 +173,7 @@ export function ElectionMap({
   ) : null;
 
   return (
-    <div className={`relative ${bare ? "h-full min-h-0" : "rounded-xl border border-border bg-card p-4"} ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden tablet:min-h-[540px]" : tall ? "tablet:flex tablet:min-h-[760px] tablet:flex-col" : ""}`}>
+    <div className={`relative ${bare ? "flex h-full min-h-0 flex-col" : "rounded-xl border border-border bg-card p-4"} ${fillHeight ? "flex h-full min-h-[640px] flex-col overflow-hidden tablet:min-h-[540px]" : tall ? "tablet:flex tablet:min-h-[760px] tablet:flex-col" : ""}`}>
       {bare ? null : <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-heading text-base font-semibold">{title}</h2>
@@ -182,7 +182,7 @@ export function ElectionMap({
         {toolbar}
       </div>}
       {belowHeader ? <div className="mt-3">{belowHeader}</div> : null}
-      <div ref={box} className={`relative ${bare ? "h-full" : "mt-3"} ${fillHeight ? "flex min-h-0 flex-1 flex-col" : tall ? "tablet:flex tablet:min-h-0 tablet:flex-1 tablet:flex-col" : ""}`} onMouseLeave={() => setHover(null)}>
+      <div ref={box} className={`relative ${bare ? "min-h-0 flex-1" : "mt-3"} ${fillHeight ? "flex min-h-0 flex-1 flex-col" : tall ? "tablet:flex tablet:min-h-0 tablet:flex-1 tablet:flex-col" : ""}`} onMouseLeave={() => setHover(null)}>
         {failed ? (
           <p className="grid min-h-[260px] place-items-center text-center text-sm text-muted-foreground">
             The map for {state ?? "this election"} has not been added yet.
@@ -224,7 +224,7 @@ export function ElectionMap({
         ) : null}
       </div>
       {tapped ? (
-        <div className="mt-3 hidden items-center gap-3 rounded-xl border-2 border-brand bg-card px-3 py-2 text-sm tablet:flex" role="status">
+        <div className="mt-3 hidden shrink-0 items-center gap-3 rounded-xl border-2 border-brand bg-card px-3 py-2 text-sm tablet:flex" role="status">
           <p className="min-w-0 flex-1 whitespace-pre-line text-xs">{label(tapped)}</p>
           {onSelect ? (
             <button type="button" onClick={() => { const id = tapped; setTapped(null); onSelect(id); }} className="min-h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-brand-foreground">

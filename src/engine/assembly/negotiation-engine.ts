@@ -1975,10 +1975,13 @@ export function recordMajorityWithoutNegotiation(
   const parties = bloc.partyIds
     .map((partyId) => ({ partyId, seats: seatsByParty.get(partyId) ?? 0 }))
     .filter((party) => party.seats > 0);
-  const step = tallyBloc ? floorTestStep(overview, existing, tallyBloc, getNegotiationBlocTally(overview, existing)) : null;
-  if (step && "pending" in step)
-    return persistNegotiationSave({ ...existing, pendingFloorVote: { ...step.pending, stage: "OUTRIGHT" } });
-  const record = step?.record;
+  // The bloc holds a majority on its own seats, so how the player's front votes cannot change the result: the front
+  // simply sits in opposition and nobody is asked.
+  const allTally = tallyBloc ? getNegotiationBlocTally(overview, existing) : [];
+  const front = tallyBloc ? playerFrontFor(allTally, tallyBloc, overview.playerPartyId) : null;
+  const record = tallyBloc
+    ? runFloorTest(overview, existing, tallyBloc, allTally, front ? { name: front.name, partyIds: front.partyIds, vote: "AGAINST" } : undefined)
+    : undefined;
   return persistWithHouse(overview, {
     ...existing,
     completed: true,
