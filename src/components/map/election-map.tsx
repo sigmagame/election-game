@@ -197,7 +197,7 @@ export function ElectionMap({
               </div>
             </div>
             <div className="absolute right-3 top-3 z-[2] flex flex-col items-end gap-2">
-              <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-background shadow-md">
+              <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-md">
                 <button type="button" aria-label="Zoom in" disabled={zoomIndex >= ZOOM_STEPS.length - 1} onClick={() => setZoomIndex((i) => Math.min(ZOOM_STEPS.length - 1, i + 1))} className="grid size-11 place-items-center hover:bg-muted disabled:opacity-35">
                   <Plus className="size-[18px]" />
                 </button>

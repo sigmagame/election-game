@@ -178,7 +178,7 @@ export default function AssemblyGovernmentFormationPage() {
             <h2 className="text-lg font-bold">In opposition</h2>
             <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
               {others.map((group) => (
-                <div key={group.name} className="flex items-center justify-between gap-3 rounded-lg bg-background px-3.5 py-3 text-sm">
+                <div key={group.name} className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3.5 py-3 text-sm">
                   <span className={group.isPlayerGroup ? "font-bold text-brand" : ""}>
                     {gname(group.name, group.isPlayerGroup, "font-semibold")}
                     {group.isPlayerGroup ? " · your alliance" : ""}

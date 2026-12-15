@@ -203,7 +203,7 @@ export function HouseSeatingView({ house, fillAbsent = false }: { house: HouseSe
         {selectedLine ? <> · <span className="font-semibold text-foreground">{selectedLine}</span> (click again to clear)</> : null}
       </p>
       <div className="grid grid-cols-[60fr_40fr] gap-3">
-        <div className="relative rounded-xl border border-border bg-background p-2">
+        <div className="relative rounded-xl border border-border bg-foreground/[0.04] p-2">
           <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} role="img" aria-label="House seating" className="block h-auto w-full">
             <defs>
               <filter id="house-glow" x="-80%" y="-80%" width="260%" height="260%">

@@ -46,7 +46,7 @@ export function FloorVotePrompt({
         {CHOICES.map((c) => {
           const o = preview.options[c.vote];
           return (
-            <button key={c.vote} onClick={() => onVote(c.vote)} className={`rounded-xl border bg-background p-4 text-left ${c.tone}`}>
+            <button key={c.vote} onClick={() => onVote(c.vote)} className={`rounded-xl border bg-card p-4 text-left ${c.tone}`}>
               <b className="text-lg">{c.label}</b>
               <p className={`mt-1 text-sm font-semibold ${o.passed ? "text-success" : "text-destructive"}`}>
                 {o.passed ? "Carries" : "Fails"} · {o.forSeats} to {o.againstSeats}

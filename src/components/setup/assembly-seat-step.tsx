@@ -319,7 +319,7 @@ export function AssemblySeatStep() {
               const total = region.constituencyIds.length;
               const allocated = setup.partyIds.reduce((sum, id) => sum + (shares[region.id]?.[id] ?? 0), 0);
               return (
-                <div key={region.id} className="rounded-xl border border-border bg-background p-4">
+                <div key={region.id} className="rounded-xl border border-border bg-card p-4">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <b>{region.name}</b>
                     <span className="text-sm text-muted-foreground">{allocated} / {total} seats shared</span>

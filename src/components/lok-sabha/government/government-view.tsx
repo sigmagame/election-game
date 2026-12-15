@@ -69,7 +69,7 @@ export function GovernmentView({
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {leaders.map((l) => (
-            <div key={l.role} className="flex items-center gap-4 rounded-xl border border-border bg-background p-4" style={{ borderLeft: `4px solid ${partyColor(l.partyId)}` }}>
+            <div key={l.role} className="flex items-center gap-4 rounded-xl border border-border bg-card p-4" style={{ borderLeft: `4px solid ${partyColor(l.partyId)}` }}>
               <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted"><PartyMark id={l.partyId} size={48} /></span>
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-muted-foreground">{l.role}</p>

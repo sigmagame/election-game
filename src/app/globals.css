@@ -155,7 +155,7 @@ a {
   color-scheme: dark;
   --background: #26282d;
   --foreground: oklch(0.96 0.01 270);
-  --card: oklch(0.2 0.015 270 / 52%);
+  --card: oklch(0.2 0.015 270 / 34%);
   --card-foreground: oklch(0.96 0.01 270);
   --popover: oklch(0.22 0.015 270 / 94%);
   --popover-foreground: oklch(0.96 0.01 270);

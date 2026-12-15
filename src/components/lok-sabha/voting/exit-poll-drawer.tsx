@@ -77,7 +77,7 @@ export function ExitPollDrawer({ poll, states, onClose }: { poll: ExitPoll; stat
 
   return (
     <div className="absolute inset-0 z-20 flex justify-end bg-black/40" onClick={onClose}>
-      <aside className="flex h-full w-full max-w-[600px] tablet:max-w-[90%] flex-col overflow-hidden border-l border-border bg-card shadow-xl" onClick={(e) => e.stopPropagation()}>
+      <aside className="flex h-full w-full max-w-[600px] tablet:max-w-[90%] flex-col overflow-hidden border-l border-border glass shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 border-b border-border p-4">
           <div>
             <h3 className="font-heading text-lg font-bold">Exit poll</h3>
@@ -98,7 +98,7 @@ export function ExitPollDrawer({ poll, states, onClose }: { poll: ExitPoll; stat
             </div>
           ) : tab === "alliances" ? (
             <div className="space-y-4">
-              <section className="rounded-xl border border-border bg-background p-4">
+              <section className="rounded-xl border border-border bg-card p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="font-heading text-base font-semibold">Final projection</h4>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge[1]}`}>{badge[0]}</span>
