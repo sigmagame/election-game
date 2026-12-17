@@ -5,6 +5,7 @@ import { loadLokSabhaGame } from "@/engine/lok-sabha/game-engine";
 import { LOK_SABHA_VOTING_SAVE_KEY } from "@/engine/lok-sabha/voting-engine";
 import {
   buildHouseSeating,
+  houseWithDeputy,
   buildNegotiationOverview,
   loadNegotiationSave,
   recordMajorityWithoutNegotiation,
@@ -22,7 +23,7 @@ export function HouseSeatingAuto() {
       let save = loadNegotiationSave(game.gameId, "LOK_SABHA");
       if (save.outcome?.house) {
         // eslint-disable-next-line react-hooks/set-state-in-effect -- reads client-only saved state after mount
-        setHouse(save.outcome.house);
+        setHouse(houseWithDeputy(save.outcome.house, save));
         return;
       }
       const raw = window.localStorage.getItem(LOK_SABHA_VOTING_SAVE_KEY);
@@ -31,7 +32,7 @@ export function HouseSeatingAuto() {
       // A clear majority never opens the talks; record it now so its seating exists.
       if (!save.outcome && !overview.triggerNegotiations) save = recordMajorityWithoutNegotiation(game.gameId, overview) ?? save;
       if (!save.outcome || save.outcome.kind === "HUNG_PARLIAMENT") return;
-      const found = save.outcome.house ?? buildHouseSeating(overview, save);
+      const found = houseWithDeputy(save.outcome.house ?? buildHouseSeating(overview, save), save);
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reads client-only saved state after mount
       setHouse(found);
     } catch {

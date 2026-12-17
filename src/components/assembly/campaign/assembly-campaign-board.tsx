@@ -93,7 +93,6 @@ export function AssemblyCampaignBoard({
   }, [regions, selectedRegion]);
 
   const target = selectedRegion !== "ALL" ? selectedRegion : actionRegion || regions[0]?.id || "";
-  const targetName = regions.find((r) => r.id === target)?.name ?? "";
   const canAct = campaign.actionsRemaining > 0 && !weekCompleted && Boolean(target);
   const regionName = (id?: string) => regions.find((r) => r.id === id)?.name ?? "Whole state";
 
@@ -214,7 +213,9 @@ export function AssemblyCampaignBoard({
             <section className="flex min-h-[200px] min-w-0 flex-1 flex-col rounded-xl border border-border bg-card p-4 tablet:flex-none tablet:h-[400px] tablet:min-h-0">
               <div className="flex shrink-0 items-center justify-between gap-2">
                 <h3 className="font-heading text-base font-semibold">Your campaign actions</h3>
-                <span className="text-xs text-muted-foreground">{campaign.actionsRemaining} left</span>
+                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">{campaign.actionsRemaining} left
+                  <span className="flex gap-0.5">{Array.from({ length: 6 }, (_, i) => <span key={i} className={`size-2 rounded-full ${i < campaign.actionsRemaining ? "bg-brand" : "bg-muted"}`} />)}</span>
+                </span>
               </div>
               <label className="mt-3 block shrink-0 text-xs text-muted-foreground">Target region
                 <select value={target} onChange={(e) => { setActionRegion(e.target.value); setSelectedRegion(e.target.value); }} className="mt-1 block w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
@@ -227,7 +228,7 @@ export function AssemblyCampaignBoard({
                     <li key={a.id} className="flex items-center gap-3 rounded-lg border border-border bg-background p-2.5">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold">{a.name}</p>
-                        <p className="text-xs text-muted-foreground">+{a.baseImpact} impact · lasts {a.lastingDuration} week{a.lastingDuration === 1 ? "" : "s"}{targetName ? ` · ${targetName}` : ""}</p>
+                        <p className="text-xs text-muted-foreground">+{a.baseImpact} impact · lasts {a.lastingDuration} week{a.lastingDuration === 1 ? "" : "s"}</p>
                       </div>
                       <Button size="sm" disabled={!canAct} onClick={() => onRunAction(a.id, target)} className="bg-brand text-brand-foreground hover:bg-brand/90">Run</Button>
                     </li>

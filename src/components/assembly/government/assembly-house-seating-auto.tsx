@@ -2,10 +2,12 @@
 import { useEffect, useState } from "react";
 import { HouseSeatingButton } from "@/components/assembly/government/assembly-house-seating";
 import { loadAssemblyGame } from "@/engine/assembly/game-engine";
+import { loadAssemblyCabinet } from "@/engine/assembly/cabinet-engine";
 import { loadAssemblyVoting } from "@/engine/assembly/voting-engine";
 import {
   buildAssemblyNegotiationOverview,
   buildHouseSeating,
+  houseWithDeputy,
   loadNegotiationSave,
   recordMajorityWithoutNegotiation,
   type HouseSeating,
@@ -22,8 +24,10 @@ export function AssemblyHouseSeatingAuto() {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reads client-only saved state after mount
       setStateName(game.state);
       let save = loadNegotiationSave(game.gameId, "ASSEMBLY");
+      // The Deputy Chief Minister can also be named on the cabinet page, after the House was stored.
+      const dcm = (house: HouseSeating) => loadAssemblyCabinet(game.gameId, house.governmentName)?.deputyChiefMinisterPartyId ?? null;
       if (save.outcome?.house) {
-        setHouse(save.outcome.house);
+        setHouse(houseWithDeputy(save.outcome.house, save, dcm(save.outcome.house)));
         return;
       }
       const voting = loadAssemblyVoting(game.gameId);
@@ -32,7 +36,8 @@ export function AssemblyHouseSeatingAuto() {
       // A clear majority never opens the talks; record it now so its seating exists.
       if (!save.outcome && !overview.triggerNegotiations) save = recordMajorityWithoutNegotiation(game.gameId, overview) ?? save;
       if (!save.outcome || save.outcome.kind === "HUNG_PARLIAMENT") return;
-      const found = save.outcome.house ?? buildHouseSeating(overview, save);
+      const built = save.outcome.house ?? buildHouseSeating(overview, save);
+      const found = built ? houseWithDeputy(built, save, dcm(built)) : null;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- reads client-only saved state after mount
       setHouse(found);
     } catch {

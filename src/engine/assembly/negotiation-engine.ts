@@ -470,6 +470,8 @@ export interface HouseSeating {
   governmentSeats: number;
   /** The party of the Chief Minister or Prime Minister, who leads the House. */
   headPartyId?: string;
+  /** The government party that was offered the Deputy Prime Minister / Deputy Chief Minister post in negotiation, if any. */
+  deputyPartyId?: string;
   blocs: Array<{
     id: string;
     name: string;
@@ -1610,8 +1612,28 @@ export function buildHouseSeating(overview: NegotiationOverview, save: Negotiati
     governmentName: gov.name,
     governmentSeats: gov.seats,
     headPartyId: gov.primeMinisterPartyId,
+    deputyPartyId: negotiatedDeputyPartyId(save, overview.playerPartyId, members.map((party) => party.partyId)),
     blocs,
   };
+}
+
+/** The party promised the Deputy PM / Deputy CM post in an accepted deal, if it sits in the government. */
+export function negotiatedDeputyPartyId(save: NegotiationSave, playerPartyId: string, governmentPartyIds: string[]): string | undefined {
+  for (const offer of save.offers) {
+    if (offer.status !== "ACCEPTED" || offer.arrangement !== "JOIN") continue;
+    if (!/Deputy (?:Prime|Chief) Minister post:\s*Yes/i.test(offer.terms)) continue;
+    const recipient = offer.id.startsWith("INCOMING-") || offer.playerAsks ? playerPartyId : (offer.targetPartyIds[0] ?? playerPartyId);
+    return governmentPartyIds.includes(recipient) ? recipient : undefined;
+  }
+  return undefined;
+}
+
+/** A stored House (older saves, or one built before the deal) gets the deputy filled in from the accepted offers. */
+export function houseWithDeputy(house: HouseSeating | null | undefined, save: NegotiationSave, extraPartyId?: string | null): HouseSeating | null {
+  if (!house) return null;
+  const members = house.blocs.filter((bloc) => bloc.side === "GOVERNMENT").flatMap((bloc) => bloc.parties.map((party) => party.partyId));
+  const found = house.deputyPartyId ?? negotiatedDeputyPartyId(save, house.playerPartyId, members) ?? (extraPartyId && members.includes(extraPartyId) ? extraPartyId : undefined);
+  return found === house.deputyPartyId ? house : { ...house, deputyPartyId: found };
 }
 
 /**
