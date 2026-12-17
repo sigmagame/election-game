@@ -1560,13 +1560,11 @@ export function buildHouseSeating(overview: NegotiationOverview, save: Negotiati
   // and the outside support; parties that voted Aye without being formal supporters sit with the outside support.
   const record = save.outcome?.floorTests.find((item) => item.blocId === gov.id) ?? save.outcome?.floorTests.at(-1);
   const voteOf = (partyId: string): FloorVote => record?.votes.find((item) => item.partyId === partyId)?.vote ?? "AGAINST";
-  const outside = (gov.outsideSupporters ?? []).filter((party) => party.seats > 0 && !taken.has(party.partyId));
+  // Only a party that agreed to back the government in negotiation is outside support. A party that merely voted Aye in
+  // the floor test stays with the opposition.
+  const negotiated = new Set((tally.find((bloc) => bloc.id === gov.id)?.outsideSupporters ?? gov.outsideSupporters ?? []).map((party) => party.partyId));
+  const outside = (gov.outsideSupporters ?? []).filter((party) => party.seats > 0 && !taken.has(party.partyId) && negotiated.has(party.partyId));
   outside.forEach((party) => taken.add(party.partyId));
-  for (const row of overview.partyRows) {
-    if (taken.has(row.partyId) || row.seats <= 0 || voteOf(row.partyId) !== "FOR") continue;
-    outside.push({ partyId: row.partyId, seats: row.seats });
-    taken.add(row.partyId);
-  }
   const rest = tally
     .map((bloc) => ({
       id: bloc.id,
