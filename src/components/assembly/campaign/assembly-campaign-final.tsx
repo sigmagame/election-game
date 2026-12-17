@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { assemblyElectionYear } from "@/lib/election-years";
 import { CampaignMap } from "@/components/assembly/campaign/assembly-campaign-map";
 import { PartyMark } from "@/components/party-mark";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,7 @@ export function AssemblyCampaignFinal({
             <h2 className="font-heading text-2xl font-bold">Campaign complete</h2>
             <span className="rounded-full bg-success/10 px-2.5 py-1 text-xs font-semibold text-success">{weeksPlayed >= weeks ? `All ${weeks} weeks played` : `Week ${weeksPlayed} of ${weeks} · ended early`}</span>
           </div>
-          <p className="mt-0.5 text-sm text-muted-foreground">{game.state} Assembly {game.electionYear} · {total} constituencies · majority {majority}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{game.state} Assembly {assemblyElectionYear(game.state)} · {total} constituencies · majority {majority}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={() => setPollOpen(true)} className="border-brand text-brand hover:text-brand">Final opinion poll</Button>

@@ -1,4 +1,5 @@
 import { rand, runSeeded } from "@/engine/shared/seeded-random";
+import { LOK_SABHA_ELECTION_YEAR } from "@/lib/election-years";
 import { lokSabhaConstituencies, getAssemblySegmentsForParliamentaryConstituency } from "@/data/constituency-data";
 import type {
   LokSabhaGameAlliance,
@@ -935,7 +936,7 @@ export function createLokSabhaGame(input: CreateLokSabhaGameInput): LokSabhaGame
   const now = new Date().toISOString();
   return {
     schemaVersion: 2, gameId, electionType: "LOK_SABHA", createdAt: now, updatedAt: now,
-    electionYear: 2024, playerPartyId: input.playerPartyId, alliance,
+    electionYear: LOK_SABHA_ELECTION_YEAR, playerPartyId: input.playerPartyId, alliance,
     constituencies, statePartyParticipation, stateAllianceGroups, playerSeatShares, seatShareResults: {}, optedOutPartyIds,
     totalConstituencies: constituencies.length,
     totalVoters: constituencies.reduce((sum, item) => sum + item.totalVoters, 0), allocatedConstituencies: 0, status: "SEAT_ALLOCATION",

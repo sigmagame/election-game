@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LOK_SABHA_ELECTION_YEAR } from "@/lib/election-years";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -76,7 +77,7 @@ export default function LokSabhaGamePage() {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.25em] text-brand">
-              National Parliamentary Election · {game.electionYear}
+              National Parliamentary Election · {LOK_SABHA_ELECTION_YEAR}
             </p>
             <h1 className="mt-2 text-3xl font-bold sm:text-4xl">Lok Sabha Game</h1>
             <p className="mt-2 text-muted-foreground">

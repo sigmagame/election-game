@@ -1,6 +1,8 @@
 "use client";
 
+import { Portal } from "@/components/ui/portal";
 import { useMemo, useState } from "react";
+import { LOK_SABHA_ELECTION_YEAR } from "@/lib/election-years";
 import { Check, Newspaper, X } from "lucide-react";
 import { CampaignMap, type CampaignMapView } from "@/components/lok-sabha/campaign/campaign-map";
 import { PartyMark } from "@/components/party-mark";
@@ -99,7 +101,7 @@ export function CampaignBoard({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-heading text-2xl font-bold">Campaign</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">Week {week} of 12 · Lok Sabha {game.electionYear ?? ""} · 543 constituencies</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Week {week} of 12 · Lok Sabha {LOK_SABHA_ELECTION_YEAR} · 543 constituencies</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => setPollOpen(true)} className="bg-brand text-brand-foreground hover:bg-brand/90">Opinion poll</Button>
@@ -142,8 +144,8 @@ export function CampaignBoard({
           }
           overlay={
             pollOpen ? (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setPollOpen(false)}>
-                <aside className="flex h-[min(92vh,760px)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border glass shadow-xl" onClick={(e) => e.stopPropagation()}>
+              <Portal><div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 pt-16" onClick={() => setPollOpen(false)}>
+                <aside className="flex h-[720px] max-h-[calc(100vh-6rem)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border glass shadow-xl" onClick={(e) => e.stopPropagation()}>
                   <div className="flex items-start justify-between gap-3 border-b border-border p-4">
                     <div>
                       <h3 className="font-heading text-lg font-bold">Opinion poll</h3>
@@ -212,7 +214,7 @@ export function CampaignBoard({
                     )}
                   </div>
                 </aside>
-              </div>
+              </div></Portal>
             ) : null
           }
         />

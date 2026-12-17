@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { assemblyElectionYear } from "@/lib/election-years";
 import { Check, Newspaper } from "lucide-react";
 import { CampaignMap, type CampaignMapView } from "@/components/assembly/campaign/assembly-campaign-map";
 import { Button } from "@/components/ui/button";
@@ -109,7 +110,7 @@ export function AssemblyCampaignBoard({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-heading text-2xl font-bold">Campaign</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">Week {week} of {weeks} · {game.state} Assembly {game.electionYear} · {game.totalConstituencies} constituencies</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">Week {week} of {weeks} · {game.state} Assembly {assemblyElectionYear(game.state)} · {game.totalConstituencies} constituencies</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold">

@@ -3,6 +3,7 @@
 import { isShownAsAlliance, isReservedSoloName } from "@/lib/alliance-naming";
 
 import { useMemo } from "react";
+import { Portal } from "@/components/ui/portal";
 import { X } from "lucide-react";
 import { AllianceName } from "@/components/alliance-name";
 import { PartyMark } from "@/components/party-mark";
@@ -301,8 +302,8 @@ export function AssemblyPollDrawer({
   })();
   const shareRows = Object.entries(report?.stateRows.find((r) => r.state === game.state)?.partySupport ?? {}).sort((a, b) => b[1] - a[1]);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <aside className="flex h-[min(92vh,760px)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border glass shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <Portal><div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 pt-16" onClick={onClose}>
+      <aside className="flex h-[720px] max-h-[calc(100vh-6rem)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border glass shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 border-b border-border p-4">
           <div>
             <h3 className="font-heading text-lg font-bold">Opinion poll</h3>
@@ -371,6 +372,6 @@ export function AssemblyPollDrawer({
           )}
         </div>
       </aside>
-    </div>
+    </div></Portal>
   );
 }

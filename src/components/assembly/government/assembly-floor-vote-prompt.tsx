@@ -37,7 +37,7 @@ export function FloorVotePrompt({
       <p className="text-xs font-bold uppercase tracking-wide text-brand">Floor test · your vote</p>
       <h2 className="mt-1 text-xl font-black">{bloc} faces the House</h2>
       <p className="mt-1 text-sm text-foreground/80">
-        As leader of {front} ({preview.front.seats} MPs) you decide how the whole front votes. One vote counts for every party in it.
+        As leader of {front} ({preview.front.seats} MLAs) you decide how the whole front votes. One vote counts for every party in it.
       </p>
       <p className="mt-2 text-xs text-muted-foreground">
         Without your front: {preview.withoutFront.forSeats} for · {preview.withoutFront.againstSeats} against · {preview.withoutFront.abstainSeats} abstaining.

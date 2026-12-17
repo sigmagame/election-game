@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { assemblyElectionYear } from "@/lib/election-years";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Flag, Landmark, MapPin, Search, Trash2, Users } from "lucide-react";
@@ -54,7 +55,7 @@ export default function AssemblyGamePage() {
         </div>
       </header>
       <section className="mx-auto max-w-7xl px-5 py-8">
-        <p className="text-xs font-bold uppercase tracking-widest text-brand">State Legislative Election · {game.electionYear}</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-brand">State Legislative Election · {assemblyElectionYear(game.state)}</p>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div><h1 className="text-3xl font-bold">{game.state} Assembly Election</h1><p className="mt-2 text-muted-foreground">One complete election covering every Assembly Constituency in {game.state}.</p></div>
           <button onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-2 rounded-lg border border-destructive/40 px-4 py-2 text-sm text-destructive"><Trash2 size={16}/> Delete game</button>

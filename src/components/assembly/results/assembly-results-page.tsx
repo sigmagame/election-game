@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { assemblyElectionYear } from "@/lib/election-years";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
@@ -290,7 +291,7 @@ export default function AssemblyResultsPage() {
           <div>
             <h1 className="font-heading text-2xl font-semibold">Results</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {game.state} · {game.electionYear} · All {game.totalConstituencies} constituencies declared
+              {game.state} · {assemblyElectionYear(game.state)} · All {game.totalConstituencies} constituencies declared
             </p>
           </div>
           <Button onClick={() => router.push("/elections/assembly/government-formation")}>

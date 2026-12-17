@@ -1,5 +1,6 @@
 "use client";
 
+import { Portal } from "@/components/ui/portal";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { PartyMark } from "@/components/party-mark";
@@ -76,8 +77,8 @@ export function ExitPollDrawer({ poll, states, onClose }: { poll: ExitPoll; stat
   const loneNational = poll.national.filter((u) => !u.alliance);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <aside className="flex h-[min(92vh,760px)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border glass shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <Portal><div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 pt-16" onClick={onClose}>
+      <aside className="flex h-[720px] max-h-[calc(100vh-6rem)] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-border glass shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3 border-b border-border p-4">
           <div>
             <h3 className="font-heading text-lg font-bold">Exit poll</h3>
@@ -180,6 +181,6 @@ export function ExitPollDrawer({ poll, states, onClose }: { poll: ExitPoll; stat
           )}
         </div>
       </aside>
-    </div>
+    </div></Portal>
   );
 }

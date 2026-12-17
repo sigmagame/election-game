@@ -1,6 +1,7 @@
 "use client";
 
 import { allianceShort } from "@/lib/party-style";
+import { LOK_SABHA_ELECTION_YEAR } from "@/lib/election-years";
 
 import { StartSlot } from "@/components/setup/start-slot";
 import { useEffect, useMemo, useState } from "react";
@@ -113,7 +114,7 @@ export function LokSabhaSeatStep() {
     <div>
       <StartSlot><button type="button" onClick={startCampaign} disabled={!showResults || !allPlayerSharesValid || allocated !== game.totalConstituencies} className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"><CheckCircle2 size={16} /> Start campaign</button></StartSlot>
       <section>
-        <p className="text-sm font-medium text-brand">Lok Sabha · {game.electionYear}</p>
+        <p className="text-sm font-medium text-brand">Lok Sabha · {LOK_SABHA_ELECTION_YEAR}</p>
         <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <h2 className="font-heading text-2xl font-semibold">State-wise seat sharing</h2>

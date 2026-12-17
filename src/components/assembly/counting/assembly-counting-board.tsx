@@ -301,7 +301,7 @@ export function CountingBoard(props: CountingBoardProps) {
               <li className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-foreground/60 bg-foreground/20" />Leading</li>
             </ul>
           </div>
-          <div className="h-[480px] min-h-0 tablet:h-[320px]">
+          <div className="h-[600px] min-h-0 tablet:h-[480px]">
             <ElectionMap
               bare
               kind="assembly"

@@ -1,4 +1,5 @@
 import { rand, seededRandom, stableSeed } from "@/engine/shared/seeded-random";
+import { assemblyElectionYear } from "@/lib/election-years";
 import type { AssemblySeatAllocation } from "@/engine/assembly/seat-allocation-engine";
 import {
   getAllocatedConstituencies,
@@ -285,7 +286,7 @@ export function createAssemblyGame(args: {
     electionType: "ASSEMBLY",
     createdAt: timestamp,
     updatedAt: timestamp,
-    electionYear: 2024,
+    electionYear: assemblyElectionYear(args.stateData.state),
     state: args.stateData.state,
     stateId: args.stateData.stateId,
     playerPartyId: args.setup.playerPartyId,

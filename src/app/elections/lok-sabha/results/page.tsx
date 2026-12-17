@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LOK_SABHA_ELECTION_YEAR } from "@/lib/election-years";
 import { useEffect, useMemo, useState } from "react";
 import { loadLokSabhaGame } from "@/engine/lok-sabha/game-engine";
 import { getVotingSchedule, LOK_SABHA_VOTING_SAVE_KEY } from "@/engine/lok-sabha/voting-engine";
@@ -130,7 +131,7 @@ export default function LokSabhaResultsPage() {
   const lowTurnout=summary.stateRows[summary.stateRows.length-1];
 
   return <main className="mx-auto max-w-[1280px] px-6 py-8"><div>
-    <header className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="font-heading text-2xl font-semibold">Results</h1><p className="mt-1 text-sm text-muted-foreground">Final counts for every constituency · {game.electionYear} · All 543 declared</p></div><div className="flex gap-2"><Button asChild variant="outline"><Link href="/elections/lok-sabha/voting">Voting summary</Link></Button><Button asChild><Link href="/elections/lok-sabha/government-formation">Government formation →</Link></Button></div></header>
+    <header className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="font-heading text-2xl font-semibold">Results</h1><p className="mt-1 text-sm text-muted-foreground">Final counts for every constituency · {LOK_SABHA_ELECTION_YEAR} · All 543 declared</p></div><div className="flex gap-2"><Button asChild variant="outline"><Link href="/elections/lok-sabha/voting">Voting summary</Link></Button><Button asChild><Link href="/elections/lok-sabha/government-formation">Government formation →</Link></Button></div></header>
     <section className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4 tablet:grid-cols-4"><Metric label="Constituencies declared" value="543 / 543" detail="All seven phases complete"/><Metric label="Registered electors" value={fmt(summary.registered)} detail="Across all constituencies"/><Metric label="Votes polled" value={fmt(summary.votes)} detail={`${pct(summary.turnout)} turnout`}/><Metric label="Majority mark" value={`${majority} seats`} detail="272 seats required to form a majority"/></section>
     <div className="mt-6 flex gap-2 overflow-x-auto border-b border-border pb-2">{tabs.map(t=><button key={t} onClick={()=>setTab(t)} className={`whitespace-nowrap rounded-lg px-4 py-2.5 text-sm tablet:min-h-11 font-semibold ${tab===t?"bg-brand text-brand-foreground":"text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{t}</button>)}</div>
     {tab==="Overview"&&<div className="mt-6"><ResultsOverview
