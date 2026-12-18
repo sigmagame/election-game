@@ -27,6 +27,9 @@ export function useSeatProjection(game: LokSabhaGameSave, campaign: LokSabhaCamp
   }, [campaign.constituencySupport, winnerBySeat, game, exact]);
   const blocs = useMemo(() => national.blocs.filter((b) => b.hi >= 1).sort((a, b) => b.seats - a.seats || b.hi - a.hi), [national]);
   const loneParties = useMemo(() => national.lone.filter((p) => p.hi >= 1).sort((a, b) => b.seats - a.seats || b.hi - a.hi), [national]);
+  // The Alliances tab lists every contesting alliance and party, including those projected at 0 seats.
+  const allBlocs = useMemo(() => [...national.blocs].sort((a, b) => b.seats - a.seats || b.hi - a.hi), [national]);
+  const allLone = useMemo(() => [...national.lone].sort((a, b) => b.seats - a.seats || b.hi - a.hi), [national]);
   const ranked = useMemo(
     () =>
       [
@@ -71,7 +74,7 @@ export function useSeatProjection(game: LokSabhaGameSave, campaign: LokSabhaCamp
   // Two sides each hold the same fixed number of seats, with nothing that could flip: a split, not a toss-up.
   const splitVerdict = !leaderClear && stateUnits.length >= 2 && stateUnits[0].lo === stateUnits[0].hi && stateUnits[1].lo === stateUnits[1].hi && stateUnits[0].seats === stateUnits[1].seats;
   const stateTotal = campaign.constituencySupport.filter((r) => r.state === chosenState).length;
-  return { national, blocs, loneParties, ranked, stateRanges, stateParties, stateBlocs, stateUnits, leaderUnit, leaderClear, splitVerdict, stateTotal };
+  return { national, blocs, loneParties, allBlocs, allLone, ranked, stateRanges, stateParties, stateBlocs, stateUnits, leaderUnit, leaderClear, splitVerdict, stateTotal };
 }
 
 export type SeatProjection = ReturnType<typeof useSeatProjection>;
@@ -113,7 +116,8 @@ export function PollShareList({ rows }: { rows: Array<[string, number]> }) {
 
 /** Alliance cards with seat bars, then parties contesting alone. */
 export function AlliancesPollTab({ proj, report, total, seatsLabel = "seats" }: { proj: SeatProjection; report: FinalCampaignReport | null; total: number; seatsLabel?: string }) {
-  const { blocs, loneParties } = proj;
+  const blocs = proj.allBlocs;
+  const loneParties = proj.allLone;
   return (
     <ul className="space-y-3">
       {blocs.map((a, i) => {
@@ -128,7 +132,7 @@ export function AlliancesPollTab({ proj, report, total, seatsLabel = "seats" }: 
         );
       })}
       {loneParties.length ? <li className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Contesting alone</li> : null}
-      {loneParties.slice(0, 12).map((p) => {
+      {loneParties.map((p) => {
         const row = report?.nonAlliedPartyRankings.find((x) => x.partyId === p.partyId);
         return (
           <li key={p.partyId} className="flex items-center gap-2 text-sm"><PartyMark id={p.partyId} size={20} /><span className="flex-1">{p.partyId}</span><span className="tabular-nums">{rangeText(p)} {seatsLabel}{row ? ` · ${pct(row.voteShare)}` : ""}</span></li>

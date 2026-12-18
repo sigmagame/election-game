@@ -185,7 +185,7 @@ export function AssemblyExitPollDrawer({ game, results, onClose }: { game: Assem
                   </li>
                 ))}
                 {lone.length ? <li className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Contesting alone</li> : null}
-                {lone.slice(0, 12).map((p) => (
+                {lone.map((p) => (
                   <li key={p.id} className="flex items-center gap-2 text-sm"><PartyMark id={p.id} size={20} /><span className="flex-1">{p.name}</span><span className="tabular-nums">{rangeText(p)} seats</span></li>
                 ))}
               </ul>

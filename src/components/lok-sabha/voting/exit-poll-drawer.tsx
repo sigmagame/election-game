@@ -122,7 +122,7 @@ export function ExitPollDrawer({ poll, states, onClose }: { poll: ExitPoll; stat
                   </li>
                 ))}
                 {loneNational.length ? <li className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Contesting alone</li> : null}
-                {loneNational.slice(0, 12).map((p) => (
+                {loneNational.map((p) => (
                   <li key={p.id} className="flex items-center gap-2 text-sm"><PartyMark id={p.id} size={20} /><span className="flex-1">{p.name}</span><span className="tabular-nums">{rangeText(p)} seats</span></li>
                 ))}
               </ul>

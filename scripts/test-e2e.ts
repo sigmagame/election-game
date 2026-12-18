@@ -59,6 +59,16 @@ function checkSeat(r: VotingConstituencyResult, label: string) {
   assert.equal(r.partyVotes[r.winnerPartyId], top, `${label}: the winner has the most votes`);
 }
 
+/** No two blocs in the House share a name, and every party sits once: a party that leaves its front for the vote is renamed. */
+function assertDistinctBlocs(house: { blocs: Array<{ name: string; side: string; parties: Array<{ partyId: string }> }> } | null, label: string) {
+  if (!house) return;
+  const names = house.blocs.map((bloc) => bloc.name);
+  const detail = house.blocs.map((bloc) => `${bloc.name}[${bloc.parties.map((party) => party.partyId).join(",")}]`).join(" | ");
+  assert.equal(new Set(names).size, names.length, `${label}: two blocs share a name (${detail})`);
+  const ids = house.blocs.flatMap((bloc) => bloc.parties.map((party) => party.partyId));
+  assert.equal(new Set(ids).size, ids.length, `${label}: a party is seated twice`);
+}
+
 // ------------------------------------------------------------------ Assembly
 let runs = 0, majorities = 0, hung = 0, governments = 0, houses = 0, cabinets = 0;
 for (const stateData of states) {
@@ -99,6 +109,7 @@ for (const stateData of states) {
       assert.equal(effective.status, "MAJORITY", `${label}: government formed`);
       const house = save!.outcome?.house ?? buildAssemblyHouse(overview, save!);
       assert.ok(house, `${label}: the House can be seated`);
+      assertDistinctBlocs(buildAssemblyHouse(overview, save!), label);
       houses += 1;
       const cabinet = createAssemblyCabinet(game.gameId, effective);
       assert.ok(validateCabinet({ ...cabinet, assignments: autoAllocateMinistries(cabinet.parties), confirmed: true }).ok, `${label}: valid cabinet`);
@@ -148,5 +159,6 @@ for (const [player, choice] of lokCases) {
   const lsTest = save?.outcome?.floorTests.find((t: { blocId: string; passed: boolean }) => t.blocId === save?.winningBlocId);
   if (governed && lsTest) assert.ok(lsTest.passed, `${label}: a bloc that lost its floor test cannot form the government`);
     if (governed) assert.ok(save!.outcome?.house ?? buildLokSabhaHouse(overview, save!), `${label}: the House can be seated`);
+    if (governed) assertDistinctBlocs(buildLokSabhaHouse(overview, save!), label);
   console.log(`ok - ${label}: ${results.length} seats, ${overview.triggerNegotiations ? "talks needed" : "clear majority"}, ${governed ? "government formed" : "hung"}`);
 }

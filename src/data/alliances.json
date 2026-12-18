@@ -1,4 +1,3 @@
-
 {
   "alliances": [
     {
@@ -18,6 +17,9 @@
         "LJP",
         "PMK",
         "SKM"
+      ],
+      "lokSabhaExcludedPartyIds": [
+        "SAD"
       ]
     },
     {
@@ -37,6 +39,9 @@
         "NCP-SP",
         "JKNC",
         "IUML"
+      ],
+      "lokSabhaExcludedPartyIds": [
+        "RJD"
       ]
     }
   ]

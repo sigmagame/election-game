@@ -1,3 +1,4 @@
+import { nextFrontName } from "@/lib/front-names";
 import type { AssemblyGameSave } from "@/engine/assembly/game-engine";
 import { DEPUTY_CM_POINTS, DEPUTY_COUNT, DEPUTY_POINTS, MINISTER_COUNT, MINISTER_POINTS, ministryProfile, parseStatePosts } from "@/engine/assembly/cabinet-engine";
 import type { AssemblyVotingSave } from "@/engine/assembly/voting-engine";
@@ -1579,25 +1580,51 @@ export function buildHouseSeating(overview: NegotiationOverview, save: Negotiati
     .map((bloc) => ({ ...bloc, parties: bloc.parties.filter((party) => (seen.has(party.partyId) ? false : (seen.add(party.partyId), true))) }))
     .filter((bloc) => bloc.parties.length > 0);
   const seatsOf = (bloc: { parties: Array<{ seats: number }> }) => bloc.parties.reduce((sum, party) => sum + party.seats, 0);
-  // A bloc whose parties voted differently splits across the House.
-  const against: typeof clean = [];
+  // A bloc whose parties voted differently splits across the House. A party that votes with another front leaves its own:
+  // on its own it goes by its party name, and two or more that vote the same way form a new front with a fresh name. The
+  // rest keep the front's name.
+  const usedNames = new Set<string>([gov.name, ...tally.map((bloc) => bloc.name), ...clean.map((bloc) => bloc.name)]);
+  const partyLabel = (partyId: string) => (partiesData.parties as Array<{ id: string; name: string }>).find((party) => party.id === partyId)?.name ?? partyId;
+  const against: Array<(typeof clean)[number] & { aye?: boolean }> = [];
   const neutral: typeof clean = [];
   for (const bloc of clean) {
-    const no = bloc.parties.filter((party) => voteOf(party.partyId) !== "ABSTAIN");
-    const abstained = bloc.parties.filter((party) => voteOf(party.partyId) === "ABSTAIN");
-    if (no.length) against.push({ ...bloc, parties: no });
-    if (abstained.length) neutral.push({ ...bloc, id: no.length ? `${bloc.id}:ABSTAIN` : bloc.id, parties: abstained });
+    const groups = (["AGAINST", "FOR", "ABSTAIN"] as FloorVote[])
+      .map((vote) => ({ vote, parties: bloc.parties.filter((party) => voteOf(party.partyId) === vote) }))
+      .filter((group) => group.parties.length);
+    const anchor = groups.find((group) => group.vote === "AGAINST") ?? [...groups].sort((x, y) => seatsOf(y) - seatsOf(x))[0];
+    for (const group of groups) {
+      const keeps = group === anchor;
+      const alone = group.parties.length === 1;
+      const name = keeps && (!alone || bloc.parties.length === 1) ? bloc.name : alone ? partyLabel(group.parties[0].partyId) : nextFrontName(usedNames);
+      usedNames.add(name);
+      const part = { ...bloc, id: keeps ? bloc.id : `${bloc.id}:${group.vote}`, name, parties: group.parties };
+      if (group.vote === "ABSTAIN") neutral.push(part);
+      else against.push({ ...part, aye: group.vote === "FOR" });
+    }
   }
-  against.sort((a, b) => seatsOf(b) - seatsOf(a));
+  // Blocs that voted against come first (the biggest is the Main Opposition), then those that voted Aye without joining.
+  against.sort((a, b) => Number(Boolean(a.aye)) - Number(Boolean(b.aye)) || seatsOf(b) - seatsOf(a));
   neutral.sort((a, b) => seatsOf(b) - seatsOf(a));
   // The Main Opposition is the biggest bloc among those who voted against. If nobody did, the biggest bloc left.
   if (!against.length && neutral.length) against.push(neutral.shift()!);
   const blocs: HouseSeating["blocs"] = [
     { id: gov.id, name: gov.name, side: "GOVERNMENT", parties: members },
     ...(outside.length ? [{ id: "OUTSIDE", name: "Outside support", side: "OUTSIDE" as const, parties: outside }] : []),
-    ...against.map((bloc, index) => ({ ...bloc, side: (index === 0 ? "OPPOSITION" : "OTHERS") as HouseSide })),
+    ...against.map(({ aye, ...bloc }, index) => ({ ...bloc, side: (index === 0 && !aye ? "OPPOSITION" : "OTHERS") as HouseSide })),
     ...neutral.map((bloc) => ({ ...bloc, side: "NEUTRAL" as HouseSide })),
   ];
+  // Safety net: no two blocs share a name. A one-party bloc keeps its party name; a bigger one is renamed.
+  const nameCount = new Map<string, number>();
+  blocs.forEach((bloc) => nameCount.set(bloc.name, (nameCount.get(bloc.name) ?? 0) + 1));
+  const claimed = new Set<string>();
+  for (const bloc of [...blocs].sort((x, y) => x.parties.length - y.parties.length)) {
+    if ((nameCount.get(bloc.name) ?? 0) > 1 && claimed.has(bloc.name)) {
+      const fresh = nextFrontName(new Set([...usedNames, ...blocs.map((other) => other.name)]));
+      usedNames.add(fresh);
+      bloc.name = fresh;
+    }
+    claimed.add(bloc.name);
+  }
   const away = new Map((record?.absentees ?? []).map((item) => [item.partyId, item.seats]));
   if (away.size)
     for (const bloc of blocs)
@@ -1781,6 +1808,7 @@ export function resolveNegotiationDeadline(
     return persistNegotiationSave({
       ...save,
       completed: true,
+      winningBlocId: undefined,
       outcome: { kind: "HUNG_PARLIAMENT", floorTests },
       events: events.slice(-EVENT_LOG_LIMIT),
     });
@@ -1844,7 +1872,7 @@ function completeMajority(
       ...(save.events ?? []),
       { day, text: `${majority.name} reached ${majority.seats} seats with outside support, but ${record.forSeats} voted for and ${record.againstSeats} against. It failed the floor test.` },
     ];
-    return resolveNegotiationDeadline({ ...save, pendingFloorVote: undefined }, overview, { floorTests: [record], events });
+    return resolveNegotiationDeadline({ ...save, winningBlocId: undefined, pendingFloorVote: undefined }, overview, { floorTests: [record], events });
   }
   const snapshotForMajority = withPlayerBacking(withoutDefectors(snapshotOf(majority, false), record), record);
   return persistWithHouse(overview, {

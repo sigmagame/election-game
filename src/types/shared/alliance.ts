@@ -69,6 +69,8 @@ export interface Alliance {
   type: AllianceType;
   membershipType: "EDITABLE";
   corePartyIds: string[];
+  /** Core parties that are left out of the Lok Sabha version of the alliance (they stay core in state elections). */
+  lokSabhaExcludedPartyIds?: string[];
 }
 
 export interface PartyMembership {

@@ -175,7 +175,6 @@ export function buildExitPoll(opts: {
     [...nationalBlocs.values(), ...nationalLone.values()].map((u) => ({ ...u, ...spread(u.seats, Math.min(seats.length, contestedNational.get(u.id) ?? seats.length)) })),
     seats.length,
   )
-    .filter((u) => u.hi >= 1)
     .sort((a, b) => b.seats - a.seats || b.hi - a.hi);
 
   return { total: seats.length, majority, national, voteShare: shareOf(seats), states };

@@ -79,7 +79,8 @@ function unitsFor(
       .filter((r) => !inGroup.has(r.partyId))
       .map((r) => ({ key: r.partyId, name: r.partyId, isPlayer: r.partyId === playerPartyId && !groups.some((g) => g.isPlayer), alliance: false, members: [r.partyId], seats: r.seats, lo: r.lo, hi: r.hi, color: partyColor(r.partyId), voteShare: shareOf[r.partyId] ?? 0 })),
   ];
-  return { ranges, units: units.filter((u) => u.seats >= 1 || u.hi >= 1).sort((a, b) => b.seats - a.seats || b.hi - a.hi) };
+  // Every contesting alliance and party stays in the list, even one projected at 0 seats.
+  return { ranges, units: units.sort((a, b) => b.seats - a.seats || b.hi - a.hi) };
 }
 
 /** Who leads a set of seats: alliances and lone parties are compared, not members of one alliance. */
@@ -143,8 +144,8 @@ function MemberChips({ members }: { members: string[] }) {
 }
 
 export function AlliancesTab({ proj, exact }: { proj: AssemblyProjection; exact: boolean }) {
-  const alliances = proj.units.filter((u) => u.alliance && u.hi >= 1);
-  const lone = proj.units.filter((u) => !u.alliance && u.hi >= 1);
+  const alliances = proj.units.filter((u) => u.alliance);
+  const lone = proj.units.filter((u) => !u.alliance);
   return (
     <ul className="space-y-3">
       {alliances.map((a, i) => (
@@ -159,7 +160,7 @@ export function AlliancesTab({ proj, exact }: { proj: AssemblyProjection; exact:
         </li>
       ))}
       {lone.length ? <li className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Contesting alone</li> : null}
-      {lone.slice(0, 12).map((p) => (
+      {lone.map((p) => (
         <li key={p.key} className="flex items-center gap-2 text-sm"><PartyMark id={p.name} size={20} /><span className="flex-1">{p.name}</span><span className="tabular-nums">{rangeText(p)} seats · {pct(p.voteShare)}</span></li>
       ))}
       <li className="pt-1 text-xs text-muted-foreground">{exact ? "Exact projected seats from the latest poll." : "Seat figures are ranges: seats decided by 4 points or less can go either way."}</li>

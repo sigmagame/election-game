@@ -1,4 +1,6 @@
 import { rand, runSeeded } from "@/engine/shared/seeded-random";
+import { LOK_SABHA_ALLIANCE_CAP } from "@/lib/alliance-cap";
+import { nextFrontName } from "@/lib/front-names";
 import { LOK_SABHA_ELECTION_YEAR } from "@/lib/election-years";
 import { lokSabhaConstituencies, getAssemblySegmentsForParliamentaryConstituency } from "@/data/constituency-data";
 import type {
@@ -19,7 +21,22 @@ import { plainNamesReviver } from "@/lib/party-style";
 
 export const LOK_SABHA_SAVE_KEY = "indian-election-game-lok-sabha-save";
 const parties = partiesData.parties as { id: string; name: string }[];
-const alliances = allianceData.alliances as { id: string; name: string; corePartyIds: string[] }[];
+// A Lok Sabha alliance has a smaller core list than a state one (alliances.json: lokSabhaExcludedPartyIds). A party left
+// out keeps its relationships and alignment rules but is a free party, not a core member.
+const alliances = (allianceData.alliances as { id: string; name: string; corePartyIds: string[]; lokSabhaExcludedPartyIds?: string[] }[]).map((item) => ({
+  ...item,
+  corePartyIds: item.corePartyIds.filter((id) => !(item.lokSabhaExcludedPartyIds ?? []).includes(id)),
+}));
+/**
+ * Core members that sit out of a national alliance in the election being built: the ones pushed out by the cap when
+ * the player joins it, and CPI/CPM when they leave INDIA to form the Left Front. They become free parties.
+ */
+let coreTrimmed: ReadonlyMap<string, ReadonlySet<string>> = new Map();
+function coreOf(alliance: { id: string; corePartyIds: string[] }): string[] {
+  const out = coreTrimmed.get(alliance.id);
+  return out ? alliance.corePartyIds.filter((id) => !out.has(id)) : alliance.corePartyIds;
+}
+
 const footholds = footholdData.parties as { partyId: string; coreFootholdRegions: string[] }[];
 const alignmentRules = alignmentRulesData.rules as { partyIds: string[]; eligibleAlignments: string[] }[];
 const regionalStrengths = strengthData.regions as Record<string, Record<string, number>>;
@@ -94,12 +111,12 @@ function canonicalPairKey(partyA: string, partyB: string): string {
 type GlobalAiAllianceDecision = "JOIN_EXISTING" | "FORM_NEW" | "INDEPENDENT";
 type GlobalAiAllianceDecisions = ReadonlyMap<string, GlobalAiAllianceDecision>;
 
-/** Make the one-third AI alliance decision once per party for the whole election. */
+/** Each free AI party decides once for the whole election: 50% contest alone, 25% join an alliance, 25% form a new one. */
 function createGlobalAiAllianceDecisions(partyIds: string[]): Map<string, GlobalAiAllianceDecision> {
   const decisions = new Map<string, GlobalAiAllianceDecision>();
   for (const partyId of [...new Set(partyIds)]) {
     const roll = rand();
-    decisions.set(partyId, roll < 1 / 3 ? "JOIN_EXISTING" : roll < 2 / 3 ? "FORM_NEW" : "INDEPENDENT");
+    decisions.set(partyId, roll < 0.25 ? "JOIN_EXISTING" : roll < 0.5 ? "FORM_NEW" : "INDEPENDENT");
   }
   return decisions;
 }
@@ -184,15 +201,6 @@ function selectMutualConditionalPartners(
   return mutual;
 }
 
-const MULTI_STATE_FRONT_NAMES = [
-  "Progressive Democratic Front",
-  "United Secular Front",
-  "Democratic Progressive Alliance",
-  "People's Democratic Front",
-  "Social Justice Front",
-  "United Democratic Front",
-];
-
 function partyDisplayName(partyId: string): string {
   return parties.find((party) => party.id === partyId)?.name ?? partyId;
 }
@@ -236,7 +244,9 @@ function getMultiStateRelationshipBlocks(
 function createMultiStateAiFronts(
   candidateIds: string[],
   mutuallySelectedConditionalPairs: ReadonlySet<string> = new Set(),
+  usedNames: ReadonlySet<string> = new Set(),
 ): StateAllianceGroup[] {
+  const names = new Set(usedNames);
   const uniqueCandidates = [...new Set(candidateIds)];
   // Start with the most constrained parties first. This gives parties such as
   // YSRCP, which have specific regional rivals, a chance to form a compatible
@@ -248,16 +258,14 @@ function createMultiStateAiFronts(
     return conflictCount(b) - conflictCount(a) || a.localeCompare(b);
   });
   const fronts: StateAllianceGroup[] = [];
-  let nameIndex = 0;
 
   while (remaining.length > 0) {
     const seed = remaining.shift()!;
     const members = [seed];
 
-    // Keep adding compatible parties. There is deliberately no common-region
-    // requirement and no arbitrary member cap: a front is a political grouping,
-    // not a constituency-sharing group.
-    for (let index = 0; index < remaining.length;) {
+    // Keep adding compatible parties until the front is full. There is deliberately no common-region requirement:
+    // a front is a political grouping, not a constituency-sharing group. Parties left over start further fronts.
+    for (let index = 0; index < remaining.length && members.length < LOK_SABHA_ALLIANCE_CAP;) {
       const candidate = remaining[index];
       const compatible = members.every(
         (memberId) => !getMultiStateRelationshipBlocks(candidate, memberId, mutuallySelectedConditionalPairs)
@@ -273,14 +281,15 @@ function createMultiStateAiFronts(
     if (members.length >= 2) {
       const sortedMembers = [...members].sort((a, b) => a.localeCompare(b));
       const id = `AI-FRONT:${sortedMembers.join("+")}`;
+      const name = nextFrontName(names);
+      names.add(name);
       fronts.push({
         id,
-        name: MULTI_STATE_FRONT_NAMES[nameIndex % MULTI_STATE_FRONT_NAMES.length],
+        name,
         type: "AI_CUSTOM",
         memberPartyIds: sortedMembers,
         isPlayerAlliance: false,
       });
-      nameIndex += 1;
     }
   }
   return fronts;
@@ -297,8 +306,11 @@ function resolveGlobalJoinMemberships(
   existingFronts: StateAllianceGroup[],
   excludedPartyIds: ReadonlySet<string>,
   mutuallySelectedConditionalPairs: ReadonlySet<string>,
+  /** Slots already taken in a target by parties that are not in its member list (the player's alliance). */
+  reservedSlots: ReadonlyMap<string, number> = new Map(),
 ): StateAllianceGroup[] {
   const memberships = new Map<string, string[]>();
+  const held = new Map<string, number>();
   const names = new Map<string, string>();
   const types = new Map<string, "PREDEFINED" | "AI_CUSTOM">();
 
@@ -313,7 +325,10 @@ function resolveGlobalJoinMemberships(
   // not all eligible in the same state.
   for (const alliance of alliances) {
     const id = `AI-GLOBAL-ALLIANCE:${alliance.id}`;
-    memberships.set(id, alliance.corePartyIds.filter((partyId) => !excludedPartyIds.has(partyId)));
+    memberships.set(id, coreOf(alliance).filter((partyId) => !excludedPartyIds.has(partyId)));
+    // Core members kept out of the list (the player's own alliance) still hold their slots.
+    const heldSlots = coreOf(alliance).filter((partyId) => excludedPartyIds.has(partyId)).length;
+    if (heldSlots) held.set(id, heldSlots);
     names.set(id, alliance.id === "NDA" ? "NDA" : "INDIA Alliance");
     types.set(id, "PREDEFINED");
   }
@@ -323,6 +338,7 @@ function resolveGlobalJoinMemberships(
     const targets: string[] = [];
     for (const [targetId, members] of memberships) {
       if (members.includes(partyId) || members.length === 0) continue;
+      if (members.length + (reservedSlots.get(targetId) ?? 0) + (held.get(targetId) ?? 0) >= LOK_SABHA_ALLIANCE_CAP) continue;
       const isNational = targetId.startsWith("AI-GLOBAL-ALLIANCE:");
       if (isNational) {
         const allianceId = targetId.split(":")[1];
@@ -633,7 +649,7 @@ function buildStateAllianceGroups(
   // The core alliance identity is global; local incompatibility may split the
   // state group, but must not turn a national member into an independent.
   for (const nationalAlliance of alliances) {
-    const coreMembers = nationalAlliance.corePartyIds.filter((id) =>
+    const coreMembers = coreOf(nationalAlliance).filter((id) =>
       eligible.has(id) &&
       !assigned.has(id) &&
       !optedOutPartyIds.includes(id) &&
@@ -693,8 +709,8 @@ function buildStateAllianceGroups(
     else if (decision === "INDEPENDENT") independent.push(partyId);
     else {
       const roll = rand();
-      if (roll < 1 / 3) joinExisting.push(partyId);
-      else if (roll < 2 / 3) formNew.push(partyId);
+      if (roll < 0.25) joinExisting.push(partyId);
+      else if (roll < 0.5) formNew.push(partyId);
       else independent.push(partyId);
     }
   }
@@ -707,18 +723,15 @@ function buildStateAllianceGroups(
   const chosenBucket = new Map<string, string>();
   for (const partyId of joinExisting) {
     const possibleTargets: { id: string; name: string; members: string[]; type: "PLAYER" | "PREDEFINED" }[] = [];
-    for (const group of groups) {
-      if (group.type !== "INDEPENDENT" && canJoinGroup(partyId, group.memberPartyIds, state, mutuallySelectedConditionalPairs)) {
-        possibleTargets.push({ id: group.id, name: group.name, members: group.memberPartyIds, type: "PLAYER" });
-      }
-    }
-    for (const alliance of alliances) {
-      const canAlign = alliance.corePartyIds.includes(partyId) ||
+    // Existing alliances and fronts are closed to late joiners: their size is settled nation-wide by the cap
+    // (resolveGlobalJoinMemberships), so a party that found no front there cannot slip into one state by state.
+    for (const alliance of [] as typeof alliances) {
+      const canAlign = coreOf(alliance).includes(partyId) ||
         alignmentRules.some((rule) => rule.partyIds.includes(partyId) && rule.eligibleAlignments.includes(alliance.id));
       if (!canAlign) continue;
       const compatibleMembers = joinExisting.filter((otherId) =>
         otherId !== partyId &&
-        (alliance.corePartyIds.includes(otherId) ||
+        (coreOf(alliance).includes(otherId) ||
           alignmentRules.some((rule) => rule.partyIds.includes(otherId) && rule.eligibleAlignments.includes(alliance.id))) &&
         !relationshipBlocks(partyId, otherId, state, mutuallySelectedConditionalPairs)
       );
@@ -732,7 +745,8 @@ function buildStateAllianceGroups(
       }
     }
     if (!possibleTargets.length) {
-      independent.push(partyId);
+      // Nowhere to join: it may still form a local alliance with other parties in the same position.
+      formNew.push(partyId);
       continue;
     }
     const target = possibleTargets[Math.floor(rand() * possibleTargets.length)];
@@ -867,14 +881,61 @@ export function buildElectionField(
     const optedOutPartyIds = getOptedOutPartyIds(input, alliance);
     const allEligiblePartyIds = Array.from(new Set(constituencies.flatMap((item) => getEligiblePartyIdsForState(item.state))));
     const playerAlliancePartyIds = new Set(alliance.memberPartyIds);
-    const globalCustomCandidates = allEligiblePartyIds.filter((id) =>
+    // Alliance size cap: a player joining NDA/INDIA takes the second slot (after BJP/INC); the core parties that no
+    // longer fit are pushed out and decide for themselves like any other free party.
+    const trimmed = new Map<string, Set<string>>();
+    const reservedSlots = new Map<string, number>();
+    if (input.allianceChoice === "NDA" || input.allianceChoice === "INDIA") {
+      const national = alliances.find((item) => item.id === input.allianceChoice);
+      if (national && !national.corePartyIds.includes(input.playerPartyId)) {
+        const [, ...rest] = national.corePartyIds;
+        const room = Math.max(0, LOK_SABHA_ALLIANCE_CAP - 2);
+        trimmed.set(national.id, new Set(rest.slice(room)));
+        reservedSlots.set(`AI-GLOBAL-ALLIANCE:${national.id}`, 1);
+      }
+    }
+    coreTrimmed = trimmed;
+    // The Left parties leave INDIA together about 40% of the time (one roll for the whole game). They then form their
+    // own front with compatible parties, so they never sit in INDIA in any state, Kerala included.
+    const leftInIndia = alliances.find((item) => item.id === "INDIA");
+    const leftEligible = ["CPI", "CPM"].every((id) => coreOf(leftInIndia ?? { id: "", corePartyIds: [] }).includes(id));
+    const leftLeaves = leftEligible && !playerAlliancePartyIds.has("CPI") && !playerAlliancePartyIds.has("CPM") &&
+      input.playerPartyId !== "CPI" && input.playerPartyId !== "CPM" && rand() < 0.4;
+    if (leftLeaves) {
+      const set = trimmed.get("INDIA") ?? new Set<string>();
+      set.add("CPI"); set.add("CPM");
+      trimmed.set("INDIA", set);
+    }
+    const globalCustomCandidatesAll = allEligiblePartyIds.filter((id) =>
       !optedOutPartyIds.includes(id) &&
       !playerAlliancePartyIds.has(id) &&
+      !(leftLeaves && (id === "CPI" || id === "CPM")) &&
       // Every non-core AI party receives one election-wide decision. Alignment
       // eligibility is checked when resolving a target, not used to exclude
       // parties from the global decision process.
-      !alliances.some((item) => item.corePartyIds.includes(id))
+      !alliances.some((item) => coreOf(item).includes(id))
     );
+    const mutualForLeft = selectMutualConditionalPartners(
+      allEligiblePartyIds,
+      input.playerPartyId,
+      new Set(input.customPartnerPartyIds ?? alliance.memberPartyIds.filter((id) => id !== input.playerPartyId)),
+    );
+    const leftFronts: StateAllianceGroup[] = [];
+    let globalCustomCandidates = globalCustomCandidatesAll;
+    if (leftLeaves) {
+      // Random compatible partners: compatible with both Left parties and with each other, up to three extra.
+      const pool = [...globalCustomCandidatesAll];
+      const members = ["CPI", "CPM"];
+      const wanted = Math.floor(rand() * 4);
+      while (members.length < 2 + wanted && pool.length) {
+        const pick = pool.splice(Math.floor(rand() * pool.length), 1)[0];
+        if (members.every((id) => !getMultiStateRelationshipBlocks(pick, id, mutualForLeft))) members.push(pick);
+      }
+      const extras = members.slice(2);
+      const name = extras.length === 0 || rand() < 0.5 ? "Left Front" : nextFrontName(new Set(["Left Front"]));
+      leftFronts.push({ id: `AI-FRONT:${[...members].sort().join("+")}`, name, type: "AI_CUSTOM", memberPartyIds: [...members].sort(), isPlayerAlliance: false });
+      globalCustomCandidates = globalCustomCandidatesAll.filter((id) => !extras.includes(id));
+    }
     const globalAiDecisions = createGlobalAiAllianceDecisions(globalCustomCandidates);
     const globalFormCandidates = globalCustomCandidates.filter((id) => globalAiDecisions.get(id) === "FORM_NEW");
     const globalJoinCandidates = globalCustomCandidates.filter((id) => globalAiDecisions.get(id) === "JOIN_EXISTING");
@@ -883,12 +944,16 @@ export function buildElectionField(
       input.playerPartyId,
       new Set(input.customPartnerPartyIds ?? alliance.memberPartyIds.filter((id) => id !== input.playerPartyId)),
     );
-    const formedMultiStateAiFronts = createMultiStateAiFronts(globalFormCandidates, mutuallySelectedConditionalPairs);
+    const formedMultiStateAiFronts = [
+      ...leftFronts,
+      ...createMultiStateAiFronts(globalFormCandidates, mutuallySelectedConditionalPairs, new Set(leftFronts.map((front) => front.name))),
+    ];
     const globalJoinMemberships = resolveGlobalJoinMemberships(
       globalJoinCandidates,
       formedMultiStateAiFronts,
       new Set([...optedOutPartyIds, ...playerAlliancePartyIds]),
       mutuallySelectedConditionalPairs,
+      reservedSlots,
     );
     const multiStateAiFronts = [...formedMultiStateAiFronts, ...globalJoinMemberships];
 
@@ -963,13 +1028,14 @@ function migrateLegacySave(parsed: LegacyLokSabhaSave): LokSabhaGameSave {
   const playerSeatShares: Record<string, StateSeatSharePlan> = {};
   const allEligiblePartyIds = Array.from(new Set(constituencies.flatMap((item) => getEligiblePartyIdsForState(item.state))));
   const playerAlliancePartyIds = new Set(baseAlliance.memberPartyIds);
+  coreTrimmed = new Map();
   const globalCustomCandidates = allEligiblePartyIds.filter((id) =>
     !optedOutPartyIds.includes(id) &&
     !playerAlliancePartyIds.has(id) &&
     // Every non-core AI party receives one election-wide decision. Alignment
     // eligibility is checked when resolving a target, not used to exclude
     // parties from the global decision process.
-    !alliances.some((item) => item.corePartyIds.includes(id))
+    !alliances.some((item) => coreOf(item).includes(id))
   );
   const mutuallySelectedConditionalPairs = selectMutualConditionalPartners(
     allEligiblePartyIds,

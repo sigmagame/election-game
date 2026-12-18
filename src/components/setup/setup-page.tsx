@@ -1,5 +1,6 @@
 "use client";
 
+import { LOK_SABHA_ALLIANCE_CAP } from "@/lib/alliance-cap";
 import { setupAllianceLabel } from "@/lib/alliance-naming";
 
 import { ArrowLeft, ArrowRight, Check, Flag, Landmark, Map as MapIcon, Search, Users } from "lucide-react";
@@ -246,6 +247,7 @@ export function SetupPage() {
 
   function togglePartner(id: string) {
     if (others.includes(id)) return setOthers((current) => current.filter((item) => item !== id));
+    if (kind !== "assembly" && others.length + 1 >= LOK_SABHA_ALLIANCE_CAP) return;
     if (!pairCompatibility(party, id, kind ?? "lok-sabha", state).allowed) return;
     if (others.some((existing) => !pairCompatibility(id, existing, kind ?? "lok-sabha", state).allowed)) return;
     setOthers((current) => [...current, id]);
@@ -654,21 +656,22 @@ export function SetupPage() {
                     <div>
                       <div className="mb-2 flex items-center justify-between text-sm">
                         <span className="font-medium">Invite partner parties</span>
-                        <span className="text-muted-foreground">{others.length} selected</span>
+                        <span className="text-muted-foreground">{others.length} selected{kind !== "assembly" ? ` · front limit ${LOK_SABHA_ALLIANCE_CAP} parties including yours` : ""}</span>
                       </div>
                       <div className="grid max-h-72 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 tablet:max-h-none tablet:grid-cols-3">
                         {partnerPool.map((id) => {
                           const picked = others.includes(id);
                           const withMe = pairCompatibility(party, id, kind ?? "lok-sabha", state);
                           const clash = !picked && others.some((existing) => !pairCompatibility(id, existing, kind ?? "lok-sabha", state).allowed);
-                          const blocked = !picked && (!withMe.allowed || clash);
+                          const full = !picked && kind !== "assembly" && others.length + 1 >= LOK_SABHA_ALLIANCE_CAP;
+                          const blocked = !picked && (!withMe.allowed || clash || full);
                           return (
                             <button
                               key={id}
                               type="button"
                               disabled={blocked}
                               onClick={() => togglePartner(id)}
-                              title={blocked ? (!withMe.allowed ? withMe.warning : "Rival of an already selected partner") : withMe.warning}
+                              title={blocked ? (full ? `A front can have at most ${LOK_SABHA_ALLIANCE_CAP} parties` : !withMe.allowed ? withMe.warning : "Rival of an already selected partner") : withMe.warning}
                               className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition tablet:min-h-11 disabled:cursor-not-allowed disabled:opacity-40 ${picked ? "border-brand bg-brand/10" : "border-border hover:border-brand/60"}`}
                             >
                               <span className="truncate">{partyName(id)}</span>
@@ -775,7 +778,7 @@ function PartyDetails({ party, kind, state }: { party: string; kind: Kind; state
     }).relationship;
   const allies = pool.filter((id) => relation(id) === "STRONG_ALLY" || relation(id) === "FRIENDLY").slice(0, 8);
   const rivals = pool.filter((id) => relation(id) === "STRONG_RIVAL" || relation(id) === "RIVAL").slice(0, 8);
-  const start = allianceData.alliances.find((a) => a.corePartyIds.includes(party))?.id;
+  const start = allianceData.alliances.find((a) => a.corePartyIds.includes(party) && !(kind !== "assembly" && a.lokSabhaExcludedPartyIds.includes(party)))?.id;
   const regions = kind === "assembly" ? [] : strongRegionsOf(party);
   const inState = kind === "assembly" && partyCanContestInState(party, state) ? getPartyStrength(party, state) : null;
   return (

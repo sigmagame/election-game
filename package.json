@@ -17,6 +17,7 @@
     "test:e2e": "tsx scripts/test-e2e.ts",
     "test:turnout": "tsx scripts/test-turnout.ts",
     "test:house-layout": "tsx scripts/test-house-layout.ts",
+    "test:alliance-cap": "tsx scripts/test-alliance-cap.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
