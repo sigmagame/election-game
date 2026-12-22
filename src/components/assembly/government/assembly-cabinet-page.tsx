@@ -276,7 +276,7 @@ export default function AssemblyCabinetPage() {
     });
     const deputyRows = rows.filter((row) => row.id >= 100).length;
     // The legal limit leaves some ministries out of the council: the Chief Minister holds those.
-    const heldByCm = ALL_MINISTER_POSTS.filter((post) => !holderOf.get(post.id)).map((post) => ({ id: post.id, name: post.name, kind: "Minister · held by the Chief Minister", partyId: cabinet.chiefMinisterPartyId }));
+    const heldByCm = ALL_MINISTER_POSTS.filter((post) => !holderOf.get(post.id)).map((post) => post.name);
     return (
       <main className="mx-auto max-w-[1280px] px-6 py-8">
         {header}
@@ -295,7 +295,8 @@ export default function AssemblyCabinetPage() {
               { role: "Chief Minister", partyId: cabinet.chiefMinisterPartyId, name: nm(cabinet.chiefMinisterPartyId), note: "Leader of the Government" },
               ...(cabinet.deputyChiefMinisterPartyId ? [{ role: "Deputy Chief Minister", partyId: cabinet.deputyChiefMinisterPartyId, name: nm(cabinet.deputyChiefMinisterPartyId), note: "Second Position in the Government" }] : []),
             ]}
-            ministries={[...rows, ...heldByCm]}
+            ministries={rows}
+            heldByLeader={heldByCm}
             ministriesTitle={`${game.state} Council of Ministers`}
             ministriesNote={`${rows.length - deputyRows} ministers and ${deputyRows} deputy minister${deputyRows === 1 ? "" : "s"} shared between the ruling parties${heldByCm.length ? `. The legal limit of ${profile.cap} leaves ${heldByCm.length} ministr${heldByCm.length === 1 ? "y" : "ies"} out of the council, and the Chief Minister holds ${heldByCm.length === 1 ? "it" : "them"}` : ""}`}
             footer={

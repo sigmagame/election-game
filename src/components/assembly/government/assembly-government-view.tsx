@@ -15,7 +15,7 @@ export type GovLeader = { role: string; partyId: string; name: string; note: str
  * ministers with a party filter. Shared by the Lok Sabha and Assembly cabinet pages.
  */
 export function GovernmentView({
-  title, blocName, statusNote, totalSeats, majority, parties, outside = [], leaders, ministries, ministriesTitle, ministriesNote, footer, highlightPartyId, actions,
+  title, blocName, statusNote, totalSeats, majority, parties, outside = [], leaders, ministries, heldByLeader = [], ministriesTitle, ministriesNote, footer, highlightPartyId, actions,
 }: {
   title: string;
   blocName: string;
@@ -27,6 +27,8 @@ export function GovernmentView({
   outside?: GovParty[];
   leaders: GovLeader[];
   ministries: GovMinistry[];
+  /** Ministries kept by the first leader (the Chief Minister) because the legal limit left them out of the council. */
+  heldByLeader?: string[];
   ministriesTitle: string;
   ministriesNote?: string;
   footer?: ReactNode;
@@ -68,16 +70,28 @@ export function GovernmentView({
         {statusNote ? <p className="mt-1 text-sm text-muted-foreground">{statusNote}</p> : null}
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {leaders.map((l) => (
-            <div key={l.role} className="flex items-center gap-4 rounded-xl border border-border bg-card p-4" style={{ borderLeft: `4px solid ${partyColor(l.partyId)}` }}>
-              <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted"><PartyMark id={l.partyId} size={48} /></span>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-muted-foreground">{l.role}</p>
-                <p className="truncate font-heading text-xl font-semibold">{l.name}</p>
-                <p className="text-sm text-muted-foreground">{l.note}</p>
+          {leaders.map((l, index) => {
+            const kept = index === 0 ? heldByLeader.filter((n) => !query.trim() || n.toLowerCase().includes(query.trim().toLowerCase())) : [];
+            return (
+              <div key={l.role} className={`flex items-start gap-4 rounded-xl border border-border bg-card p-4 ${index === 0 && heldByLeader.length ? "sm:col-span-2" : ""}`} style={{ borderLeft: `4px solid ${partyColor(l.partyId)}` }}>
+                <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-muted"><PartyMark id={l.partyId} size={48} /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-muted-foreground">{l.role}</p>
+                  <p className="truncate font-heading text-xl font-semibold">{l.name}</p>
+                  <p className="text-sm text-muted-foreground">{l.note}</p>
+                  {index === 0 && heldByLeader.length ? (
+                    <div className="mt-3">
+                      <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Also holds {heldByLeader.length} ministr{heldByLeader.length === 1 ? "y" : "ies"} directly</p>
+                      <div className="mt-1.5 flex flex-wrap gap-2">
+                        {kept.map((n) => <span key={n} className="rounded-lg border border-border bg-muted px-2.5 py-1 text-sm">{n}</span>)}
+                        {kept.length === 0 ? <span className="text-sm text-muted-foreground">No match</span> : null}
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </header>
 
